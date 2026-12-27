@@ -4,13 +4,9 @@ import { revalidatePath } from "next/cache";
 import { updateBusinessProfile } from "@/lib/repositories/businesses";
 import { getCurrentUser } from "@/lib/platform/session";
 
-export async function saveBusinessProfileAction(
-  formData: FormData,
-): Promise<{ ok: boolean; message: string }> {
+export async function saveBusinessProfileAction(formData: FormData): Promise<void> {
   const user = await getCurrentUser();
-  if (!user?.businessId) {
-    return { ok: false, message: "No business linked to this account." };
-  }
+  if (!user?.businessId) return;
 
   await updateBusinessProfile(
     user.businessId,
@@ -27,5 +23,4 @@ export async function saveBusinessProfileAction(
 
   revalidatePath("/dashboard");
   revalidatePath(`/business/${formData.get("slug")}`);
-  return { ok: true, message: "Profile saved." };
 }

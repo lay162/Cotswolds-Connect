@@ -176,7 +176,7 @@ export async function CommunitySection() {
             title={p.title}
             meta={p.townSlug ? formatTownLabel(p.townSlug) : "Cotswolds"}
             body={p.body}
-            href="/community"
+            href={`/community/${p.id}`}
             showSample={p.isSample}
           />
         ))}

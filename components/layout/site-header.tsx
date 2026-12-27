@@ -30,7 +30,7 @@ export function SiteHeader() {
           className="hidden items-center gap-1 lg:flex"
           aria-label="Primary"
         >
-          {primaryNav.slice(1, 8).map((item) => (
+          {primaryNav.slice(1, 9).map((item) => (
             <NavLink key={item.href} item={item} active={pathname === item.href} />
           ))}
           <MoreNav activePath={pathname} />
@@ -125,7 +125,7 @@ function NavLink({
 }
 
 function MoreNav({ activePath }: { activePath: string }) {
-  const more = primaryNav.slice(8);
+  const more = primaryNav.slice(9);
   const moreActive = more.some((m) => m.href === activePath);
 
   return (

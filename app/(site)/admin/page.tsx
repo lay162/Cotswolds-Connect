@@ -1,0 +1,276 @@
+import { SectionShell } from "@/components/layout/section-shell";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { formatPlanPrice } from "@/lib/format/membership";
+import { formatTownLabel } from "@/lib/format/town";
+import {
+  geographySettlementCount,
+  listBusinessApplications,
+  listFoundingApplications,
+  tailAuditLog,
+} from "@/lib/repositories/admin";
+import {
+  listAllBusinesses,
+  listCategories,
+} from "@/lib/repositories/businesses";
+import { listAllEvents } from "@/lib/repositories/events";
+import { listLeads } from "@/lib/repositories/leads";
+import { listMembershipPlans } from "@/lib/repositories/membership";
+import { listNews } from "@/lib/repositories/news";
+import {
+  approveBusinessAppAction,
+  approveEventAction,
+  rejectBusinessAppAction,
+  updatePlanPriceAction,
+} from "@/app/actions/admin";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { getCurrentUser } from "@/lib/platform/session";
+import Link from "next/link";
+
+export const metadata = { title: "Admin" };
+
+function Table({
+  headers,
+  rows,
+}: {
+  headers: string[];
+  rows: React.ReactNode[][];
+}) {
+  return (
+    <div className="overflow-x-auto rounded-xl border">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b bg-muted/50">
+          <tr>
+            {headers.map((h) => (
+              <th key={h} className="px-3 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="border-b last:border-0">
+              {row.map((cell, j) => (
+                <td key={j} className="px-3 py-2 align-top">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default async function AdminPage() {
+  const user = await getCurrentUser();
+  const [
+    businesses,
+    applications,
+    leads,
+    news,
+    events,
+    plans,
+    founding,
+    audit,
+    geoCount,
+    categories,
+  ] = await Promise.all([
+    listAllBusinesses(),
+    listBusinessApplications(),
+    listLeads(),
+    listNews(),
+    listAllEvents(),
+    listMembershipPlans(),
+    listFoundingApplications(),
+    tailAuditLog(15),
+    geographySettlementCount(),
+    listCategories(),
+  ]);
+
+  const catName = (slug: string) =>
+    categories.find((c) => c.slug === slug)?.name ?? slug;
+
+  return (
+    <SectionShell
+      title="Administration"
+      description={`Signed in as ${user?.displayName} (${user?.role}). Manage members, moderation, and platform configuration.`}
+    >
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <Link href="/" className="text-sm text-primary hover:underline">
+          ← Public site
+        </Link>
+        <SignOutButton />
+      </div>
+
+      <Section title="Businesses" count={businesses.length}>
+        <Table
+          headers={["Name", "Town", "Status", "Membership"]}
+          rows={businesses.map((b) => [
+            b.name,
+            formatTownLabel(b.primaryTownSlug),
+            b.status,
+            b.membershipCode,
+          ])}
+        />
+      </Section>
+
+      <Section title="Business applications" count={applications.length}>
+        {applications.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No applications yet.</p>
+        ) : (
+          <Table
+            headers={["Business", "Contact", "Status", "Actions"]}
+            rows={applications.map((a) => [
+              a.businessName,
+              `${a.contactName} · ${a.email}`,
+              a.status,
+              a.status === "pending" ? (
+                <span className="flex flex-wrap gap-2">
+                  <form action={approveBusinessAppAction.bind(null, a.id)}>
+                    <Button type="submit" size="sm">
+                      Approve
+                    </Button>
+                  </form>
+                  <form action={rejectBusinessAppAction.bind(null, a.id)}>
+                    <Button type="submit" size="sm" variant="outline">
+                      Reject
+                    </Button>
+                  </form>
+                </span>
+              ) : (
+                "—"
+              ),
+            ])}
+          />
+        )}
+      </Section>
+
+      <Section title="Leads" count={leads.length}>
+        <Table
+          headers={["Contact", "Service", "Town", "Status", "Assigned"]}
+          rows={leads.map((l) => [
+            `${l.contactName} · ${l.contactEmail}`,
+            catName(l.serviceCategorySlug),
+            formatTownLabel(l.townSlug),
+            l.status,
+            String(l.assignedBusinessIds.length),
+          ])}
+        />
+      </Section>
+
+      <Section title="News" count={news.length}>
+        <Table
+          headers={["Title", "Published", "Town"]}
+          rows={news.map((n) => [
+            n.title,
+            new Date(n.publishedAt).toLocaleDateString("en-GB"),
+            n.townSlug ? formatTownLabel(n.townSlug) : "—",
+          ])}
+        />
+      </Section>
+
+      <Section title="Events (incl. pending)" count={events.length}>
+        <Table
+          headers={["Title", "When", "Status", "Actions"]}
+          rows={events.map((e) => [
+            e.title,
+            new Date(e.startsAt).toLocaleDateString("en-GB"),
+            e.status,
+            e.status === "pending" ? (
+              <form action={approveEventAction.bind(null, e.id)}>
+                <Button type="submit" size="sm">
+                  Approve
+                </Button>
+              </form>
+            ) : (
+              "—"
+            ),
+          ])}
+        />
+      </Section>
+
+      <Section title="Founding applications" count={founding.length}>
+        <Table
+          headers={["Business", "Email", "Status"]}
+          rows={founding.map((f) => [f.businessName, f.email, f.status])}
+        />
+      </Section>
+
+      <Section title="Membership plans" count={plans.length}>
+        <div className="space-y-4">
+          {plans.map((p) => (
+            <form
+              key={p.code}
+              action={updatePlanPriceAction.bind(null, p.code)}
+              className="flex flex-wrap items-end gap-3 rounded-xl border p-4"
+            >
+              <div>
+                <p className="font-medium">{p.name}</p>
+                <p className="text-xs text-muted-foreground">{p.description}</p>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs">Monthly (pence)</label>
+                <Input
+                  name="pence"
+                  type="number"
+                  defaultValue={p.priceMonthlyPence}
+                  className="w-32"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Current: {formatPlanPrice(p.priceMonthlyPence)}
+              </p>
+              <Button type="submit" size="sm" variant="secondary">
+                Save price
+              </Button>
+            </form>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Geography" count={geoCount}>
+        <p className="text-sm text-muted-foreground">
+          {geoCount} settlement slugs loaded from bundled geography data (read-only
+          in local mode).
+        </p>
+      </Section>
+
+      <Section title="Audit log (recent)" count={audit.length}>
+        <Table
+          headers={["When", "Action", "Entity", "Detail"]}
+          rows={audit.map((a) => [
+            new Date(a.at).toLocaleString("en-GB"),
+            a.action,
+            `${a.entity}/${a.entityId}`,
+            a.detail ?? "—",
+          ])}
+        />
+      </Section>
+    </SectionShell>
+  );
+}
+
+function Section({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mt-12">
+      <h2 className="font-heading text-xl font-semibold">
+        {title}
+        {count !== undefined && (
+          <span className="ml-2 text-sm font-normal text-muted-foreground">({count})</span>
+        )}
+      </h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}

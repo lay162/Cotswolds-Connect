@@ -48,8 +48,10 @@ export async function rejectEventAction(eventId: string) {
   revalidatePath("/admin");
 }
 
-export async function updatePlanPriceAction(code: string, pence: number) {
+export async function updatePlanPriceAction(code: string, formData: FormData) {
   const user = await assertAdmin();
+  const pence = Number(formData.get("pence"));
+  if (!Number.isFinite(pence) || pence < 0) return;
   await updateMembershipPlanPrice(code as MembershipCode, pence, user.id);
   revalidatePath("/admin");
 }

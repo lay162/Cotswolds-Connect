@@ -161,6 +161,7 @@ export function createInitialLocalStore(): PlatformStore {
         verified: true,
         featured: true,
         status: "approved",
+        isSample: true,
         email: "cafe@demo.cotswoldsconnect.local",
         createdAt: now.toISOString(),
       },
@@ -180,6 +181,7 @@ export function createInitialLocalStore(): PlatformStore {
         verified: true,
         featured: false,
         status: "approved",
+        isSample: true,
         createdAt: now.toISOString(),
       },
     ],
@@ -213,6 +215,7 @@ export function createInitialLocalStore(): PlatformStore {
     ],
     news: [
       {
+        isSample: true,
         id: "news-1",
         slug: "stow-market-demo-preview",
         title: "Stow-on-the-Wold market dates confirmed for January",
@@ -226,6 +229,7 @@ export function createInitialLocalStore(): PlatformStore {
         authorName: "Editorial (Demo)",
       },
       {
+        isSample: true,
         id: "news-2",
         slug: "cotswolds-winter-walks",
         title: "Five gentle winter walks across the Cotswolds",
@@ -240,6 +244,7 @@ export function createInitialLocalStore(): PlatformStore {
     ],
     events: [
       {
+        isSample: true,
         id: "evt-1",
         slug: "stow-antiques-fair-demo",
         title: "Stow Antiques & Collectables Fair (Demo)",
@@ -252,9 +257,23 @@ export function createInitialLocalStore(): PlatformStore {
         imageUrl: IMG.market,
         status: "approved",
       },
+      {
+        isSample: true,
+        id: "evt-pending",
+        slug: "campden-village-hall-booking-pending",
+        title: "Village hall craft workshop (awaiting approval)",
+        description: "Pending event for moderator approval workflow testing.",
+        category: "Workshops",
+        townSlug: "chipping-campden",
+        venue: "Memorial Hall",
+        startsAt: new Date(now.getTime() + 86400000 * 21).toISOString(),
+        organiser: "Campden Crafts",
+        status: "pending",
+      },
     ],
     offers: [
       {
+        isSample: true,
         id: "off-1",
         slug: "larks-winter-coffee-demo",
         title: "Winter warmer coffee & pastry — 15% off",
@@ -302,6 +321,7 @@ export function createInitialLocalStore(): PlatformStore {
     ],
     communityPosts: [
       {
+        isSample: true,
         id: "post-1",
         category: "recommendations",
         title: "Who do you use for chimney sweeping near Stow?",
@@ -323,7 +343,20 @@ export function createInitialLocalStore(): PlatformStore {
         status: "approved",
       },
     ],
-    businessApplications: [],
+    businessApplications: [
+      {
+        id: "bapp-seed-pending",
+        businessName: "Cotswold Garden Design",
+        contactName: "Riley Garden",
+        email: "riley@example.cotswoldsconnect.local",
+        townSlug: "cirencester",
+        categorySlug: "gardening",
+        message: "Interested in growth membership and lead inbox.",
+        wantsFounding: false,
+        status: "pending",
+        createdAt: now.toISOString(),
+      },
+    ],
     foundingApplications: [],
     auditLog: [
       {

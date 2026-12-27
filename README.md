@@ -1,30 +1,46 @@
 # Cotswolds Connect
 
-**Local Life. Local Business.** — A scalable local community and business platform, launching in the Cotswolds.
-
-## Status
-
-| Stage | Focus |
-|-------|--------|
-| **1** | Brand, homepage, navigation, architecture (current) |
-| **2** | Auth, database, business directory |
-| **3** | Community, events, offers, enquiries |
-| **4** | Stripe, dashboards, admin |
-| **5** | Security, SEO, PWA, deployment |
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+**Local Life. Local Business.** — A local community and business platform for the Cotswolds.
 
 ## Run locally
 
 ```bash
-git clone https://github.com/lay162/Cotswolds-Connect.git
-cd Cotswolds-Connect
 npm install
-npm run dev -- -H 127.0.0.1 -p 3847
+npm run dev
 ```
 
-Open [http://127.0.0.1:3847](http://127.0.0.1:3847). Homepage cards marked **Demo** are not real businesses or customers.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Stack (planned)
+### Local database mode
 
-Next.js · TypeScript · Tailwind · shadcn/ui · Supabase · Stripe (from Stage 2 onward)
+When Supabase environment variables are not set, the app persists data in `data/local/store.json` (gitignored). The file is created automatically from seed data on first run.
+
+Sample listings are marked **Sample** in the UI. Seed users use `@demo.cotswoldsconnect.local` addresses for **local development sign-in only** (no password — cookie session).
+
+| Email | Role |
+|-------|------|
+| `admin@demo.cotswoldsconnect.local` | Super admin |
+| `moderator@demo.cotswoldsconnect.local` | Moderator |
+| `resident@demo.cotswoldsconnect.local` | Resident |
+| `business@demo.cotswoldsconnect.local` | Business owner (Cotswold Plumbing) |
+
+Sign out from **Account** to switch users. `/admin` and `/dashboard` require sign-in.
+
+### Scripts
+
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Next.js dev server (port 3000) |
+| `npm run build` | Production build |
+| `npm run test:local` | Local store + lead matching smoke tests |
+| `npm run test:schemas` | Validate JSON schemas |
+
+### Supabase (later)
+
+Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to switch from the local JSON store to Supabase. Repository modules include stub branches for future implementation.
+
+## Stack
+
+Next.js · TypeScript · Tailwind · shadcn/ui · Supabase (optional) · Stripe (planned)
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system design.

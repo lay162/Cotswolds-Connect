@@ -6,21 +6,27 @@ export type SettlementType =
   | "locality";
 
 /**
- * national_landscape — Cotswolds National Landscape (formerly AONB), indicative.
- * wider_cotswolds — Commercial/tourism/community Cotswolds outside the official boundary.
- * gateway — Surrounding hub towns commercially linked to the Cotswolds (e.g. Stratford, Bath).
+ * Commercial / community coverage layer (not a legal boundary).
+ * - national_landscape — marketed as core Cotswolds / NL area
+ * - wider_cotswolds — tourism & business region outside strict NL marketing
+ * - gateway — hub towns linked commercially to the Cotswolds
  */
 export type GeographyTier =
   | "national_landscape"
   | "wider_cotswolds"
   | "gateway";
 
-export type NationalLandscapeStatus =
-  | "within_cnl_parish"
-  | "outside_cnl"
-  | "wider_region"
-  | "likely_within"
-  | "uncertain";
+/**
+ * Position relative to the designated Cotswolds National Landscape boundary.
+ * Distinct from `geography_tier` (commercial coverage).
+ */
+export type NationalLandscapeStatus = "within" | "outside" | "adjacent" | "uncertain";
+
+/**
+ * How the boundary status was established.
+ * `confirmed` only via Natural England GIS point-in-polygon (see `npm run geography:gis-verify`).
+ */
+export type BoundaryConfidence = "confirmed" | "likely" | "unverified";
 
 export type SettlementSeed = {
   slug: string;
@@ -30,7 +36,10 @@ export type SettlementSeed = {
   settlementType: SettlementType;
   geographyTier: GeographyTier;
   localArea?: string;
-  /** Official CNL parish register, GIS, wider region, or uncertain */
+  latitude?: number;
+  longitude?: number;
+  geographyTierNotes?: string;
   nationalLandscapeStatus?: NationalLandscapeStatus;
+  boundaryConfidence?: BoundaryConfidence;
   adminNotes?: string;
 };

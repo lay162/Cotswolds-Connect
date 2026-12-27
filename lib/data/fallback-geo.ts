@@ -6,7 +6,7 @@ import {
 export type { LocationRecord, TownRecord } from "./cotswolds-locations";
 export { COTSWOLDS_LOCATIONS as FALLBACK_TOWNS };
 
-export const CONSENT_VERSION = "resident-newsletter-2025-12-27-v1";
+export { CONSENT_VERSION } from "./consent";
 
 export type PlanRecord = {
   code: string;

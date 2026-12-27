@@ -1,0 +1,1 @@
+export const CONSENT_VERSION = "resident-newsletter-2025-12-27-v1";

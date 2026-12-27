@@ -11,7 +11,8 @@
     "db:seed-sql": "npx --yes tsx scripts/write-geography-seed-sql.ts",
     "audit:geography": "node scripts/audit-geography.mjs",
     "geography:generate-parishes": "npx --yes tsx scripts/generate-parish-settlements.ts",
-    "geography:audit-report": "npx --yes tsx scripts/geography-audit-report.ts"
+    "geography:audit-report": "npx --yes tsx scripts/geography-audit-report.ts",
+    "geography:gis-verify": "npx --yes tsx scripts/gis-verify-settlements.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -29,6 +30,9 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@turf/boolean-point-in-polygon": "^7.5.1",
+    "@turf/buffer": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

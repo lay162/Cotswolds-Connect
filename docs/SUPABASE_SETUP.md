@@ -22,6 +22,6 @@ Run SQL migrations in order in the Supabase SQL editor:
 
 1. `supabase/migrations/20251227200000_initial_marketplace_schema.sql`
 2. `supabase/migrations/20251228000000_full_cotswolds_geography.sql`
-3. `supabase/migrations/20251228180000_geography_cnl_register.sql` (full register + `geography_tier` + `national_landscape_status`)
+3. `supabase/migrations/20251228200000_geography_three_fields.sql` (tier + NL status + boundary confidence)
 
 Details: `docs/GEOGRAPHY.md`, `docs/DATABASE.md`.

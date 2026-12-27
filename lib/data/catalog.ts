@@ -19,7 +19,7 @@ export async function listTowns(): Promise<LocationRecord[]> {
   const { data: towns, error } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, local_area, admin_notes",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, boundary_confidence, local_area, admin_notes",
     )
     .eq("is_active", true)
     .order("name");
@@ -45,6 +45,10 @@ export async function listTowns(): Promise<LocationRecord[]> {
         (t.national_landscape_status as LocationRecord["nationalLandscapeStatus"]) ??
         fallback?.nationalLandscapeStatus ??
         "uncertain",
+      boundaryConfidence:
+        (t.boundary_confidence as LocationRecord["boundaryConfidence"]) ??
+        fallback?.boundaryConfidence ??
+        "unverified",
       adminNotes: t.admin_notes ?? fallback?.adminNotes,
       seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
       seoDescription:
@@ -65,7 +69,7 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
   const { data: t } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, local_area, admin_notes",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, boundary_confidence, local_area, admin_notes",
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -91,6 +95,10 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
       (t.national_landscape_status as LocationRecord["nationalLandscapeStatus"]) ??
       fallback?.nationalLandscapeStatus ??
       "uncertain",
+    boundaryConfidence:
+      (t.boundary_confidence as LocationRecord["boundaryConfidence"]) ??
+      fallback?.boundaryConfidence ??
+      "unverified",
     adminNotes: t.admin_notes ?? fallback?.adminNotes,
     seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
     seoDescription:

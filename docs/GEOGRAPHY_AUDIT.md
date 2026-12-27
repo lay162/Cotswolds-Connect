@@ -1,66 +1,87 @@
-# Geography audit (final review)
+# Geography audit (final verification)
 
 Generated: 2026-12-27 — `npm run geography:audit-report`
+
+## Three separate fields
+
+| Field | Values | Role |
+|-------|--------|------|
+| **`geography_tier`** | `national_landscape` · `wider_cotswolds` · `gateway` | Commercial / community **coverage** (not a legal boundary) |
+| **`national_landscape_status`** | `within` · `outside` · `adjacent` · `uncertain` | Position vs **designated** NL boundary |
+| **`boundary_confidence`** | `confirmed` · `likely` · `unverified` | Evidence quality — **`confirmed` only via Natural England GIS** |
+
+**No** settlement is marked `confirmed` from tourism copy or parish assumptions alone.
 
 ## Settlement counts
 
 | Metric | Count |
 |--------|------:|
-| **Total settlements in register** | 367 |
-| Original SQL seed town slugs (Dec 2025) | 60 |
-| Original slugs missing after expansion | 0 |
-| **CNL parish / meeting entries (official list)** | 289 |
-| Register slugs that match a CNL parish slug | 289 |
-| Geography tier: `national_landscape` | 346 |
-| Geography tier: `wider_cotswolds` | 12 |
-| Geography tier: `gateway` | 9 |
-| NL status: `within_cnl_parish` | 289 |
-| NL status: `outside_cnl` | 9 |
-| NL status: `wider_region` | 12 |
-| NL status: `likely_within` | 22 |
-| NL status: `uncertain` | 35 |
+| **Total settlements in register** | 370 |
+| Original SQL seed town slugs | 60 |
+| Original slugs missing | 0 |
+| CNL parish / meeting register entries | 289 |
+| Register slugs matching CNL parish slug | 289 |
+| **GIS confirmed** (in `gis-verification.json`) | 0 |
 
-**Additional vs original seed:** 307 new slugs (curated hamlets + 0 CNL parishes added via generated register).
+### `geography_tier`
 
-## Verification (honest)
+| Tier | Count |
+|------|------:|
+| national_landscape | 348 |
+| wider_cotswolds | 13 |
+| gateway | 9 |
 
-| Category | Count | Meaning |
-|----------|------:|---------|
-| **Parish-register verified** | 289 | Slug/name aligned with [CNL Parish Council Groups](https://www.cotswolds-nl.org.uk/about-cotswolds-nl/governance-documents-and-reports/parish-council-groups/) — **not** parcel-level GIS |
-| **Likely within NL** | 22 | Named hamlet/locality; parish parent not asserted |
-| **Wider commercial** | 12 | Outside parish list; still selectable |
-| **Gateway / outside** | 9 | Major hubs |
-| **Uncertain** | 35 | Do not use for in/out marketing without CNL mapping |
+### `national_landscape_status` (derived + overrides)
 
-**None** of the original 60 seed slugs were removed.
+| Status | Count |
+|--------|------:|
+| within | 289 |
+| outside | 0 |
+| adjacent | 9 |
+| uncertain | 72 |
 
-## Sources used
+### `boundary_confidence`
 
-1. [Cotswolds National Landscape — Parish Council Groups](https://www.cotswolds-nl.org.uk/about-cotswolds-nl/governance-documents-and-reports/parish-council-groups/) (283 civil parishes/meetings; dataset holds 289 entries — reconcile if CNL updates the page).
-2. [CNL “Your guide to the AONB”](https://www.cotswolds-nl.org.uk/wp/wp-content/uploads/2024/11/Your-guide-to-the-Cotswolds-Area-of-Outstanding-Natural-Beauty.pdf) — settlement context.
-3. UK local authority names (district/county slugs) — **best effort**; auto-generated parish rows flag `admin_notes` to verify.
-4. Curated tourism/business places (e.g. Lacock, Shipston-on-Stour, Carterton) where commercially relevant but not a CNL parish name.
+| Confidence | Count |
+|------------|------:|
+| confirmed | 0 |
+| likely | 289 |
+| unverified | 81 |
+
+**Added since original seed:** 310 slugs.
+
+## GIS boundary investigation
+
+Authoritative polygon data is available from **Natural England** via [data.gov.uk AONB England](https://www.data.gov.uk/dataset/8e3ae3b9-a827-47f1-b025-f08527a4e84e/areas-of-outstanding-natural-beauty-england) (GeoJSON / Shapefile / GeoPackage, OGL v3.0). Filter feature **NAME = Cotswolds**.
+
+This repository includes `npm run geography:gis-verify` to set `confirmed` only when:
+
+1. `data/geography/cotswolds-nl-boundary.geojson` is present, and  
+2. Settlement coordinates exist in `data/geography/settlement-coordinates.json` or seed lat/lon.
+
+See `docs/GIS_BOUNDARY.md`. The cloud build environment could not download Defra/ArcGIS assets during audit — **0** settlements are GIS-confirmed in-repo until you run the pipeline locally.
+
+## Sources used (and limits)
+
+| Source | Used for | Does **not** justify `confirmed` |
+|--------|----------|-------------------------------------|
+| [CNL Parish Council Groups](https://www.cotswolds-nl.org.uk/about-cotswolds-nl/governance-documents-and-reports/parish-council-groups/) | Parish slug coverage; `likely` + `within` heuristic | Yes |
+| [CNL AONB guide PDF](https://www.cotswolds-nl.org.uk/wp/wp-content/uploads/2024/11/Your-guide-to-the-Cotswolds-Area-of-Outstanding-Natural-Beauty.pdf) | Curated settlement names | Yes |
+| Natural England AONB GIS | `confirmed` boundary status | — |
+| Local authority district names | `district_id` seeding | Yes (edge cases flagged in `admin_notes`) |
 
 ## Remaining gaps
 
-- Sub-parish hamlets and modern locality marketing names not in the parish list.
-- County/district for some **CNL group 1** edge parishes (multi-county) — verify before reporting analytics by district.
-- **GIS**: membership of a **specific property** inside/outside the designated landscape requires CNL / local authority mapping.
-- North-east fringe (e.g. some Cherwell/Oxfordshire places) may need admin additions as you onboard businesses.
+- **Coordinates** for GIS confirmation (most slugs lack lat/lon until you add them).
+- Sub-parish hamlets and marketing locality names.
+- Multi-county parish groups (especially group 1) — verify district in admin.
+- Property-level in/out queries require CNL / planning maps, not this register.
 
-## Platform rules (confirmed in code/docs)
+## Platform rules
 
-- No pilot restrictions; all `towns` are selectable in acquisition forms.
-- `launch_areas.restricts_access` must remain `false`.
-- New settlements: add `towns` rows (admin or `npm run db:seed-sql`) — no schema change.
-- UK expansion: new `regions` + counties/districts/towns — same tables.
+- No geographic registration locks; all `towns` remain selectable.
+- UK expansion: same `regions` → `towns` schema; admin adds rows.
 
-## SEO
+## SQL
 
-- Location routes are **on demand** (no mass static pre-render).
-- Hub pages: `noindex` for minor hamlets until promoted; gateways/towns/villages on CNL parish list indexable per `lib/seo/location-pages.ts`.
-- Section pages (businesses/events/news/services): `noindex` until published content exists.
-
-## SQL migration
-
-Apply `20251228180000_geography_cnl_register.sql` after earlier geography migrations.
+Apply `20251228200000_geography_three_fields.sql` after earlier migrations when you reach Supabase.

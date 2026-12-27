@@ -1,12 +1,16 @@
 import type {
+  BoundaryConfidence,
   GeographyTier,
   NationalLandscapeStatus,
   SettlementSeed,
   SettlementType,
 } from "./geography-types";
 import { COTSWOLDS_PARISH_SETTLEMENTS } from "./cotswolds-settlements-parishes";
-import { isCnlParishSlug } from "./cnl-parishes";
-import { resolveNationalLandscapeStatus } from "./resolve-national-landscape";
+import { getGisResultForSlug } from "./gis-verification";
+import {
+  resolveBoundaryConfidence,
+  resolveNationalLandscapeStatus,
+} from "./resolve-boundary";
 
 const L = (
   slug: string,
@@ -17,6 +21,7 @@ const L = (
   districtSlug?: string,
   localArea?: string,
   nationalLandscapeStatus?: NationalLandscapeStatus,
+  boundaryConfidence?: BoundaryConfidence,
   adminNotes?: string,
 ): SettlementSeed => ({
   slug,
@@ -27,6 +32,7 @@ const L = (
   geographyTier,
   localArea,
   nationalLandscapeStatus,
+  boundaryConfidence,
   adminNotes,
 });
 
@@ -257,15 +263,20 @@ const COTSWOLDS_SETTLEMENTS_CURATED: SettlementSeed[] = [
   L("wick", "Wick", "south-gloucestershire", "wider_cotswolds", "hamlet", "south-gloucestershire"),
   L("alderley", "Alderley", "gloucestershire", "national_landscape", "hamlet", "stroud"),
   L("rodborough", "Rodborough", "gloucestershire", "national_landscape", "village", "stroud"),
+  L("chipping-sodbury", "Chipping Sodbury", "south-gloucestershire", "wider_cotswolds", "town", "south-gloucestershire"),
+  L("broad-campden", "Broad Campden", "gloucestershire", "national_landscape", "hamlet", "cotswold"),
+  L("cleeve-hill", "Cleeve Hill", "gloucestershire", "national_landscape", "locality", "tewkesbury"),
 ];
 
 /** Curated + auto-generated CNL parish register (deduped by slug). */
 export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = (() => {
   const bySlug = new Map<string, SettlementSeed>();
   for (const s of [...COTSWOLDS_SETTLEMENTS_CURATED, ...COTSWOLDS_PARISH_SETTLEMENTS]) {
+    const gis = getGisResultForSlug(s.slug);
     bySlug.set(s.slug, {
       ...s,
-      nationalLandscapeStatus: resolveNationalLandscapeStatus(s),
+      nationalLandscapeStatus: resolveNationalLandscapeStatus(s, gis),
+      boundaryConfidence: resolveBoundaryConfidence(s, gis),
     });
   }
   return [...bySlug.values()];

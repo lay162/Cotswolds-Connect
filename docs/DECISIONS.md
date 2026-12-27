@@ -2,7 +2,7 @@
 
 | # | Topic | Decision |
 |---|--------|----------|
-| 1 | **Geography** | **Full Cotswolds from day one** — seeded settlements in `lib/data/cotswolds-settlements.ts` with `national_landscape` / `wider_cotswolds` / `gateway` tiers (indicative, not GIS); no signup restrictions. `launch_areas` are marketing/reporting only (`restricts_access` must stay `false`). Admins can add/edit `towns` without developers. UK-wide `regions` model for future counties. See `docs/GEOGRAPHY.md`. |
+| 1 | **Geography** | **Full Cotswolds from day one** — three fields: `geography_tier` (coverage), `national_landscape_status` (within/outside/adjacent/uncertain), `boundary_confidence` (`confirmed` only via Natural England GIS — see `docs/GIS_BOUNDARY.md`). No signup restrictions; `launch_areas` marketing-only. UK-wide `regions` model. See `docs/GEOGRAPHY_AUDIT.md`. |
 | 2 | **Supabase** | **EU (London)** when available. Setup guide: `docs/SUPABASE_SETUP.md`. |
 | 3 | **Pricing** | Admin-configurable `membership_plans` — no hard-coded prices in app code. |
 | 4 | **Founding programme** | **50 businesses total** (entire programme). **90-day** recruitment window. **12-month** price protection after accepted terms. No automatic charges. |

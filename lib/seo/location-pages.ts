@@ -8,8 +8,11 @@ export function shouldIndexLocationHub(town: LocationRecord): boolean {
   if (town.settlementType === "city" || town.settlementType === "town") {
     return true;
   }
-  if (town.nationalLandscapeStatus === "within_cnl_parish") {
-    return town.settlementType === "village";
+  if (
+    town.geographyTier === "national_landscape" &&
+    town.settlementType === "village"
+  ) {
+    return true;
   }
   return false;
 }

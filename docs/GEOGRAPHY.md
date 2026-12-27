@@ -4,9 +4,11 @@
 
 | Tier | `geography_tier` | Meaning |
 |------|------------------|---------|
-| **National Landscape** | `national_landscape` | Indicative Cotswolds National Landscape (formerly AONB) settlements |
-| **Wider Cotswolds** | `wider_cotswolds` | Tourism, business and community Cotswolds **outside** the official boundary |
-| **Gateway** | `gateway` | Commercially relevant hub towns (Bath, Stratford, Gloucester, etc.) |
+| **National Landscape** | `national_landscape` | Commercial “core Cotswolds” coverage |
+| **Wider Cotswolds** | `wider_cotswolds` | Wider tourism / business / community region |
+| **Gateway** | `gateway` | Hub towns (Bath, Stratford, Gloucester, etc.) |
+
+Tiers describe **coverage**, not legal boundary membership. For the designated boundary use `national_landscape_status` + `boundary_confidence` (see `docs/GIS_BOUNDARY.md`).
 
 Tiers are for **SEO, filters and reporting only**. They do **not** limit registration, listings or access.
 
@@ -53,6 +55,6 @@ Before marketing “inside/outside the National Landscape”, confirm sensitive 
 
 1. `20251227200000_initial_marketplace_schema.sql`
 2. `20251228000000_full_cotswolds_geography.sql` (if fresh from earlier commit)
-3. `20251228180000_geography_cnl_register.sql` (generated; CNL parish register + boundary status)
+3. `20251228200000_geography_three_fields.sql` (`geography_tier` + `national_landscape_status` + `boundary_confidence`)
 
-See **audit summary**: `docs/GEOGRAPHY_AUDIT.md` (\`npm run geography:audit-report\`).
+See **audit summary**: `docs/GEOGRAPHY_AUDIT.md` and **GIS**: `docs/GIS_BOUNDARY.md`.

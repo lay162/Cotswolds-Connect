@@ -1,13 +1,19 @@
 import { locationIdFromSlug } from "./location-id";
 import { COTSWOLDS_SETTLEMENTS } from "./cotswolds-settlements";
-import { resolveNationalLandscapeStatus } from "./resolve-national-landscape";
+import { getGisResultForSlug } from "./gis-verification";
+import {
+  resolveBoundaryConfidence,
+  resolveNationalLandscapeStatus,
+} from "./resolve-boundary";
 import type {
   GeographyTier,
+  BoundaryConfidence,
   NationalLandscapeStatus,
   SettlementType,
 } from "./geography-types";
 
 export type {
+  BoundaryConfidence,
   GeographyTier,
   NationalLandscapeStatus,
   SettlementType,
@@ -59,7 +65,10 @@ export type LocationRecord = {
   settlementType: SettlementType;
   geographyTier: GeographyTier;
   nationalLandscapeStatus: NationalLandscapeStatus;
+  boundaryConfidence: BoundaryConfidence;
   adminNotes?: string;
+  latitude?: number;
+  longitude?: number;
   localArea?: string;
   countyName: string;
   districtName?: string;
@@ -82,10 +91,11 @@ export const COTSWOLDS_LOCATIONS: LocationRecord[] = COTSWOLDS_SETTLEMENTS.map(
         : loc.geographyTier === "wider_cotswolds"
           ? "wider Cotswolds"
           : "gateway";
+    const gis = getGisResultForSlug(loc.slug);
     return {
       ...loc,
-      nationalLandscapeStatus:
-        loc.nationalLandscapeStatus ?? resolveNationalLandscapeStatus(loc),
+      nationalLandscapeStatus: resolveNationalLandscapeStatus(loc, gis),
+      boundaryConfidence: resolveBoundaryConfidence(loc, gis),
       id: locationIdFromSlug(loc.slug),
       countyName: county?.name ?? loc.countySlug,
       districtName: district?.name,

@@ -6,7 +6,7 @@ import { FormFeedback } from "@/components/acquisition/form-feedback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CONSENT_VERSION } from "@/lib/data/fallback-geo";
+import { CONSENT_VERSION } from "@/lib/data/consent";
 
 const initial: ActionResult | null = null;
 

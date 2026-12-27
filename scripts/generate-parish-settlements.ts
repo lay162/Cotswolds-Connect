@@ -1,8 +1,7 @@
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CNL_PARISHES } from "../lib/data/cnl-parishes";
 import { defaultAdminFromCnlGroup } from "../lib/data/cnl-parish-county-hints";
-import { readFileSync } from "node:fs";
 
 const root = join(process.cwd());
 const manual = readFileSync(
@@ -21,18 +20,17 @@ const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 const lines = missing.map((p) => {
   const admin = defaultAdminFromCnlGroup(p.group);
   const type =
-    p.name.includes("Town") || /Cirencester|Stroud|Burford/.test(p.name)
+    /Cirencester|Stroud|Burford|Bradford/i.test(p.name) ||
+    p.slug.includes("cirencester")
       ? "town"
       : p.kind === "meeting"
         ? "hamlet"
         : admin.settlementType;
-  const name = p.name;
-  const notes = `CNL parish register group ${p.group}; verify county/district if needed`;
-  return `  L("${p.slug}", "${esc(name)}", "${admin.countySlug}", "national_landscape", "${type}", "${admin.districtSlug}", undefined, "within_cnl_parish", "${esc(notes)}"),`;
+  const notes = `CNL parish register group ${p.group}; not GIS-verified`;
+  return `  L("${p.slug}", "${esc(p.name)}", "${admin.countySlug}", "national_landscape", "${type}", "${admin.districtSlug}", undefined, undefined, undefined, "${esc(notes)}"),`;
 });
 
 const out = `// AUTO-GENERATED — npm run geography:generate-parishes
-// CNL parishes missing from the curated settlement list. Do not edit by hand.
 
 import type { SettlementSeed } from "./geography-types";
 
@@ -45,6 +43,7 @@ const L = (
   districtSlug?: string,
   localArea?: string,
   nationalLandscapeStatus?: SettlementSeed["nationalLandscapeStatus"],
+  boundaryConfidence?: SettlementSeed["boundaryConfidence"],
   adminNotes?: string,
 ): SettlementSeed => ({
   slug,
@@ -55,6 +54,7 @@ const L = (
   geographyTier,
   localArea,
   nationalLandscapeStatus,
+  boundaryConfidence,
   adminNotes,
 });
 
@@ -69,5 +69,5 @@ writeFileSync(
   "utf8",
 );
 console.log(
-  `Wrote ${missing.length} parish settlements (${CNL_PARISHES.length} CNL parishes total, ${existing.size} curated slugs)`,
+  `Wrote ${missing.length} parish settlements (${CNL_PARISHES.length} CNL parishes, ${existing.size} curated L() slugs)`,
 );

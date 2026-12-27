@@ -27,6 +27,9 @@ export default async function DashboardPage() {
           <Link href="/dashboard/leads" className="text-primary hover:underline">
             Leads inbox
           </Link>
+          <Link href="/dashboard/events" className="text-primary hover:underline">
+            Events
+          </Link>
           <Link href="/account" className="text-muted-foreground hover:underline">
             Account
           </Link>
@@ -89,13 +92,6 @@ export default async function DashboardPage() {
         </form>
       )}
 
-      <section className="mt-12 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">
-        <h2 className="font-heading font-semibold text-foreground">Offers & events</h2>
-        <p className="mt-2">
-          Publishing offers and events from the dashboard will arrive with the Supabase
-          integration. Admins can approve event submissions in the meantime.
-        </p>
-      </section>
     </SectionShell>
   );
 }

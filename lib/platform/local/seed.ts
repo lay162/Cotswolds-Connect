@@ -21,6 +21,7 @@ export function createInitialLocalStore(): PlatformStore {
   return {
     version: 1,
     updatedAt: now.toISOString(),
+    townOverrides: {},
     foundingSlotsUsed: 12,
     foundingWindowEndsAt: windowEnd.toISOString(),
     users: [

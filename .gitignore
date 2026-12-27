@@ -5,8 +5,9 @@ node_modules/
 .next/
 out/
 
-# env
+# env (keep .env.example in repo)
 .env*
+!.env.example
 
 # misc
 .DS_Store

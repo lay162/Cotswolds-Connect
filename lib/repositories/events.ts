@@ -24,6 +24,65 @@ export async function getEventBySlug(slug: string): Promise<PlatformEvent | null
   );
 }
 
+export async function createEvent(input: {
+  title: string;
+  description: string;
+  townSlug: string;
+  venue?: string;
+  startsAt: string;
+  businessId?: string;
+  submittedByUserId?: string;
+}): Promise<PlatformEvent> {
+  if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  const slugBase = input.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+  const evt: PlatformEvent = {
+    id: `evt-${Date.now()}`,
+    slug: `${slugBase}-${Date.now().toString(36).slice(-4)}`,
+    title: input.title,
+    description: input.description,
+    category: "community",
+    townSlug: input.townSlug,
+    venue: input.venue ?? "TBC",
+    organiser: input.businessId ? "Member business" : "Community member",
+    startsAt: input.startsAt,
+    businessId: input.businessId,
+    status: "pending",
+  };
+  await updateLocalStore((s) => {
+    s.events.unshift(evt);
+  });
+  await logAudit({
+    actorUserId: input.submittedByUserId,
+    action: "event_created",
+    entity: "event",
+    entityId: evt.id,
+  });
+  return evt;
+}
+
+export async function updateEvent(
+  eventId: string,
+  patch: Partial<Pick<PlatformEvent, "title" | "description" | "venue" | "startsAt">>,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const evt = s.events.find((e) => e.id === eventId);
+    if (!evt) return;
+    Object.assign(evt, patch);
+  });
+  await logAudit({
+    actorUserId,
+    action: "event_updated",
+    entity: "event",
+    entityId: eventId,
+  });
+}
+
 export async function setEventStatus(
   eventId: string,
   status: PlatformEvent["status"],

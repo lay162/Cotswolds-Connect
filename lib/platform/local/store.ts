@@ -23,6 +23,7 @@ export function readLocalStore(): PlatformStore {
     return structuredClone(seed);
   }
   const raw = JSON.parse(readFileSync(STORE_PATH, "utf8")) as PlatformStore;
+  if (!raw.townOverrides) raw.townOverrides = {};
   memoryStore = raw;
   return structuredClone(raw);
 }

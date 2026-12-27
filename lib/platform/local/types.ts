@@ -233,9 +233,17 @@ export type AuditLogEntry = {
   detail?: string;
 };
 
+export type TownOverride = {
+  adminNotes?: string;
+  updatedAt: string;
+  updatedByUserId?: string;
+};
+
 export type PlatformStore = {
   version: 1;
   updatedAt: string;
+  /** Per-settlement admin notes layered over bundled geography data. */
+  townOverrides: Record<string, TownOverride>;
   users: PlatformUser[];
   membershipPlans: MembershipPlan[];
   categories: PlatformCategory[];

@@ -5,17 +5,25 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { listCommunityPosts } from "@/lib/repositories";
 import { formatTownLabel } from "@/lib/format/town";
+import { getCurrentUser } from "@/lib/platform/session";
+import { LinkButton } from "@/components/ui/link-button";
 
 export const metadata = { title: "Community" };
 
 export default async function CommunityPage() {
   const posts = await listCommunityPosts();
+  const user = await getCurrentUser();
 
   return (
     <SectionShell
       title="Community"
       description="Village discussions, recommendations, lost & found, and local announcements — moderated for quality and safety."
     >
+      {user && (
+        <div className="mb-8">
+          <LinkButton href="/community/new">Start a discussion</LinkButton>
+        </div>
+      )}
       {posts.length === 0 ? (
         <EmptyState
           title="No discussions yet"

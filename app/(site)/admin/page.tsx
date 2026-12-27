@@ -22,6 +22,11 @@ import {
   rejectBusinessAppAction,
   updatePlanPriceAction,
 } from "@/app/actions/admin";
+import {
+  approveCommunityPostAction,
+  rejectCommunityPostAction,
+} from "@/app/actions/community";
+import { listPendingCommunityPosts } from "@/lib/repositories/community";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCurrentUser } from "@/lib/platform/session";
@@ -77,6 +82,7 @@ export default async function AdminPage() {
     audit,
     geoCount,
     categories,
+    pendingPosts,
   ] = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
@@ -88,6 +94,7 @@ export default async function AdminPage() {
     tailAuditLog(15),
     geographySettlementCount(),
     listCategories(),
+    listPendingCommunityPosts(),
   ]);
 
   const catName = (slug: string) =>
@@ -231,11 +238,40 @@ export default async function AdminPage() {
         </div>
       </Section>
 
+      <Section title="Community moderation" count={pendingPosts.length}>
+        {pendingPosts.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No posts awaiting review.</p>
+        ) : (
+          <Table
+            headers={["Title", "Category", "Actions"]}
+            rows={pendingPosts.map((p) => [
+              p.title,
+              p.category,
+              <span key={p.id} className="flex flex-wrap gap-2">
+                <form action={approveCommunityPostAction.bind(null, p.id)}>
+                  <Button type="submit" size="sm">
+                    Approve
+                  </Button>
+                </form>
+                <form action={rejectCommunityPostAction.bind(null, p.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>,
+            ])}
+          />
+        )}
+      </Section>
+
       <Section title="Geography" count={geoCount}>
         <p className="text-sm text-muted-foreground">
-          {geoCount} settlement slugs loaded from bundled geography data (read-only
-          in local mode).
+          {geoCount} settlements in the bundled dataset. Admin notes persist in the local
+          store.
         </p>
+        <Link href="/admin/geography" className="mt-2 inline-block text-sm text-primary hover:underline">
+          Manage settlement notes →
+        </Link>
       </Section>
 
       <Section title="Audit log (recent)" count={audit.length}>

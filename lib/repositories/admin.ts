@@ -28,6 +28,44 @@ export async function geographySettlementCount(): Promise<number> {
   return getAllLocationSlugs().length;
 }
 
+export async function getTownOverride(slug: string) {
+  if (!usesLocalDatabase()) return null;
+  return readLocalStore().townOverrides[slug] ?? null;
+}
+
+export async function listTownOverrides() {
+  if (!usesLocalDatabase()) return [];
+  const store = readLocalStore();
+  return Object.entries(store.townOverrides).map(([slug, value]) => ({
+    slug,
+    ...value,
+  }));
+}
+
+export async function upsertTownAdminNotes(
+  slug: string,
+  adminNotes: string,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  if (!getAllLocationSlugs().includes(slug)) {
+    throw new Error("Unknown settlement slug");
+  }
+  await updateLocalStore((s) => {
+    s.townOverrides[slug] = {
+      adminNotes,
+      updatedAt: new Date().toISOString(),
+      updatedByUserId: actorUserId,
+    };
+  });
+  await logAudit({
+    actorUserId,
+    action: "town_override_updated",
+    entity: "town",
+    entityId: slug,
+  });
+}
+
 export async function setBusinessApplicationStatus(
   applicationId: string,
   status: BusinessApplication["status"],

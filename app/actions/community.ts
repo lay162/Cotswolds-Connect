@@ -1,0 +1,72 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createCommunityPost, setCommunityPostStatus } from "@/lib/repositories/community";
+import { canModerate, getCurrentUser } from "@/lib/platform/session";
+
+const postSchema = z.object({
+  title: z.string().trim().min(4).max(160),
+  body: z.string().trim().min(20).max(8000),
+  townSlug: z.string().optional(),
+  category: z.enum([
+    "general",
+    "recommendations",
+    "questions",
+    "notices",
+    "help",
+    "lost-found",
+    "family",
+    "events",
+    "business-rec",
+  ]),
+});
+
+export type CommunityPostResult =
+  | { ok: true; message: string }
+  | { ok: false; message: string };
+
+export async function submitCommunityPostAction(
+  _prev: CommunityPostResult | null,
+  formData: FormData,
+): Promise<CommunityPostResult> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/community/new");
+
+  const parsed = postSchema.safeParse({
+    title: formData.get("title"),
+    body: formData.get("body"),
+    townSlug: formData.get("townSlug") || undefined,
+    category: formData.get("category"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "Check title, category, and message length." };
+  }
+
+  await createCommunityPost({
+    authorUserId: user.id,
+    ...parsed.data,
+  });
+  revalidatePath("/community");
+  revalidatePath("/admin");
+  return {
+    ok: true,
+    message: "Post submitted for moderation. It will appear once approved.",
+  };
+}
+
+export async function approveCommunityPostAction(postId: string) {
+  const user = await getCurrentUser();
+  if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  await setCommunityPostStatus(postId, "approved", user.id);
+  revalidatePath("/admin");
+  revalidatePath("/community");
+}
+
+export async function rejectCommunityPostAction(postId: string) {
+  const user = await getCurrentUser();
+  if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  await setCommunityPostStatus(postId, "reported", user.id);
+  revalidatePath("/admin");
+}

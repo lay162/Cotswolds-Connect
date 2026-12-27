@@ -15,3 +15,13 @@ Complete **one step**, then tell me in chat before moving on.
 7. Click **Create new project** and wait until the dashboard shows the project as **healthy** (usually 1–2 minutes).
 
 When that is done, reply **“Step 1 done”** and we will do **Step 2** (copying the API URL and anon key into a safe place — never post the service role key in chat).
+
+## Later steps (after Step 2)
+
+Run SQL migrations in order in the Supabase SQL editor:
+
+1. `supabase/migrations/20251227200000_initial_marketplace_schema.sql`
+2. `supabase/migrations/20251228000000_full_cotswolds_geography.sql`
+3. `supabase/migrations/20251228120000_cotswolds_settlements_expand.sql` (full 200-location register + `geography_tier`)
+
+Details: `docs/GEOGRAPHY.md`, `docs/DATABASE.md`.

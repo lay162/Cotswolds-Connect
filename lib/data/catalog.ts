@@ -19,7 +19,7 @@ export async function listTowns(): Promise<LocationRecord[]> {
   const { data: towns, error } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, local_area",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, local_area",
     )
     .eq("is_active", true)
     .order("name");
@@ -37,6 +37,10 @@ export async function listTowns(): Promise<LocationRecord[]> {
         (t.settlement_type as LocationRecord["settlementType"]) ??
         fallback?.settlementType ??
         "village",
+      geographyTier:
+        (t.geography_tier as LocationRecord["geographyTier"]) ??
+        fallback?.geographyTier ??
+        "national_landscape",
       seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
       seoDescription:
         t.seo_description ??
@@ -56,7 +60,7 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
   const { data: t } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, local_area",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, local_area",
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -74,6 +78,10 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
       (t.settlement_type as LocationRecord["settlementType"]) ??
       fallback?.settlementType ??
       "village",
+    geographyTier:
+      (t.geography_tier as LocationRecord["geographyTier"]) ??
+      fallback?.geographyTier ??
+      "national_landscape",
     seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
     seoDescription:
       t.seo_description ??

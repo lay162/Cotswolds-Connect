@@ -22,9 +22,16 @@
 - [x] Zod validations + server actions
 - [x] `npm run test:schemas`
 
+## Geography update (confirmed)
+
+- [x] Full Cotswolds — no registration restrictions
+- [x] Expanded settlements (`cotswolds-settlements.ts`) + `geography_tier` + SQL migration (`db:seed-sql`)
+- [x] Counties / districts / settlement types for UK scale
+
 ## Next steps (remaining Stage 2)
 
-- [ ] Connect your Supabase project + run migration
+- [ ] Supabase Step 1 — see `docs/SUPABASE_SETUP.md`
+- [ ] Run migrations 1 + 2 in Supabase SQL editor
 - [ ] Supabase Auth (magic link / email) + `profiles` sync trigger
 - [ ] Business registration → `businesses` draft + `business_owners`
 - [ ] Directory search UI reading approved businesses

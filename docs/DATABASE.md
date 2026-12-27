@@ -36,7 +36,7 @@ erDiagram
 | `launch_area_towns` | Optional link for campaigns (does not gate signups) |
 
 Unique: `(region_id, slug)` on `towns`.  
-Seed: **64** Cotswolds locations in `lib/data/cotswolds-locations.ts` → `npm run db:seed-sql` regenerates `20251228000000_full_cotswolds_geography.sql`.
+Seed: Cotswolds settlements in `lib/data/cotswolds-settlements.ts` → `npm run db:seed-sql` regenerates `supabase/migrations/20251228120000_cotswolds_settlements_expand.sql`. Run `npm run audit:geography` before committing seeds. See `docs/GEOGRAPHY.md`.
 
 **Migrations (in order):**
 

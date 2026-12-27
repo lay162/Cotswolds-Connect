@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:schemas": "node scripts/validate-schemas.mjs",
-    "db:seed-sql": "tsx scripts/write-geography-seed-sql.ts"
+    "db:seed-sql": "npx --yes tsx scripts/write-geography-seed-sql.ts",
+    "audit:geography": "node scripts/audit-geography.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

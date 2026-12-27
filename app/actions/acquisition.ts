@@ -2,13 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { logAudit } from "@/lib/platform/local/store";
+import {
+  addBusinessApplication,
+  addFoundingApplication,
+} from "@/lib/repositories/admin";
+import { listTowns } from "@/lib/data/catalog";
 import {
   businessInterestSchema,
   callbackRequestSchema,
   foundingApplicationSchema,
   residentSignupSchema,
 } from "@/lib/validations/acquisition";
+import { CONSENT_VERSION } from "@/lib/data/consent";
 
 export type ActionResult =
   | { ok: true; message: string }
@@ -16,6 +23,12 @@ export type ActionResult =
 
 function fail(message: string, fieldErrors?: Record<string, string[]>): ActionResult {
   return { ok: false, message, fieldErrors };
+}
+
+async function townSlugFromId(townId: string | undefined): Promise<string> {
+  if (!townId) return "";
+  const towns = await listTowns();
+  return towns.find((t) => t.id === townId)?.slug ?? "";
 }
 
 export async function submitBusinessInterest(
@@ -37,11 +50,23 @@ export async function submitBusinessInterest(
     return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
   }
 
-  if (!isSupabaseConfigured()) {
+  if (usesLocalDatabase()) {
+    const townSlug = await townSlugFromId(parsed.data.townId);
+    await addBusinessApplication({
+      businessName: parsed.data.businessName,
+      contactName: parsed.data.contactName,
+      email: parsed.data.email,
+      townSlug: townSlug || "stow-on-the-wold",
+      categorySlug: parsed.data.categorySlug || "other",
+      message: parsed.data.message,
+      wantsFounding: parsed.data.wantsFounding,
+    });
+    revalidatePath("/for-businesses/recruit");
+    revalidatePath("/admin");
     return {
       ok: true,
       message:
-        "Preview mode: database not connected. Configure Supabase env vars to store submissions.",
+        "Thank you — your interest is saved in the local database. An administrator can review it in Admin.",
     };
   }
 
@@ -83,10 +108,16 @@ export async function submitCallbackRequest(
     return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
   }
 
-  if (!isSupabaseConfigured()) {
+  if (usesLocalDatabase()) {
+    await logAudit({
+      action: "callback_request",
+      entity: "callback",
+      entityId: parsed.data.email,
+      detail: parsed.data.phone,
+    });
     return {
       ok: true,
-      message: "Preview mode: callback request validated (database not connected).",
+      message: "Callback request received — recorded in the local audit log.",
     };
   }
 
@@ -124,11 +155,19 @@ export async function submitFoundingApplication(
     return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
   }
 
-  if (!isSupabaseConfigured()) {
+  if (usesLocalDatabase()) {
+    const townSlug = await townSlugFromId(parsed.data.townId);
+    await addFoundingApplication({
+      businessName: parsed.data.businessName,
+      contactName: parsed.data.contactName,
+      email: parsed.data.email,
+      townSlug: townSlug || "stow-on-the-wold",
+    });
+    revalidatePath("/admin");
     return {
       ok: true,
       message:
-        "Preview mode: founding application validated (database not connected).",
+        "Founding application received and saved locally. An administrator will review it.",
     };
   }
 
@@ -184,10 +223,24 @@ export async function submitResidentSignup(
     return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
   }
 
-  if (!isSupabaseConfigured()) {
+  if (usesLocalDatabase()) {
+    const townSlug = await townSlugFromId(parsed.data.townId);
+    await logAudit({
+      action: "resident_signup",
+      entity: "resident",
+      entityId: parsed.data.email,
+      detail: JSON.stringify({
+        townSlug,
+        interests: parsed.data.interestSlugs,
+        newsletter: parsed.data.newsletterOptIn,
+        consent: parsed.data.consentVersion || CONSENT_VERSION,
+      }),
+    });
+    revalidatePath("/join");
     return {
       ok: true,
-      message: "Preview mode: resident signup validated (database not connected).",
+      message:
+        "Welcome to Cotswolds Connect — your registration is saved. Sign in with your email when accounts are enabled for residents.",
     };
   }
 

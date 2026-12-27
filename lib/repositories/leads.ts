@@ -1,0 +1,116 @@
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import { matchBusinessesForLeadFromStore } from "@/lib/platform/local/lead-matching";
+import type { PlatformLead } from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+
+export {
+  matchBusinessesForLead,
+  matchBusinessesForLeadFromStore,
+} from "@/lib/platform/local/lead-matching";
+
+export async function listLeads(): Promise<PlatformLead[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .leads.slice()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getLeadById(id: string): Promise<PlatformLead | null> {
+  if (!usesLocalDatabase()) return null;
+  return readLocalStore().leads.find((l) => l.id === id) ?? null;
+}
+
+export async function listLeadsForBusiness(
+  businessId: string,
+): Promise<PlatformLead[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .leads.filter((l) => l.assignedBusinessIds.includes(businessId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export type CreateLeadInput = {
+  serviceCategorySlug: string;
+  townSlug: string;
+  description: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  consentVersion: string;
+  sharedDistribution: boolean;
+  residentUserId?: string;
+};
+
+export async function createLead(input: CreateLeadInput): Promise<PlatformLead> {
+  if (!usesLocalDatabase()) {
+    throw new Error("Supabase lead creation not implemented");
+  }
+  const now = new Date().toISOString();
+  const store = readLocalStore();
+  const assignedBusinessIds = input.sharedDistribution
+    ? matchBusinessesForLeadFromStore(
+        store,
+        input.serviceCategorySlug,
+        input.townSlug,
+      )
+    : matchBusinessesForLeadFromStore(
+        store,
+        input.serviceCategorySlug,
+        input.townSlug,
+        1,
+      );
+
+  const lead: PlatformLead = {
+    id: `lead-${Date.now()}`,
+    serviceCategorySlug: input.serviceCategorySlug,
+    townSlug: input.townSlug,
+    description: input.description,
+    contactName: input.contactName,
+    contactEmail: input.contactEmail,
+    contactPhone: input.contactPhone,
+    consentVersion: input.consentVersion,
+    consentAt: now,
+    sharedDistribution: input.sharedDistribution,
+    status: assignedBusinessIds.length ? "assigned" : "new",
+    assignedBusinessIds,
+    residentUserId: input.residentUserId,
+    createdAt: now,
+    updatedAt: now,
+    audit: [{ at: now, action: "created", byUserId: input.residentUserId }],
+  };
+
+  await updateLocalStore((s) => {
+    s.leads.unshift(lead);
+  });
+  await logAudit({
+    actorUserId: input.residentUserId,
+    action: "lead_created",
+    entity: "lead",
+    entityId: lead.id,
+    detail: `assigned:${assignedBusinessIds.join(",")}`,
+  });
+  return lead;
+}
+
+export async function updateLeadStatus(
+  leadId: string,
+  status: PlatformLead["status"],
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const now = new Date().toISOString();
+  await updateLocalStore((s) => {
+    const lead = s.leads.find((l) => l.id === leadId);
+    if (!lead) return;
+    lead.status = status;
+    lead.updatedAt = now;
+    lead.audit.push({ at: now, action: `status:${status}`, byUserId: actorUserId });
+  });
+  await logAudit({
+    actorUserId,
+    action: "lead_status",
+    entity: "lead",
+    entityId: leadId,
+    detail: status,
+  });
+}

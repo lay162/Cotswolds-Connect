@@ -1,0 +1,37 @@
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import type { MembershipPlan } from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+
+export async function listMembershipPlans(): Promise<MembershipPlan[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .membershipPlans.slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+export async function updateMembershipPlanPrice(
+  code: MembershipPlan["code"],
+  priceMonthlyPence: number,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const plan = s.membershipPlans.find((p) => p.code === code);
+    if (plan) plan.priceMonthlyPence = priceMonthlyPence;
+  });
+  await logAudit({
+    actorUserId,
+    action: "plan_price_updated",
+    entity: "membership_plan",
+    entityId: code,
+    detail: String(priceMonthlyPence),
+  });
+}
+
+export async function getFoundingStats() {
+  if (!usesLocalDatabase()) {
+    return { slotsUsed: 0, windowEndsAt: new Date().toISOString() };
+  }
+  const s = readLocalStore();
+  return { slotsUsed: s.foundingSlotsUsed, windowEndsAt: s.foundingWindowEndsAt };
+}

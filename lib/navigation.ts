@@ -10,15 +10,25 @@ export const primaryNav = [
   { label: "Property", href: "/property" },
   { label: "Jobs", href: "/jobs" },
   { label: "Local Services", href: "/services" },
-  { label: "About", href: "/about" },
+  { label: "Places to Visit", href: "/places" },
+  { label: "Food & Drink", href: "/food-drink" },
   { label: "For Businesses", href: "/for-businesses" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+] as const;
+
+export const legalNav = [
+  { label: "Privacy", href: "/legal/privacy" },
+  { label: "Terms", href: "/legal/terms" },
+  { label: "Cookies", href: "/legal/cookies" },
+  { label: "Membership terms", href: "/legal/membership-terms" },
 ] as const;
 
 export const cotswoldsTowns = [
-  "Bourton-on-the-Water",
-  "Stow-on-the-Wold",
-  "Cirencester",
-  "Chipping Campden",
-  "Tetbury",
-  "Moreton-in-Marsh",
+  { slug: "bourton-on-the-water", name: "Bourton-on-the-Water" },
+  { slug: "stow-on-the-wold", name: "Stow-on-the-Wold" },
+  { slug: "cirencester", name: "Cirencester" },
+  { slug: "chipping-campden", name: "Chipping Campden" },
+  { slug: "tetbury", name: "Tetbury" },
+  { slug: "moreton-in-marsh", name: "Moreton-in-Marsh" },
 ] as const;

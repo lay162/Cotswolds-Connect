@@ -1,4 +1,4 @@
-import { DemoBadge } from "@/components/shared/demo-badge";
+import { SampleBadge } from "@/components/shared/sample-badge";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { LinkButton } from "@/components/ui/link-button";
 import {
@@ -10,31 +10,36 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  demoCommunityPosts,
-  demoEvents,
-  demoFeaturedBusinesses,
-  demoNews,
-  demoOffers,
-  demoPlaces,
-} from "@/lib/demo/content";
+  listCommunityPosts,
+  listEvents,
+  listJobs,
+  listNews,
+  listOffers,
+  listProperties,
+  listPublishedBusinesses,
+} from "@/lib/repositories";
+import { formatTownLabel } from "@/lib/format/town";
+import Link from "next/link";
 
-function DemoCard({
+function ContentCard({
   title,
   meta,
   body,
   href,
+  showSample,
 }: {
   title: string;
   meta?: string;
   body: string;
-  href?: string;
+  href: string;
+  showSample?: boolean;
 }) {
   return (
     <Card className="h-full rounded-2xl border-border/80 shadow-sm transition-shadow hover:shadow-md">
       <CardHeader className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="font-heading text-lg leading-snug">{title}</CardTitle>
-          <DemoBadge className="shrink-0" />
+          {showSample && <SampleBadge className="shrink-0" />}
         </div>
         {meta && (
           <CardDescription className="text-xs uppercase tracking-wide">
@@ -43,61 +48,61 @@ function DemoCard({
         )}
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-muted-foreground">{body}</p>
+        <p className="text-sm text-muted-foreground line-clamp-3">{body}</p>
       </CardContent>
-      {href && (
-        <CardFooter>
-          <LinkButton href={href} variant="ghost" size="sm" className="px-0">
-            Preview section
-          </LinkButton>
-        </CardFooter>
-      )}
+      <CardFooter>
+        <LinkButton href={href} variant="ghost" size="sm" className="px-0">
+          View details
+        </LinkButton>
+      </CardFooter>
     </Card>
   );
 }
 
-export function FeaturedBusinessesSection() {
+export async function FeaturedBusinessesSection() {
+  const businesses = await listPublishedBusinesses({ featuredOnly: true });
   return (
     <section className="mt-16">
       <SectionHeading
         title="Featured businesses"
-        description="Directory spotlight positions for verified local members."
+        description="Verified members across the Cotswolds directory."
         href="/business"
       />
-      <p className="mt-2 text-xs text-muted-foreground">
-        Cards below are demonstration listings only.
-      </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {demoFeaturedBusinesses.map((b) => (
-          <DemoCard
-            key={b.id}
-            title={b.name}
-            meta={`${b.category} · ${b.town} · ${b.membership}`}
-            body={b.blurb}
-            href="/business"
-          />
+        {businesses.map((b) => (
+          <Link key={b.id} href={`/business/${b.slug}`} className="block h-full">
+            <ContentCard
+              title={b.name}
+              meta={`${b.categorySlugs[0] ?? "Local"} · ${formatTownLabel(b.primaryTownSlug)}`}
+              body={b.tagline || b.description}
+              href={`/business/${b.slug}`}
+              showSample={b.isSample}
+            />
+          </Link>
         ))}
       </div>
     </section>
   );
 }
 
-export function LatestNewsSection() {
+export async function LatestNewsSection() {
+  const news = await listNews(4);
   return (
     <section className="mt-16">
       <SectionHeading
         title="Latest local news"
-        description="Editorial stories from across the Cotswolds — publisher tools in admin (Stage 4)."
+        description="Stories and updates from around the region."
         href="/news"
       />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {demoNews.map((n) => (
-          <DemoCard
+        {news.map((n) => (
+          <ContentCard
             key={n.id}
             title={n.title}
-            meta={`${n.town} · ${n.published}`}
+            meta={n.townSlug ? formatTownLabel(n.townSlug) : n.category}
             body={n.excerpt}
-            href="/news"
+            href={`/news/${n.slug}`}
+            showSample={n.isSample}
           />
         ))}
       </div>
@@ -105,22 +110,24 @@ export function LatestNewsSection() {
   );
 }
 
-export function EventsSection() {
+export async function EventsSection() {
+  const events = await listEvents(4);
   return (
     <section className="mt-16">
       <SectionHeading
         title="What's on"
-        description="Markets, festivals, and village happenings near you."
+        description="Markets, festivals, and village happenings."
         href="/whats-on"
       />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {demoEvents.map((e) => (
-          <DemoCard
+        {events.map((e) => (
+          <ContentCard
             key={e.id}
-            title={e.name}
-            meta={`${e.where} · ${e.when}`}
-            body="Calendar filters and submissions arrive in Stage 3."
-            href="/whats-on"
+            title={e.title}
+            meta={`${formatTownLabel(e.townSlug)} · ${new Date(e.startsAt).toLocaleDateString("en-GB")}`}
+            body={e.description}
+            href={`/whats-on/${e.slug}`}
+            showSample={e.isSample}
           />
         ))}
       </div>
@@ -128,22 +135,24 @@ export function EventsSection() {
   );
 }
 
-export function OffersSection() {
+export async function OffersSection() {
+  const offers = await listOffers(4);
   return (
     <section className="mt-16">
       <SectionHeading
-        title="Popular offers"
-        description="Member businesses publish promotions with clear expiry and terms."
+        title="Local offers"
+        description="Member promotions with clear expiry and terms."
         href="/offers"
       />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {demoOffers.map((o) => (
-          <DemoCard
+        {offers.map((o) => (
+          <ContentCard
             key={o.id}
             title={o.title}
-            meta={o.business}
-            body={o.expires}
-            href="/offers"
+            meta={formatTownLabel(o.townSlug)}
+            body={o.description}
+            href={`/offers/${o.slug}`}
+            showSample={o.isSample}
           />
         ))}
       </div>
@@ -151,22 +160,24 @@ export function OffersSection() {
   );
 }
 
-export function CommunitySection() {
+export async function CommunitySection() {
+  const posts = await listCommunityPosts(4);
   return (
     <section className="mt-16">
       <SectionHeading
         title="Community"
-        description="Neighbourhood conversations, recommendations, and local help."
+        description="Recommendations, questions, and local discussion."
         href="/community"
       />
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {demoCommunityPosts.map((p) => (
-          <DemoCard
+        {posts.map((p) => (
+          <ContentCard
             key={p.id}
-            title={p.author}
-            meta={p.town}
-            body={p.snippet}
+            title={p.title}
+            meta={p.townSlug ? formatTownLabel(p.townSlug) : "Cotswolds"}
+            body={p.body}
             href="/community"
+            showSample={p.isSample}
           />
         ))}
       </div>
@@ -174,24 +185,77 @@ export function CommunitySection() {
   );
 }
 
-export function PlacesSection() {
+export async function PropertySection() {
+  const properties = await listProperties(4);
+  if (!properties.length) return null;
   return (
     <section className="mt-16">
       <SectionHeading
-        title="Featured places"
-        description="Walks, viewpoints, and villages to explore."
-        href="/about"
+        title="Property"
+        description="Sales and rentals from local agents and landlords."
+        href="/property"
       />
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {demoPlaces.map((p) => (
-          <DemoCard
+        {properties.map((p) => (
+          <ContentCard
             key={p.id}
-            title={p.name}
-            meta={p.type}
-            body="Curated place guides connect to maps in a later release."
-            href="/about"
+            title={p.title}
+            meta={`${p.listingType === "rent" ? "Rent" : "Sale"} · ${formatTownLabel(p.townSlug)} · ${p.priceLabel}`}
+            body={p.description}
+            href={`/property/${p.slug}`}
           />
         ))}
+      </div>
+    </section>
+  );
+}
+
+export async function JobsSection() {
+  const jobs = await listJobs(4);
+  if (!jobs.length) return null;
+  return (
+    <section className="mt-16">
+      <SectionHeading
+        title="Local jobs"
+        description="Vacancies from member employers across the region."
+        href="/jobs"
+      />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {jobs.map((j) => (
+          <ContentCard
+            key={j.id}
+            title={j.title}
+            meta={`${j.employer} · ${formatTownLabel(j.townSlug)}`}
+            body={j.description}
+            href={`/jobs/${j.slug}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export async function PlacesSection() {
+  return (
+    <section className="mt-16">
+      <SectionHeading
+        title="Places to visit"
+        description="Walks, viewpoints, and villages across the Cotswolds."
+        href="/places"
+      />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <ContentCard
+          title="Bibury & the Coln Valley"
+          meta="Gloucestershire"
+          body="Stone cottages, riverside paths, and village tea rooms — explore member hospitality nearby."
+          href="/places"
+        />
+        <ContentCard
+          title="Cotswold Way highlights"
+          meta="Long-distance trail"
+          body="Plan day sections with links to accommodation, food, and local services on the platform."
+          href="/places"
+        />
       </div>
     </section>
   );
@@ -206,18 +270,17 @@ export function BusinessCtaSection() {
             Grow with Cotswolds Connect
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Claim your listing, upgrade when you are ready, and receive genuine
-            enquiries from local residents — with transparent shared or exclusive
-            lead rules. Membership pricing is admin-configurable; we never
-            promise guaranteed leads.
+            List your business, manage enquiries, publish offers and events, and
+            choose a membership plan that fits — pricing is configurable by
+            administrators without code changes.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <LinkButton href="/for-businesses" size="lg">
             For businesses
           </LinkButton>
-          <LinkButton href="/business" size="lg" variant="outline">
-            Browse directory
+          <LinkButton href="/for-businesses/recruit" size="lg" variant="outline">
+            Founding programme
           </LinkButton>
         </div>
       </div>

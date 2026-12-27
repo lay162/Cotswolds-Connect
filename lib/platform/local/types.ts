@@ -1,0 +1,256 @@
+export type UserRole =
+  | "super_admin"
+  | "regional_admin"
+  | "moderator"
+  | "business_owner"
+  | "resident";
+
+export type PlatformUser = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  homeTownSlug?: string;
+  interests?: string[];
+  businessId?: string;
+  createdAt: string;
+};
+
+export type MembershipCode = "free" | "local" | "growth" | "premium";
+
+export type PlatformCategory = {
+  slug: string;
+  name: string;
+  parentSlug?: string;
+};
+
+export type PlatformBusiness = {
+  isSample?: boolean;
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  categorySlugs: string[];
+  primaryTownSlug: string;
+  serviceTownSlugs: string[];
+  countySlug: string;
+  addressLine?: string;
+  postcode?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  logoUrl?: string;
+  coverUrl?: string;
+  galleryUrls: string[];
+  openingHours?: string;
+  membershipCode: MembershipCode;
+  verified: boolean;
+  featured: boolean;
+  status: "approved" | "pending" | "suspended";
+  social?: { facebook?: string; instagram?: string };
+  createdAt: string;
+};
+
+export type LeadStatus =
+  | "new"
+  | "assigned"
+  | "contacted"
+  | "quoted"
+  | "won"
+  | "lost"
+  | "closed";
+
+export type PlatformLead = {
+  id: string;
+  serviceCategorySlug: string;
+  townSlug: string;
+  description: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone?: string;
+  consentVersion: string;
+  consentAt: string;
+  sharedDistribution: boolean;
+  status: LeadStatus;
+  assignedBusinessIds: string[];
+  residentUserId?: string;
+  createdAt: string;
+  updatedAt: string;
+  audit: { at: string; action: string; byUserId?: string }[];
+};
+
+export type PlatformNews = {
+  isSample?: boolean;
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  category: string;
+  townSlug?: string;
+  imageUrl?: string;
+  featured: boolean;
+  publishedAt: string;
+  authorName: string;
+};
+
+export type PlatformEvent = {
+  isSample?: boolean;
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  townSlug: string;
+  venue: string;
+  startsAt: string;
+  endsAt?: string;
+  organiser: string;
+  bookingUrl?: string;
+  imageUrl?: string;
+  status: "approved" | "pending";
+  businessId?: string;
+};
+
+export type PlatformOffer = {
+  isSample?: boolean;
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  businessId: string;
+  townSlug: string;
+  expiresAt: string;
+  redemptionHint: string;
+  featured: boolean;
+  sponsored: boolean;
+};
+
+export type PlatformJob = {
+  id: string;
+  slug: string;
+  title: string;
+  employer: string;
+  businessId?: string;
+  townSlug: string;
+  employmentType: string;
+  description: string;
+  salaryHint?: string;
+  applyUrl?: string;
+  applyEmail?: string;
+  closesAt: string;
+  status: "approved" | "pending";
+};
+
+export type PlatformProperty = {
+  id: string;
+  slug: string;
+  title: string;
+  listingType: "sale" | "rent";
+  townSlug: string;
+  priceLabel: string;
+  bedrooms: number;
+  description: string;
+  imageUrl?: string;
+  enquiryEmail: string;
+  status: "approved" | "pending";
+};
+
+export type CommunityCategory =
+  | "general"
+  | "recommendations"
+  | "questions"
+  | "notices"
+  | "help"
+  | "lost-found"
+  | "family"
+  | "events"
+  | "business-rec";
+
+export type PlatformCommunityPost = {
+  isSample?: boolean;
+  id: string;
+  category: CommunityCategory;
+  title: string;
+  body: string;
+  authorUserId: string;
+  townSlug?: string;
+  createdAt: string;
+  status: "approved" | "pending" | "reported";
+  reactions: number;
+};
+
+export type PlatformComment = {
+  id: string;
+  postId: string;
+  authorUserId: string;
+  body: string;
+  createdAt: string;
+  status: "approved" | "reported";
+};
+
+export type MembershipPlan = {
+  code: MembershipCode;
+  name: string;
+  description: string;
+  priceMonthlyPence: number;
+  features: string[];
+  sortOrder: number;
+  leadEligible: boolean;
+};
+
+export type BusinessApplication = {
+  id: string;
+  businessName: string;
+  contactName: string;
+  email: string;
+  townSlug: string;
+  categorySlug: string;
+  message?: string;
+  wantsFounding: boolean;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+};
+
+export type FoundingApplication = {
+  id: string;
+  businessName: string;
+  contactName: string;
+  email: string;
+  townSlug: string;
+  status: "pending" | "invited" | "accepted" | "rejected";
+  createdAt: string;
+};
+
+export type AuditLogEntry = {
+  id: string;
+  at: string;
+  actorUserId?: string;
+  action: string;
+  entity: string;
+  entityId: string;
+  detail?: string;
+};
+
+export type PlatformStore = {
+  version: 1;
+  updatedAt: string;
+  users: PlatformUser[];
+  membershipPlans: MembershipPlan[];
+  categories: PlatformCategory[];
+  businesses: PlatformBusiness[];
+  leads: PlatformLead[];
+  news: PlatformNews[];
+  events: PlatformEvent[];
+  offers: PlatformOffer[];
+  jobs: PlatformJob[];
+  properties: PlatformProperty[];
+  communityPosts: PlatformCommunityPost[];
+  comments: PlatformComment[];
+  businessApplications: BusinessApplication[];
+  foundingApplications: FoundingApplication[];
+  auditLog: AuditLogEntry[];
+  foundingSlotsUsed: number;
+  foundingWindowEndsAt: string;
+};

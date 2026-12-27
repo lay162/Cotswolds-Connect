@@ -1,0 +1,68 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createInitialLocalStore } from "./seed";
+import type { PlatformStore } from "./types";
+
+const STORE_PATH = join(process.cwd(), "data/local/store.json");
+
+let memoryStore: PlatformStore | null = null;
+let writeChain: Promise<void> = Promise.resolve();
+
+function ensureDir() {
+  const dir = join(process.cwd(), "data/local");
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+}
+
+export function readLocalStore(): PlatformStore {
+  if (memoryStore) return structuredClone(memoryStore);
+  ensureDir();
+  if (!existsSync(STORE_PATH)) {
+    const seed = createInitialLocalStore();
+    writeFileSync(STORE_PATH, JSON.stringify(seed, null, 2), "utf8");
+    memoryStore = seed;
+    return structuredClone(seed);
+  }
+  const raw = JSON.parse(readFileSync(STORE_PATH, "utf8")) as PlatformStore;
+  memoryStore = raw;
+  return structuredClone(raw);
+}
+
+export async function writeLocalStore(store: PlatformStore): Promise<void> {
+  store.updatedAt = new Date().toISOString();
+  memoryStore = store;
+  writeChain = writeChain.then(async () => {
+    ensureDir();
+    writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+  });
+  await writeChain;
+}
+
+export async function updateLocalStore(
+  fn: (draft: PlatformStore) => void,
+): Promise<PlatformStore> {
+  const store = readLocalStore();
+  fn(store);
+  await writeLocalStore(store);
+  return store;
+}
+
+export function resetLocalStore(): PlatformStore {
+  const seed = createInitialLocalStore();
+  memoryStore = seed;
+  ensureDir();
+  writeFileSync(STORE_PATH, JSON.stringify(seed, null, 2), "utf8");
+  return seed;
+}
+
+export async function logAudit(
+  entry: Omit<PlatformStore["auditLog"][0], "id" | "at"> & { at?: string },
+) {
+  await updateLocalStore((s) => {
+    s.auditLog.unshift({
+      id: `aud-${Date.now()}`,
+      at: entry.at ?? new Date().toISOString(),
+      ...entry,
+    });
+    if (s.auditLog.length > 500) s.auditLog.length = 500;
+  });
+}

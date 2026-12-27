@@ -1,24 +1,30 @@
 import Link from "next/link";
 import { SectionShell } from "@/components/layout/section-shell";
-import { Button } from "@/components/ui/button";
+import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata = { title: "Sign in" };
 
-export default function LoginPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+export default async function LoginPage({ searchParams }: Props) {
+  const { next = "/" } = await searchParams;
+
   return (
     <SectionShell
       title="Sign in"
-      description="Residents, business owners, contributors, and staff use secure accounts with role-based access."
-      stageNote="Stage 2: Supabase Auth with resident and business registration flows."
+      description="Residents, business owners, and staff use role-based access. Sign out any time from your account menu to switch users in local development."
     >
-      <Button disabled className="mt-4">
-        Authentication — Stage 2
-      </Button>
-      <p className="mt-4 text-sm text-muted-foreground">
-        <Link href="/for-businesses" className="text-primary hover:underline">
-          Business membership
+      <LoginForm next={next} />
+      <p className="mt-8 text-sm text-muted-foreground">
+        New here?{" "}
+        <Link href="/join" className="text-primary hover:underline">
+          Join the community
         </Link>{" "}
-        onboarding arrives alongside accounts.
+        or{" "}
+        <Link href="/for-businesses" className="text-primary hover:underline">
+          list your business
+        </Link>
+        .
       </p>
     </SectionShell>
   );

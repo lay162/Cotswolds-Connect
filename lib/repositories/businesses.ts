@@ -1,0 +1,105 @@
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import type { PlatformBusiness } from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+
+export async function listPublishedBusinesses(filters?: {
+  q?: string;
+  category?: string;
+  townSlug?: string;
+  featuredOnly?: boolean;
+  categorySlugs?: string[];
+}): Promise<PlatformBusiness[]> {
+  if (!usesLocalDatabase()) {
+    // TODO: Supabase — query businesses with status approved + filters
+    return [];
+  }
+  const store = readLocalStore();
+  let rows = store.businesses.filter((b) => b.status === "approved");
+  if (filters?.featuredOnly) rows = rows.filter((b) => b.featured);
+  if (filters?.category) {
+    rows = rows.filter((b) => b.categorySlugs.includes(filters.category!));
+  }
+  if (filters?.categorySlugs?.length) {
+    const set = new Set(filters.categorySlugs);
+    rows = rows.filter((b) => b.categorySlugs.some((c) => set.has(c)));
+  }
+  if (filters?.townSlug) {
+    rows = rows.filter(
+      (b) =>
+        b.primaryTownSlug === filters.townSlug ||
+        b.serviceTownSlugs.includes(filters.townSlug!),
+    );
+  }
+  if (filters?.q) {
+    const q = filters.q.toLowerCase();
+    rows = rows.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        b.tagline.toLowerCase().includes(q),
+    );
+  }
+  return rows;
+}
+
+export async function getBusinessBySlug(
+  slug: string,
+): Promise<PlatformBusiness | null> {
+  if (!usesLocalDatabase()) return null;
+  const store = readLocalStore();
+  return (
+    store.businesses.find((b) => b.slug === slug && b.status === "approved") ??
+    null
+  );
+}
+
+export async function getBusinessById(id: string): Promise<PlatformBusiness | null> {
+  if (!usesLocalDatabase()) return null;
+  return readLocalStore().businesses.find((b) => b.id === id) ?? null;
+}
+
+export async function listAllBusinesses(): Promise<PlatformBusiness[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore().businesses;
+}
+
+export async function updateBusinessProfile(
+  businessId: string,
+  patch: Partial<
+    Pick<
+      PlatformBusiness,
+      | "tagline"
+      | "description"
+      | "phone"
+      | "email"
+      | "website"
+      | "openingHours"
+      | "addressLine"
+      | "postcode"
+    >
+  >,
+  actorUserId?: string,
+): Promise<PlatformBusiness | null> {
+  if (!usesLocalDatabase()) return null;
+  let updated: PlatformBusiness | null = null;
+  await updateLocalStore((s) => {
+    const idx = s.businesses.findIndex((b) => b.id === businessId);
+    if (idx === -1) return;
+    s.businesses[idx] = { ...s.businesses[idx], ...patch };
+    updated = s.businesses[idx];
+  });
+  if (updated) {
+    await logAudit({
+      actorUserId,
+      action: "business_updated",
+      entity: "business",
+      entityId: businessId,
+    });
+  }
+  return updated;
+}
+
+export async function listCategories() {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore().categories;
+}

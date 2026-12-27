@@ -1,0 +1,151 @@
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import type {
+  AuditLogEntry,
+  BusinessApplication,
+  FoundingApplication,
+} from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
+
+export async function listBusinessApplications(): Promise<BusinessApplication[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .businessApplications.slice()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listFoundingApplications(): Promise<FoundingApplication[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore().foundingApplications;
+}
+
+export async function tailAuditLog(limit = 20): Promise<AuditLogEntry[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore().auditLog.slice(0, limit);
+}
+
+export async function geographySettlementCount(): Promise<number> {
+  return getAllLocationSlugs().length;
+}
+
+export async function setBusinessApplicationStatus(
+  applicationId: string,
+  status: BusinessApplication["status"],
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const app = s.businessApplications.find((a) => a.id === applicationId);
+    if (app) app.status = status;
+  });
+  await logAudit({
+    actorUserId,
+    action: `business_application_${status}`,
+    entity: "business_application",
+    entityId: applicationId,
+  });
+}
+
+export async function approveBusinessApplication(
+  applicationId: string,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const store = readLocalStore();
+  const app = store.businessApplications.find((a) => a.id === applicationId);
+  if (!app || app.status !== "pending") return;
+
+  const slugBase = app.businessName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48);
+  const id = `biz-app-${applicationId}`;
+  const now = new Date().toISOString();
+
+  await updateLocalStore((s) => {
+    const application = s.businessApplications.find((a) => a.id === applicationId);
+    if (!application) return;
+    application.status = "approved";
+    if (!s.businesses.some((b) => b.id === id)) {
+      s.businesses.push({
+        id,
+        slug: `${slugBase}-${applicationId.slice(-4)}`,
+        name: app.businessName,
+        tagline: "",
+        description: app.message ?? "New member — profile pending completion.",
+        categorySlugs: app.categorySlug ? [app.categorySlug] : ["other"],
+        primaryTownSlug: app.townSlug,
+        serviceTownSlugs: [app.townSlug],
+        countySlug: "gloucestershire",
+        email: app.email,
+        galleryUrls: [],
+        membershipCode: app.wantsFounding ? "growth" : "free",
+        verified: false,
+        featured: false,
+        status: "approved",
+        createdAt: now,
+      });
+    }
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_application_approved",
+    entity: "business_application",
+    entityId: applicationId,
+    detail: id,
+  });
+}
+
+export async function rejectBusinessApplication(
+  applicationId: string,
+  actorUserId?: string,
+): Promise<void> {
+  await setBusinessApplicationStatus(applicationId, "rejected", actorUserId);
+}
+
+export async function addBusinessApplication(
+  input: Omit<BusinessApplication, "id" | "status" | "createdAt">,
+): Promise<BusinessApplication> {
+  if (!usesLocalDatabase()) {
+    throw new Error("Supabase not implemented");
+  }
+  const app: BusinessApplication = {
+    ...input,
+    id: `bapp-${Date.now()}`,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  await updateLocalStore((s) => {
+    s.businessApplications.unshift(app);
+  });
+  await logAudit({
+    action: "business_application_created",
+    entity: "business_application",
+    entityId: app.id,
+  });
+  return app;
+}
+
+export async function addFoundingApplication(
+  input: Omit<FoundingApplication, "id" | "status" | "createdAt">,
+): Promise<FoundingApplication> {
+  if (!usesLocalDatabase()) {
+    throw new Error("Supabase not implemented");
+  }
+  const app: FoundingApplication = {
+    ...input,
+    id: `fapp-${Date.now()}`,
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  await updateLocalStore((s) => {
+    s.foundingApplications.unshift(app);
+  });
+  await logAudit({
+    action: "founding_application_created",
+    entity: "founding_application",
+    entityId: app.id,
+  });
+  return app;
+}

@@ -1,5 +1,3 @@
-"use client";
-
 import { Search, MapPin } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -32,19 +30,17 @@ export function HeroSearch() {
           one premium platform for the Cotswolds.
         </p>
         <form
+          action="/business"
+          method="get"
           className="mt-8 max-w-2xl rounded-2xl bg-background/95 p-3 shadow-xl ring-1 ring-black/5 backdrop-blur"
-          onSubmit={(e) => e.preventDefault()}
-          aria-label="Search preview — connects in Stage 2"
+          aria-label="Search businesses and services"
         >
-          <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
-            Location-aware search (preview UI — live data in Stage 2)
-          </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 name="q"
-                placeholder="Businesses, services, events, news…"
+                placeholder="Businesses, services, trades…"
                 className="h-11 pl-9 bg-background text-foreground"
                 aria-label="Search term"
               />
@@ -59,10 +55,24 @@ export function HeroSearch() {
               >
                 <option value="">All Cotswolds</option>
                 {cotswoldsTowns.map((town) => (
-                  <option key={town} value={town}>
-                    {town}
+                  <option key={town.slug} value={town.slug}>
+                    {town.name}
                   </option>
                 ))}
+              </select>
+            </div>
+            <div className="hidden sm:block sm:w-40">
+              <select
+                name="category"
+                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
+                defaultValue=""
+                aria-label="Category"
+              >
+                <option value="">All categories</option>
+                <option value="plumbing">Plumbing</option>
+                <option value="food">Food & drink</option>
+                <option value="building">Building</option>
+                <option value="hospitality">Hospitality</option>
               </select>
             </div>
             <Button type="submit" size="lg" className="h-11 shrink-0">

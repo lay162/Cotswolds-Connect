@@ -15,3 +15,6 @@ npm-debug.log*
 
 # typescript
 next-env.d.ts
+
+# local dev database (seed regenerates on first run)
+data/local/store.json

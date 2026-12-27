@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TownEmptyState } from "@/components/towns/empty-state";
 import { TownSectionShell } from "@/components/towns/town-section-shell";
-import { FALLBACK_TOWNS } from "@/lib/data/fallback-geo";
+import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
 import { getTownBySlug, listApprovedBusinesses } from "@/lib/data/catalog";
 
 type Props = { params: Promise<{ townSlug: string }> };
 
 export async function generateStaticParams() {
-  return FALLBACK_TOWNS.map((t) => ({ townSlug: t.slug }));
+  return getAllLocationSlugs().map((townSlug) => ({ townSlug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -38,7 +38,7 @@ export default async function TownBusinessesPage({ params }: Props) {
       {businesses.length === 0 ? (
         <TownEmptyState
           title="No approved listings yet"
-          description="Businesses appear here after they register, are verified, and approved by administrators. Recruitment is open for the pilot area."
+          description="Businesses appear here after they register anywhere in the Cotswolds, are verified, and approved by administrators."
         />
       ) : (
         <ul className="space-y-3">

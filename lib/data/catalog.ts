@@ -1,48 +1,91 @@
 import { createClient } from "@/lib/supabase/server";
 import {
+  COTSWOLDS_LOCATIONS,
+  getAllLocationSlugs,
+  type LocationRecord,
+} from "./cotswolds-locations";
+import {
   DIRECTORY_CATEGORIES,
   FALLBACK_PLANS,
-  FALLBACK_TOWNS,
+  getFallbackLocationBySlug,
   INTEREST_TOPICS,
   type PlanRecord,
-  type TownRecord,
 } from "./fallback-geo";
 
-export async function listTowns(): Promise<TownRecord[]> {
+export async function listTowns(): Promise<LocationRecord[]> {
   const supabase = await createClient();
-  if (!supabase) return FALLBACK_TOWNS;
+  if (!supabase) return [...COTSWOLDS_LOCATIONS];
 
   const { data: towns, error } = await supabase
     .from("towns")
-    .select("id, slug, name, seo_title, seo_description")
+    .select(
+      "id, slug, name, seo_title, seo_description, settlement_type, local_area",
+    )
     .eq("is_active", true)
     .order("name");
 
-  if (error || !towns?.length) return FALLBACK_TOWNS;
+  if (error || !towns?.length) return [...COTSWOLDS_LOCATIONS];
 
-  const { data: pilotRows } = await supabase
-    .from("launch_area_towns")
-    .select("town_id, launch_areas!inner(slug)")
-    .eq("launch_areas.slug", "north-cotswolds");
+  return towns.map((t) => {
+    const fallback = getFallbackLocationBySlug(t.slug);
+    return {
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      countySlug: fallback?.countySlug ?? "",
+      settlementType:
+        (t.settlement_type as LocationRecord["settlementType"]) ??
+        fallback?.settlementType ??
+        "village",
+      seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
+      seoDescription:
+        t.seo_description ??
+        fallback?.seoDescription ??
+        `Local businesses, events and services in ${t.name}.`,
+      countyName: fallback?.countyName ?? "The Cotswolds",
+      districtName: fallback?.districtName,
+      localArea: t.local_area ?? fallback?.localArea,
+    };
+  });
+}
 
-  const pilotIds = new Set((pilotRows ?? []).map((r) => r.town_id as string));
+export async function getTownBySlug(slug: string): Promise<LocationRecord | null> {
+  const supabase = await createClient();
+  if (!supabase) return getFallbackLocationBySlug(slug) ?? null;
 
-  return towns.map((t) => ({
+  const { data: t } = await supabase
+    .from("towns")
+    .select(
+      "id, slug, name, seo_title, seo_description, settlement_type, local_area",
+    )
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (!t) return getFallbackLocationBySlug(slug) ?? null;
+
+  const fallback = getFallbackLocationBySlug(slug);
+  return {
     id: t.id,
     slug: t.slug,
     name: t.name,
-    seoTitle: t.seo_title ?? `${t.name} — Cotswolds Connect`,
+    countySlug: fallback?.countySlug ?? "",
+    settlementType:
+      (t.settlement_type as LocationRecord["settlementType"]) ??
+      fallback?.settlementType ??
+      "village",
+    seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
     seoDescription:
       t.seo_description ??
+      fallback?.seoDescription ??
       `Local businesses, events and services in ${t.name}.`,
-    inPilot: pilotIds.has(t.id),
-  }));
+    countyName: fallback?.countyName ?? "The Cotswolds",
+    districtName: fallback?.districtName,
+    localArea: t.local_area ?? fallback?.localArea,
+  };
 }
 
-export async function getTownBySlug(slug: string): Promise<TownRecord | null> {
-  const towns = await listTowns();
-  return towns.find((t) => t.slug === slug) ?? null;
-}
+export { getAllLocationSlugs };
 
 export async function listMembershipPlans(): Promise<PlanRecord[]> {
   const supabase = await createClient();

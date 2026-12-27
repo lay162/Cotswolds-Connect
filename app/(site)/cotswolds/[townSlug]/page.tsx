@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LinkButton } from "@/components/ui/link-button";
 import { TownSectionShell } from "@/components/towns/town-section-shell";
-import { FALLBACK_TOWNS } from "@/lib/data/fallback-geo";
+import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
 import { getTownBySlug } from "@/lib/data/catalog";
 
 export async function generateStaticParams() {
-  return FALLBACK_TOWNS.map((t) => ({ townSlug: t.slug }));
+  return getAllLocationSlugs().map((townSlug) => ({ townSlug }));
 }
 
 type Props = { params: Promise<{ townSlug: string }> };
@@ -55,24 +55,22 @@ export default async function TownHubPage({ params }: Props) {
           body="Request quotes from businesses serving this area."
           href={`/cotswolds/${townSlug}/services`}
         />
-        {town.inPilot && (
-          <div className="md:col-span-2 rounded-2xl bg-primary/5 border border-primary/20 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <p className="font-medium">We are launching here first</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Join as a resident or list your business in the pilot area.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <LinkButton href="/join" size="sm">
-                Join community
-              </LinkButton>
-              <LinkButton href="/for-businesses/recruit" size="sm" variant="outline">
-                List your business
-              </LinkButton>
-            </div>
+        <div className="md:col-span-2 rounded-2xl bg-primary/5 border border-primary/20 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p className="font-medium">Part of the Cotswolds marketplace</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Residents and businesses across the region can register from day one.
+            </p>
           </div>
-        )}
+          <div className="flex flex-wrap gap-2">
+            <LinkButton href="/join" size="sm">
+              Join community
+            </LinkButton>
+            <LinkButton href="/for-businesses/recruit" size="sm" variant="outline">
+              List your business
+            </LinkButton>
+          </div>
+        </div>
       </div>
     </TownSectionShell>
   );

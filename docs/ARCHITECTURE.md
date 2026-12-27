@@ -89,7 +89,16 @@ No synthetic leads in production or demo UI without **Demo** labeling.
 
 ## 7. Membership tiers (configurable)
 
-Stored in `platform_settings` / `membership_plans` (admin-editable): FREE, LOCAL (£39), GROWTH (£89), PREMIUM (£149) defaults—Stripe Price IDs mapped per plan, monthly/annual.
+Stored in `membership_plans` (admin-editable). **Prices are nullable until you validate commercially** — UI shows admin-configured amounts only. Stripe Price IDs optional until go-live; **no charges in Stage 2**.
+
+Founding programme: `founding_programmes`, invites, applications; promotional periods on `business_memberships`; administrator approval required.
+
+## 7b. Acquisition & SEO (Stage 2)
+
+- Business recruitment: `/for-businesses/recruit`
+- Residents: `/join` with consent versioning
+- Town SEO: `/cotswolds/{townSlug}/…`
+- Full Cotswolds geography: counties, districts, 64+ settlements; `launch_areas` marketing-only
 
 ## 8. Security & compliance baseline
 

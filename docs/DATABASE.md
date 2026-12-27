@@ -24,16 +24,24 @@ erDiagram
   regions ||--o{ user_roles : scopes
 ```
 
-## Geography & launch
+## Geography (UK-scalable)
 
 | Table | Purpose |
 |-------|---------|
-| `regions` | County/area (`slug`, `name`, `country_code`) |
-| `towns` | Village/town (`region_id`, `slug`, `name`, `seo_title`, `seo_description`, `lat`, `lng`) |
-| `launch_areas` | Pilot rollout (`region_id`, `slug`, `name`, `accepts_signups`) |
-| `launch_area_towns` | Towns included in pilot |
+| `regions` | Market area (`cotswolds`, future `yorkshire`, etc.) |
+| `counties` | e.g. Gloucestershire, Oxfordshire (`region_id`, `slug`, `name`) |
+| `districts` | Optional local authority (`county_id`, `slug`, `name`) |
+| `towns` | All settlements (`region_id`, `county_id`, `district_id`, `settlement_type`, `local_area`, SEO fields) |
+| `launch_areas` | Marketing/reporting cohorts — `restricts_access` **must be false** |
+| `launch_area_towns` | Optional link for campaigns (does not gate signups) |
 
-Unique: `(region_id, slug)` on `towns`.
+Unique: `(region_id, slug)` on `towns`.  
+Seed: **64** Cotswolds locations in `lib/data/cotswolds-locations.ts` → `npm run db:seed-sql` regenerates `20251228000000_full_cotswolds_geography.sql`.
+
+**Migrations (in order):**
+
+1. `20251227200000_initial_marketplace_schema.sql`
+2. `20251228000000_full_cotswolds_geography.sql`
 
 ## Taxonomy
 

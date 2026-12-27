@@ -19,8 +19,8 @@ export default async function JoinPage() {
       <div className="max-w-2xl mb-8">
         <h1 className="font-heading text-4xl font-semibold">Resident acquisition</h1>
         <p className="mt-3 text-muted-foreground">
-          Help us launch town-by-town. Pilot signups are open in the North
-          Cotswolds; other villages will unlock as we validate demand.
+          Open to residents across the Cotswolds. Select your town or village and
+          optional newsletter — we store consent wording and date from day one.
         </p>
         {!isSupabaseConfigured() && (
           <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
@@ -32,7 +32,7 @@ export default async function JoinPage() {
         towns={towns.map((t) => ({
           id: t.id,
           name: t.name,
-          inPilot: t.inPilot,
+          countyName: t.countyName,
         }))}
         interests={interests}
       />

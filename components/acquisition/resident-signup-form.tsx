@@ -14,19 +14,19 @@ export function ResidentSignupForm({
   towns,
   interests,
 }: {
-  towns: { id: string; name: string; inPilot: boolean }[];
+  towns: { id: string; name: string; countyName?: string }[];
   interests: { slug: string; label: string }[];
 }) {
   const [state, action, pending] = useActionState(submitResidentSignup, initial);
-  const pilotTowns = towns.filter((t) => t.inPilot);
+  const sorted = [...towns].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <form action={action} className="mx-auto max-w-xl space-y-4 rounded-2xl border bg-card p-6">
       <div>
         <h2 className="font-heading text-2xl font-semibold">Join the community</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Resident accounts are opening area-by-area. The North Cotswolds pilot is
-          first — more towns follow after we prove demand.
+          Register from anywhere in the Cotswolds — choose your town or village and
+          the topics you care about.
         </p>
       </div>
       <FormFeedback result={state} />
@@ -34,7 +34,7 @@ export function ResidentSignupForm({
       <SignupField label="Email" name="email" type="email" required />
       <SignupField label="Display name" name="displayName" />
       <div className="space-y-2">
-        <Label htmlFor="townId">Your town</Label>
+        <Label htmlFor="townId">Your town or village</Label>
         <select
           id="townId"
           name="townId"
@@ -42,19 +42,13 @@ export function ResidentSignupForm({
           className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
           defaultValue=""
         >
-          <option value="">Select town</option>
-          {pilotTowns.map((t) => (
+          <option value="">Select location</option>
+          {sorted.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.name} (pilot)
+              {t.name}
+              {t.countyName ? ` (${t.countyName})` : ""}
             </option>
           ))}
-          {towns
-            .filter((t) => !t.inPilot)
-            .map((t) => (
-              <option key={t.id} value={t.id} disabled>
-                {t.name} — opening soon
-              </option>
-            ))}
         </select>
       </div>
       <fieldset className="space-y-2">

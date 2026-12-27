@@ -17,7 +17,8 @@ export function TownSectionShell({
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-        {town.inPilot ? "Pilot area" : "Coming soon"}
+        {town.countyName ?? "The Cotswolds"}
+        {town.districtName ? ` · ${town.districtName}` : ""}
       </p>
       <h1 className="mt-2 font-heading text-3xl font-semibold md:text-4xl">{title}</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">{description}</p>

@@ -25,7 +25,6 @@ export default async function BusinessRecruitPage() {
     listCategories(),
   ]);
   const townOptions = towns.map((t) => ({ id: t.id, label: t.name }));
-  const pilotTowns = towns.filter((t) => t.inPilot);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -74,10 +73,10 @@ export default async function BusinessRecruitPage() {
       <section className="mt-14 rounded-2xl border bg-muted/40 p-6">
         <h2 className="font-heading text-xl font-semibold">Founding business programme</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Limited cohort for the{" "}
-          <strong>North Cotswolds pilot</strong> ({pilotTowns.map((t) => t.name).join(", ")}).
-          Administrators invite or approve founders, set promotional periods, and{" "}
-          never auto-charge cards.
+          Up to <strong>50 founding businesses</strong> across the entire Cotswolds
+          during a <strong>90-day recruitment window</strong>. Preferential pricing is
+          protected for <strong>12 months</strong> after you accept membership terms.
+          Administrators approve each founder — no automatic payments.
         </p>
       </section>
 

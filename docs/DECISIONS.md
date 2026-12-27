@@ -1,17 +1,13 @@
-# Decisions requiring your approval
+# Decisions log (confirmed)
 
-Implementations below use **defaults** until you confirm. Reply in chat to override; admins can change most values without deploy.
+| # | Topic | Decision |
+|---|--------|----------|
+| 1 | **Geography** | **Full Cotswolds from day one** — 64+ seeded locations; no pilot signup restrictions. `launch_areas` are marketing/reporting only (`restricts_access` must stay `false`). Admins can add/edit locations without developers. UK-wide `regions` model for future counties. |
+| 2 | **Supabase** | **EU (London)** when available. Setup guide: `docs/SUPABASE_SETUP.md`. |
+| 3 | **Pricing** | Admin-configurable `membership_plans` — no hard-coded prices in app code. |
+| 4 | **Founding programme** | **50 businesses total** (entire programme). **90-day** recruitment window. **12-month** price protection after accepted terms. No automatic charges. |
+| 5 | **Newsletter** | Store consent text/version and timestamp now; ESP integration later. |
+| 6 | **Payments** | No live Stripe until Stage 4 tested and you approve. |
+| 7 | **Vision** | Scalable multi-region marketplace (subscriptions, ads, leads, community, news, events, regional admins, analytics, future mobile). |
 
-| # | Topic | Default in codebase | Your decision |
-|---|--------|---------------------|---------------|
-| 1 | **Pilot launch area** | `north-cotswolds` — Bourton-on-the-Water, Stow-on-the-Wold, Moreton-in-Marsh (signup + founding open) | Confirm towns or rename area |
-| 2 | **Supabase region** | Document EU (London) — you create project in dashboard | Confirm host region |
-| 3 | **Membership prices** | Plans seeded with `NULL` pence — UI shows “Contact us / founding rates” | Set amounts in admin when validated |
-| 4 | **Founding member cap** | `50` per founding programme row (configurable) | Approve cap |
-| 5 | **Founding promotional period** | `90` days field on programme (admin-editable) | Approve duration |
-| 6 | **Newsletter provider** | Store consent only in Stage 2; sync to ESP in Stage 3+ | Choose Resend / Mailchimp / etc. |
-| 7 | **Stripe go-live** | No charges until Stage 4 + explicit `subscription_status` activation | Confirm |
-| 8 | **Lead default allocation** | Shared enquiries unless plan grants priority (Stage 3) | Exclusive vs shared policy |
-| 9 | **Company legal entity** | Privacy/terms URLs placeholder in consent copy | Provide legal URLs before production marketing |
-
-No code path charges a card or creates a Stripe subscription in Stage 2.
+To add more villages after launch: admin location manager (Stage 4) or append to `lib/data/cotswolds-locations.ts` and run `npm run db:seed-sql` until admin UI ships.

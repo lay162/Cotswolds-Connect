@@ -34,9 +34,12 @@ create table public.launch_areas (
   region_id uuid not null references public.regions (id) on delete cascade,
   slug text not null unique,
   name text not null,
-  accepts_signups boolean not null default true,
+  restricts_access boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+comment on column public.launch_areas.restricts_access is
+  'Must remain false — marketing/reporting cohorts only; never limits registration.';
 
 create table public.launch_area_towns (
   launch_area_id uuid not null references public.launch_areas (id) on delete cascade,
@@ -155,10 +158,16 @@ create table public.founding_programmes (
   description text,
   max_members int not null default 50,
   promo_days int not null default 90,
+  recruitment_starts_at timestamptz not null default now(),
+  recruitment_ends_at timestamptz,
+  price_protection_months int not null default 12,
   intro_plan_id uuid references public.membership_plans (id),
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+comment on column public.founding_programmes.max_members is
+  'Cap for the entire founding programme (50 businesses total).';
 
 create table public.founding_invites (
   id uuid primary key default gen_random_uuid(),
@@ -420,26 +429,10 @@ create policy "newsletter_consent_insert" on public.newsletter_consents
 -- ---------------------------------------------------------------------------
 insert into public.regions (slug, name) values ('cotswolds', 'The Cotswolds');
 
-insert into public.towns (region_id, slug, name, seo_title, seo_description)
-select r.id, v.slug, v.name, v.seo_title, v.seo_desc
-from public.regions r
-cross join (values
-  ('bourton-on-the-water', 'Bourton-on-the-Water', 'Bourton-on-the-Water local businesses & community', 'Discover local businesses, events and services in Bourton-on-the-Water.'),
-  ('stow-on-the-wold', 'Stow-on-the-Wold', 'Stow-on-the-Wold local businesses & community', 'Discover local businesses, events and services in Stow-on-the-Wold.'),
-  ('moreton-in-marsh', 'Moreton-in-Marsh', 'Moreton-in-Marsh local businesses & community', 'Discover local businesses, events and services in Moreton-in-Marsh.'),
-  ('cirencester', 'Cirencester', 'Cirencester local businesses & community', 'Discover local businesses, events and services in Cirencester.'),
-  ('chipping-campden', 'Chipping Campden', 'Chipping Campden local businesses & community', 'Discover local businesses, events and services in Chipping Campden.')
-) as v(slug, name, seo_title, seo_desc)
-where r.slug = 'cotswolds';
+-- Location seed: run migration 20251228000000_full_cotswolds_geography.sql next
 
-insert into public.launch_areas (region_id, slug, name, accepts_signups)
-select id, 'north-cotswolds', 'North Cotswolds pilot', true from public.regions where slug = 'cotswolds';
-
-insert into public.launch_area_towns (launch_area_id, town_id)
-select la.id, t.id
-from public.launch_areas la
-join public.towns t on t.slug in ('bourton-on-the-water', 'stow-on-the-wold', 'moreton-in-marsh')
-where la.slug = 'north-cotswolds';
+insert into public.launch_areas (region_id, slug, name, restricts_access)
+select id, 'cotswolds-founding', 'Cotswolds founding campaign', false from public.regions where slug = 'cotswolds';
 
 insert into public.membership_plans (code, name, description, sort_order, features) values
   ('free', 'Free', 'Basic listing and contact details', 1, '["Basic listing","Contact details","Limited profile"]'::jsonb),
@@ -447,8 +440,20 @@ insert into public.membership_plans (code, name, description, sort_order, featur
   ('growth', 'Growth Partner', 'Growth toolkit', 3, '["Featured positioning","Promotions","Enquiry access","Analytics"]'::jsonb),
   ('premium', 'Premium Partner', 'Premium visibility', 4, '["Premium placement","Priority enquiries","Reporting","Enhanced promos"]'::jsonb);
 
-insert into public.founding_programmes (slug, name, description, max_members, promo_days)
-values ('founding-2026', 'Founding business programme', 'Introductory founding member cohort for the North Cotswolds pilot.', 50, 90);
+insert into public.founding_programmes (
+  slug, name, description, max_members, promo_days,
+  recruitment_starts_at, recruitment_ends_at, price_protection_months
+)
+values (
+  'founding-2026',
+  'Founding business programme',
+  'Up to 50 founding businesses across the Cotswolds. Preferential pricing protected 12 months. No automatic charges.',
+  50,
+  90,
+  now(),
+  now() + interval '90 days',
+  12
+);
 
 insert into public.categories (slug, name, sort_order) values
   ('builders', 'Builders', 1),

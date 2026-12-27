@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
 import { LinkButton } from "@/components/ui/link-button";
 import { TownSectionShell } from "@/components/towns/town-section-shell";
-import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
 import { getTownBySlug } from "@/lib/data/catalog";
+import { indexableTownStaticParams } from "@/lib/seo/static-town-params";
+import { robotsForHub } from "@/lib/seo/location-pages";
 
 export async function generateStaticParams() {
-  return getAllLocationSlugs().map((townSlug) => ({ townSlug }));
+  return indexableTownStaticParams();
 }
 
 type Props = { params: Promise<{ townSlug: string }> };
@@ -19,6 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: town.seoTitle,
     description: town.seoDescription,
     alternates: { canonical: `/cotswolds/${town.slug}` },
+    robots: robotsForHub(town),
   };
 }
 

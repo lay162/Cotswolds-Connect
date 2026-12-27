@@ -1,24 +1,16 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const ts = readFileSync(
-  join(root, "lib/data/cotswolds-settlements.ts"),
-  "utf8",
+
+const countOut = execSync(
+  `npx --yes tsx -e "import { COTSWOLDS_LOCATIONS } from './lib/data/cotswolds-locations'; console.log(JSON.stringify(COTSWOLDS_LOCATIONS.map(l=>({slug:l.slug,tier:l.geographyTier}))));"`,
+  { cwd: root, encoding: "utf8" },
 );
-
-/** Match L("slug", "Name", county, tier, type, ...) */
-const callRe =
-  /L\(\s*"([^"]+)"\s*,\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"([^"]+)"\s*,/g;
-
-const slugs = [];
-const tiers = [];
-let m;
-while ((m = callRe.exec(ts)) !== null) {
-  slugs.push(m[1]);
-  tiers.push(m[2]);
-}
+const rows = JSON.parse(countOut.trim());
+const slugs = rows.map((r) => r.slug);
+const tiers = rows.map((r) => r.tier);
 
 const unique = new Set(slugs);
 console.log("Settlements:", slugs.length, "Unique slugs:", unique.size);

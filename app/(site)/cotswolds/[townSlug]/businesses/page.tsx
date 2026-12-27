@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+
 import { TownEmptyState } from "@/components/towns/empty-state";
 import { TownSectionShell } from "@/components/towns/town-section-shell";
-import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
 import { getTownBySlug, listApprovedBusinesses } from "@/lib/data/catalog";
+import { indexableTownStaticParams } from "@/lib/seo/static-town-params";
+import { robotsForSection } from "@/lib/seo/location-pages";
 
 type Props = { params: Promise<{ townSlug: string }> };
 
 export async function generateStaticParams() {
-  return getAllLocationSlugs().map((townSlug) => ({ townSlug }));
+  return indexableTownStaticParams();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { townSlug } = await params;
   const town = await getTownBySlug(townSlug);
   if (!town) return {};
+  const businesses = await listApprovedBusinesses(townSlug);
   return {
     title: `Businesses in ${town.name}`,
     description: `Search local businesses in ${town.name} on Cotswolds Connect.`,
     alternates: { canonical: `/cotswolds/${town.slug}/businesses` },
+    robots: robotsForSection(businesses.length > 0),
   };
 }
 

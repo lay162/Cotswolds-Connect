@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test:schemas": "node scripts/validate-schemas.mjs",
     "db:seed-sql": "npx --yes tsx scripts/write-geography-seed-sql.ts",
-    "audit:geography": "node scripts/audit-geography.mjs"
+    "audit:geography": "node scripts/audit-geography.mjs",
+    "geography:generate-parishes": "npx --yes tsx scripts/generate-parish-settlements.ts",
+    "geography:audit-report": "npx --yes tsx scripts/geography-audit-report.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

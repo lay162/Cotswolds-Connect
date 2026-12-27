@@ -53,4 +53,6 @@ Before marketing “inside/outside the National Landscape”, confirm sensitive 
 
 1. `20251227200000_initial_marketplace_schema.sql`
 2. `20251228000000_full_cotswolds_geography.sql` (if fresh from earlier commit)
-3. `20251228120000_cotswolds_settlements_expand.sql` (generated; latest full location list)
+3. `20251228180000_geography_cnl_register.sql` (generated; CNL parish register + boundary status)
+
+See **audit summary**: `docs/GEOGRAPHY_AUDIT.md` (\`npm run geography:audit-report\`).

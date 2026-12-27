@@ -15,6 +15,13 @@ export type GeographyTier =
   | "wider_cotswolds"
   | "gateway";
 
+export type NationalLandscapeStatus =
+  | "within_cnl_parish"
+  | "outside_cnl"
+  | "wider_region"
+  | "likely_within"
+  | "uncertain";
+
 export type SettlementSeed = {
   slug: string;
   name: string;
@@ -23,5 +30,7 @@ export type SettlementSeed = {
   settlementType: SettlementType;
   geographyTier: GeographyTier;
   localArea?: string;
-  notes?: string;
+  /** Official CNL parish register, GIS, wider region, or uncertain */
+  nationalLandscapeStatus?: NationalLandscapeStatus;
+  adminNotes?: string;
 };

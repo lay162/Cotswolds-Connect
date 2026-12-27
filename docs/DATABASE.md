@@ -31,7 +31,7 @@ erDiagram
 | `regions` | Market area (`cotswolds`, future `yorkshire`, etc.) |
 | `counties` | e.g. Gloucestershire, Oxfordshire (`region_id`, `slug`, `name`) |
 | `districts` | Optional local authority (`county_id`, `slug`, `name`) |
-| `towns` | All settlements (`region_id`, `county_id`, `district_id`, `settlement_type`, `local_area`, SEO fields) |
+| `towns` | Settlements (`county_id`, `district_id`, `settlement_type`, `geography_tier`, `national_landscape_status`, `admin_notes`, SEO) |
 | `launch_areas` | Marketing/reporting cohorts — `restricts_access` **must be false** |
 | `launch_area_towns` | Optional link for campaigns (does not gate signups) |
 

@@ -1,8 +1,17 @@
 import { locationIdFromSlug } from "./location-id";
 import { COTSWOLDS_SETTLEMENTS } from "./cotswolds-settlements";
-import type { GeographyTier, SettlementType } from "./geography-types";
+import { resolveNationalLandscapeStatus } from "./resolve-national-landscape";
+import type {
+  GeographyTier,
+  NationalLandscapeStatus,
+  SettlementType,
+} from "./geography-types";
 
-export type { GeographyTier, SettlementType } from "./geography-types";
+export type {
+  GeographyTier,
+  NationalLandscapeStatus,
+  SettlementType,
+} from "./geography-types";
 
 export const COTSWOLDS_COUNTIES = [
   { slug: "gloucestershire", name: "Gloucestershire" },
@@ -49,6 +58,8 @@ export type LocationRecord = {
   districtSlug?: string;
   settlementType: SettlementType;
   geographyTier: GeographyTier;
+  nationalLandscapeStatus: NationalLandscapeStatus;
+  adminNotes?: string;
   localArea?: string;
   countyName: string;
   districtName?: string;
@@ -73,6 +84,8 @@ export const COTSWOLDS_LOCATIONS: LocationRecord[] = COTSWOLDS_SETTLEMENTS.map(
           : "gateway";
     return {
       ...loc,
+      nationalLandscapeStatus:
+        loc.nationalLandscapeStatus ?? resolveNationalLandscapeStatus(loc),
       id: locationIdFromSlug(loc.slug),
       countyName: county?.name ?? loc.countySlug,
       districtName: district?.name,

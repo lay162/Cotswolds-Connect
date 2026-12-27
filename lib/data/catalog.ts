@@ -19,7 +19,7 @@ export async function listTowns(): Promise<LocationRecord[]> {
   const { data: towns, error } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, local_area",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, local_area, admin_notes",
     )
     .eq("is_active", true)
     .order("name");
@@ -41,6 +41,11 @@ export async function listTowns(): Promise<LocationRecord[]> {
         (t.geography_tier as LocationRecord["geographyTier"]) ??
         fallback?.geographyTier ??
         "national_landscape",
+      nationalLandscapeStatus:
+        (t.national_landscape_status as LocationRecord["nationalLandscapeStatus"]) ??
+        fallback?.nationalLandscapeStatus ??
+        "uncertain",
+      adminNotes: t.admin_notes ?? fallback?.adminNotes,
       seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
       seoDescription:
         t.seo_description ??
@@ -60,7 +65,7 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
   const { data: t } = await supabase
     .from("towns")
     .select(
-      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, local_area",
+      "id, slug, name, seo_title, seo_description, settlement_type, geography_tier, national_landscape_status, local_area, admin_notes",
     )
     .eq("slug", slug)
     .eq("is_active", true)
@@ -82,6 +87,11 @@ export async function getTownBySlug(slug: string): Promise<LocationRecord | null
       (t.geography_tier as LocationRecord["geographyTier"]) ??
       fallback?.geographyTier ??
       "national_landscape",
+    nationalLandscapeStatus:
+      (t.national_landscape_status as LocationRecord["nationalLandscapeStatus"]) ??
+      fallback?.nationalLandscapeStatus ??
+      "uncertain",
+    adminNotes: t.admin_notes ?? fallback?.adminNotes,
     seoTitle: t.seo_title ?? fallback?.seoTitle ?? `${t.name} — Cotswolds Connect`,
     seoDescription:
       t.seo_description ??

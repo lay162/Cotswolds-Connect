@@ -1,4 +1,12 @@
-import type { GeographyTier, SettlementSeed, SettlementType } from "./geography-types";
+import type {
+  GeographyTier,
+  NationalLandscapeStatus,
+  SettlementSeed,
+  SettlementType,
+} from "./geography-types";
+import { COTSWOLDS_PARISH_SETTLEMENTS } from "./cotswolds-settlements-parishes";
+import { isCnlParishSlug } from "./cnl-parishes";
+import { resolveNationalLandscapeStatus } from "./resolve-national-landscape";
 
 const L = (
   slug: string,
@@ -8,6 +16,8 @@ const L = (
   settlementType: SettlementType,
   districtSlug?: string,
   localArea?: string,
+  nationalLandscapeStatus?: NationalLandscapeStatus,
+  adminNotes?: string,
 ): SettlementSeed => ({
   slug,
   name,
@@ -16,13 +26,15 @@ const L = (
   settlementType,
   geographyTier,
   localArea,
+  nationalLandscapeStatus,
+  adminNotes,
 });
 
 /**
  * Comprehensive Cotswolds settlement register (indicative tiers for SEO and filters).
  * Admin CRUD (Stage 4) supersedes without app deploys. Regenerate SQL: npm run db:seed-sql
  */
-export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = [
+const COTSWOLDS_SETTLEMENTS_CURATED: SettlementSeed[] = [
   // —— Gloucestershire — National Landscape villages & towns ——
   L("adlestrop", "Adlestrop", "gloucestershire", "national_landscape", "village", "cotswold"),
   L("amberley", "Amberley", "gloucestershire", "national_landscape", "village", "stroud"),
@@ -103,14 +115,14 @@ export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = [
   L("dumbleton", "Dumbleton", "gloucestershire", "national_landscape", "village", "tewkesbury"),
   L("gotherington", "Gotherington", "gloucestershire", "national_landscape", "village", "tewkesbury"),
   L("bishops-cleeve", "Bishops Cleeve", "gloucestershire", "wider_cotswolds", "village", "tewkesbury"),
-  L("prestbury", "Prestbury", "gloucestershire", "wider_cotswolds", "village", "cheltenham"),
-  L("charlton-kings", "Charlton Kings", "gloucestershire", "wider_cotswolds", "village", "cheltenham"),
+  L("prestbury", "Prestbury", "gloucestershire", "national_landscape", "village", "cheltenham"),
+  L("charlton-kings", "Charlton Kings", "gloucestershire", "national_landscape", "village", "cheltenham"),
   L("ampney-crucis", "Ampney Crucis", "gloucestershire", "national_landscape", "village", "cotswold"),
   L("daglingworth", "Daglingworth", "gloucestershire", "national_landscape", "village", "cotswold"),
   L("fairford", "Fairford", "gloucestershire", "national_landscape", "town", "cotswold"),
   L("south-cerney", "South Cerney", "gloucestershire", "national_landscape", "village", "cotswold"),
   L("wotton-under-edge", "Wotton-under-Edge", "gloucestershire", "national_landscape", "town", "stroud"),
-  L("dursley", "Dursley", "gloucestershire", "wider_cotswolds", "town", "stroud"),
+  L("dursley", "Dursley", "gloucestershire", "national_landscape", "town", "stroud"),
 
   // Gloucestershire — gateways / wider
   L("cheltenham", "Cheltenham", "gloucestershire", "gateway", "town", "cheltenham"),
@@ -161,7 +173,7 @@ export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = [
   L("broadway", "Broadway", "worcestershire", "national_landscape", "village", "wychavon"),
   L("badsey", "Badsey", "worcestershire", "wider_cotswolds", "village", "wychavon"),
   L("bretforton", "Bretforton", "worcestershire", "wider_cotswolds", "village", "wychavon"),
-  L("sedgeberrow", "Sedgeberrow", "worcestershire", "wider_cotswolds", "village", "wychavon"),
+  L("sedgeberrow", "Sedgeberrow", "worcestershire", "national_landscape", "village", "wychavon"),
   L("evesham", "Evesham", "worcestershire", "gateway", "town", "wychavon"),
   L("pershore", "Pershore", "worcestershire", "gateway", "town", "wychavon"),
 
@@ -171,24 +183,31 @@ export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = [
   L("castle-combe", "Castle Combe", "wiltshire", "national_landscape", "village", "wiltshire"),
   L("colerne", "Colerne", "wiltshire", "national_landscape", "village", "wiltshire"),
   L("lacock", "Lacock", "wiltshire", "wider_cotswolds", "village", "wiltshire"),
-  L("malmesbury", "Malmesbury", "wiltshire", "wider_cotswolds", "town", "wiltshire"),
+  L("malmesbury", "Malmesbury", "wiltshire", "national_landscape", "town", "wiltshire"),
   L("sherston", "Sherston", "wiltshire", "national_landscape", "village", "wiltshire"),
   L("cricklade", "Cricklade", "wiltshire", "wider_cotswolds", "town", "wiltshire"),
-  L("bradford-on-avon", "Bradford-on-Avon", "wiltshire", "wider_cotswolds", "town", "wiltshire"),
+  L(
+    "bradford-on-avon",
+    "Bradford-on-Avon",
+    "bath-and-north-east-somerset",
+    "national_landscape",
+    "town",
+    "bath-and-north-east-somerset",
+  ),
   L("chippenham", "Chippenham", "wiltshire", "gateway", "town", "wiltshire"),
   L("calne", "Calne", "wiltshire", "wider_cotswolds", "town", "wiltshire"),
-  L("corsham", "Corsham", "wiltshire", "wider_cotswolds", "town", "wiltshire"),
+  L("corsham", "Corsham", "wiltshire", "national_landscape", "town", "wiltshire"),
 
   // —— South Gloucestershire ——
   L("badminton", "Badminton", "south-gloucestershire", "national_landscape", "village", "south-gloucestershire"),
   L("marshfield", "Marshfield", "south-gloucestershire", "national_landscape", "village", "south-gloucestershire"),
-  L("doynton", "Doynton", "south-gloucestershire", "wider_cotswolds", "village", "south-gloucestershire"),
+  L("doynton", "Doynton", "bath-and-north-east-somerset", "national_landscape", "village", "bath-and-north-east-somerset"),
 
   // —— Bath & North East Somerset ——
   L("bath", "Bath", "bath-and-north-east-somerset", "gateway", "city", "bath-and-north-east-somerset"),
-  L("bathford", "Bathford", "bath-and-north-east-somerset", "wider_cotswolds", "village", "bath-and-north-east-somerset"),
-  L("bathampton", "Bathampton", "bath-and-north-east-somerset", "wider_cotswolds", "village", "bath-and-north-east-somerset"),
-  L("wellow", "Wellow", "bath-and-north-east-somerset", "wider_cotswolds", "village", "bath-and-north-east-somerset"),
+  L("bathford", "Bathford", "bath-and-north-east-somerset", "national_landscape", "village", "bath-and-north-east-somerset"),
+  L("bathampton", "Bathampton", "bath-and-north-east-somerset", "national_landscape", "village", "bath-and-north-east-somerset"),
+  L("wellow", "Wellow", "bath-and-north-east-somerset", "national_landscape", "village", "bath-and-north-east-somerset"),
   L("midford", "Midford", "bath-and-north-east-somerset", "wider_cotswolds", "hamlet", "bath-and-north-east-somerset"),
   L("compton-abdale", "Compton Abdale", "gloucestershire", "national_landscape", "hamlet", "cotswold"),
   L("elkstone", "Elkstone", "gloucestershire", "national_landscape", "hamlet", "cotswold"),
@@ -239,3 +258,15 @@ export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = [
   L("alderley", "Alderley", "gloucestershire", "national_landscape", "hamlet", "stroud"),
   L("rodborough", "Rodborough", "gloucestershire", "national_landscape", "village", "stroud"),
 ];
+
+/** Curated + auto-generated CNL parish register (deduped by slug). */
+export const COTSWOLDS_SETTLEMENTS: SettlementSeed[] = (() => {
+  const bySlug = new Map<string, SettlementSeed>();
+  for (const s of [...COTSWOLDS_SETTLEMENTS_CURATED, ...COTSWOLDS_PARISH_SETTLEMENTS]) {
+    bySlug.set(s.slug, {
+      ...s,
+      nationalLandscapeStatus: resolveNationalLandscapeStatus(s),
+    });
+  }
+  return [...bySlug.values()];
+})();

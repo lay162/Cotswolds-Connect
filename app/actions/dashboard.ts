@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { updateBusinessProfile } from "@/lib/repositories/businesses";
 import { getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { normalizeHttpsWebsite } from "@/lib/validations/http-url";
 
 export async function saveBusinessProfileAction(formData: FormData): Promise<void> {
+  if (!localDevAuthEnabled()) return;
   const user = await getCurrentUser();
   if (!user?.businessId) return;
 

@@ -9,15 +9,18 @@ import {
 import { setEventStatus } from "@/lib/repositories/events";
 import { updateMembershipPlanPrice } from "@/lib/repositories/membership";
 import { canAccessAdmin, canModerate, getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import type { MembershipCode } from "@/lib/platform/local/types";
 
 async function assertAdmin() {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canAccessAdmin(user.role)) throw new Error("Forbidden");
   return user;
 }
 
 async function assertModerator() {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
   return user;

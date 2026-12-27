@@ -12,9 +12,18 @@ export function usesLocalDatabase(): boolean {
   return true;
 }
 
-/** Passwordless seed accounts — local development only, never on hosted production. */
+/**
+ * Local signed sessions and seed accounts — only on a developer machine
+ * (`npm run dev`), never on the hosted production build.
+ */
 export function localDevAuthEnabled(): boolean {
-  return usesLocalDatabase() && process.env.NODE_ENV !== "production";
+  if (process.env.NODE_ENV === "production") return false;
+  return usesLocalDatabase();
+}
+
+/** Admin/dashboard routes and mutating local actions. */
+export function privilegedAppAccessEnabled(): boolean {
+  return localDevAuthEnabled();
 }
 
 export function databaseLabel(): "local" | "supabase" {

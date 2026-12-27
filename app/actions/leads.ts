@@ -2,9 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createLead, updateLeadStatus } from "@/lib/repositories/leads";
-import { getCurrentUser } from "@/lib/platform/session";
-import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { createLead, getLeadById, updateLeadStatus } from "@/lib/repositories/leads";
+import {
+  canAccessAdmin,
+  canModerate,
+  getCurrentUser,
+} from "@/lib/platform/session";
+import { localDevAuthEnabled, usesLocalDatabase } from "@/lib/platform/runtime";
 import { LEAD_CONSENT_VERSION } from "@/lib/data/consent";
 
 const leadSchema = z.object({
@@ -76,8 +80,16 @@ export async function setLeadStatusAction(
   leadId: string,
   status: string,
 ): Promise<void> {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");
+  const lead = await getLeadById(leadId);
+  if (!lead) throw new Error("Not found");
+  const isStaff = canAccessAdmin(user.role) || canModerate(user.role);
+  const isAssigned =
+    user.businessId != null &&
+    lead.assignedBusinessIds.includes(user.businessId);
+  if (!isStaff && !isAssigned) throw new Error("Forbidden");
   await updateLeadStatus(leadId, status as Parameters<typeof updateLeadStatus>[1], user.id);
   revalidatePath("/dashboard/leads");
   revalidatePath("/admin");

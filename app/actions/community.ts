@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createCommunityPost, setCommunityPostStatus } from "@/lib/repositories/community";
 import { canModerate, getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
 const postSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -31,6 +32,9 @@ export async function submitCommunityPostAction(
   _prev: CommunityPostResult | null,
   formData: FormData,
 ): Promise<CommunityPostResult> {
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Sign-in is not available in this environment yet." };
+  }
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/community/new");
 
@@ -57,6 +61,7 @@ export async function submitCommunityPostAction(
 }
 
 export async function approveCommunityPostAction(postId: string) {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
   await setCommunityPostStatus(postId, "approved", user.id);
@@ -65,6 +70,7 @@ export async function approveCommunityPostAction(postId: string) {
 }
 
 export async function rejectCommunityPostAction(postId: string) {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
   await setCommunityPostStatus(postId, "reported", user.id);

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createEvent, getEventById, updateEvent } from "@/lib/repositories/events";
 import { getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
 const eventSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -22,6 +23,9 @@ export async function submitEventAction(
   _prev: EventActionResult | null,
   formData: FormData,
 ): Promise<EventActionResult> {
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Sign-in is not available in this environment yet." };
+  }
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/events");
 
@@ -51,6 +55,7 @@ export async function submitEventAction(
 }
 
 export async function updateEventAction(eventId: string, formData: FormData) {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user?.businessId) throw new Error("Forbidden");
 

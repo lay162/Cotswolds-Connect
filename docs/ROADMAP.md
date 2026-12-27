@@ -11,12 +11,13 @@
 
 ## Stage 2 — Identity & directory
 
-- [ ] Supabase project, migrations, RLS policies
-- [ ] Registration / login (resident, business intent)
-- [ ] Profiles and role assignment
-- [ ] Business categories and towns seed (Cotswolds)
-- [ ] Directory search, filters, business profile pages
-- [ ] Business claim flow (pending verification)
+- [x] SQL migrations, RLS, pilot geography seed (apply to Supabase)
+- [x] Business recruitment + resident `/join` funnels
+- [x] Founding programme schema + public application (admin approval pending UI)
+- [x] Town SEO route architecture
+- [ ] Supabase Auth + profile sync
+- [ ] Business claim / draft listings + directory search
+- [ ] Admin panel (Stage 4) for plans, founding invites, approvals
 
 ## Stage 3 — Engagement & leads
 

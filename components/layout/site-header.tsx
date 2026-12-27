@@ -44,8 +44,11 @@ export function SiteHeader() {
           >
             Sign in
           </LinkButton>
+          <LinkButton href="/join" variant="ghost" size="sm" className="hidden md:inline-flex">
+            Join
+          </LinkButton>
           <LinkButton
-            href="/for-businesses"
+            href="/for-businesses/recruit"
             size="sm"
             className="hidden sm:inline-flex"
           >

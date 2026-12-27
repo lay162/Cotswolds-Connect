@@ -3,6 +3,10 @@
 **Tagline:** Local Life. Local Business.  
 **Launch region:** Cotswolds (extensible to UK counties).
 
+**Product:** Commercial community marketplace — see `docs/PRODUCT_STRATEGY.md`.  
+**Schema:** `docs/DATABASE.md` + `supabase/migrations/`.  
+**Decisions:** `docs/DECISIONS.md`.
+
 ## 1. Repository assessment
 
 The repository contained only project metadata (`README.md`, `AGENTS.md`) before Stage 1. There was no prior application code, so we adopt the preferred stack greenfield without migration.

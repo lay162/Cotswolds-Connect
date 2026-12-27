@@ -15,6 +15,11 @@ export async function listAllEvents(): Promise<PlatformEvent[]> {
   return readLocalStore().events;
 }
 
+export async function getEventById(id: string): Promise<PlatformEvent | null> {
+  if (!usesLocalDatabase()) return null;
+  return readLocalStore().events.find((e) => e.id === id) ?? null;
+}
+
 export async function getEventBySlug(slug: string): Promise<PlatformEvent | null> {
   if (!usesLocalDatabase()) return null;
   return (

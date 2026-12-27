@@ -7,7 +7,8 @@ import {
   setSession,
 } from "@/lib/platform/session";
 import { readLocalStore } from "@/lib/platform/local/store";
-import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { localDevAuthEnabled, usesLocalDatabase } from "@/lib/platform/runtime";
+import { safeRedirectPath } from "@/lib/security/safe-redirect";
 
 export type AuthResult =
   | { ok: true }
@@ -18,16 +19,18 @@ export async function signIn(
   formData: FormData,
 ): Promise<AuthResult> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const next = String(formData.get("next") ?? "/").trim() || "/";
+  const next = safeRedirectPath(String(formData.get("next") ?? "/"));
 
   if (!email) {
     return { ok: false, message: "Enter your email address." };
   }
 
-  if (!usesLocalDatabase()) {
+  if (!localDevAuthEnabled()) {
     return {
       ok: false,
-      message: "Supabase authentication is not configured yet.",
+      message: usesLocalDatabase()
+        ? "Sign-in is not available in this environment yet."
+        : "Supabase authentication is not configured yet.",
     };
   }
 
@@ -43,7 +46,12 @@ export async function signIn(
   }
 
   await setSession(user.id);
-  redirect(next.startsWith("/") ? next : "/");
+  redirect(next);
+}
+
+/** Plain form action (no useActionState). */
+export async function signInFromForm(formData: FormData) {
+  await signIn(null, formData);
 }
 
 export async function signOut() {

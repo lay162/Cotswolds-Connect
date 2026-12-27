@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createEvent, updateEvent } from "@/lib/repositories/events";
+import { createEvent, getEventById, updateEvent } from "@/lib/repositories/events";
 import { getCurrentUser } from "@/lib/platform/session";
 
 const eventSchema = z.object({
@@ -62,6 +62,11 @@ export async function updateEventAction(eventId: string, formData: FormData) {
     startsAt: formData.get("startsAt"),
   });
   if (!parsed.success) return;
+
+  const existing = await getEventById(eventId);
+  if (!existing?.businessId || existing.businessId !== user.businessId) {
+    throw new Error("Forbidden");
+  }
 
   await updateEvent(eventId, parsed.data, user.id);
   revalidatePath("/dashboard/events");

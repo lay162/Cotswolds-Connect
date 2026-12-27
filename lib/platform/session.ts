@@ -33,7 +33,13 @@ export async function setSession(userId: string) {
   jar.set(
     SESSION_COOKIE,
     JSON.stringify({ userId, issuedAt: new Date().toISOString() }),
-    { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 14 },
+    {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    },
   );
 }
 

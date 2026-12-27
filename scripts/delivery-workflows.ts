@@ -20,7 +20,6 @@ const lead = await createLead({
   contactName: "Test Resident",
   contactEmail: "test@example.local",
   sharedDistribution: true,
-  consent: true,
   consentVersion: "1",
 });
 if (!lead.assignedBusinessIds.includes("biz-cotswold-plumbing")) {

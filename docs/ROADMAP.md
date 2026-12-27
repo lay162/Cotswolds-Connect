@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-## Stage 1 — Foundation (in progress)
+## Stage 1 — Foundation (complete)
 
 - [x] Architecture and roadmap documentation
 - [x] Next.js + Tailwind + shadcn design system

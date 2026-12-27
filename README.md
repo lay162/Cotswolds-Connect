@@ -4,7 +4,7 @@ Community and local discovery for the Cotswolds — built from this Cursor cloud
 
 ## Development
 
-This repository is the home for **Cotswolds Connect**. Continue building in your Cursor agent chat; commits are pushed to GitHub on `main`.
+This repository is the home for **Cotswolds Connect**. Continue building in your Cursor agent chat; the agent commits and pushes to GitHub on `main` after each batch of work so nothing stays only on the cloud machine.
 
 ```bash
 git clone https://github.com/lay162/Cotswolds-Connect.git

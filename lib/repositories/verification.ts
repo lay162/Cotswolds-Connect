@@ -159,6 +159,9 @@ export async function adminSetCheckOutcome(input: {
   if (!usesLocalDatabase()) return;
   const caseData = await getVerificationCaseById(input.caseId);
   if (!caseData) throw new Error("Case not found");
+  const actor = readLocalStore().users.find((u) => u.id === input.actorUserId);
+  if (!actor) throw new Error("Actor not found");
+  assertCanAccessVerificationCase(actor, caseData);
   const check = caseData.checks.find((c) => c.checkId === input.checkId);
   if (!check) throw new Error("Check not found");
   const now = new Date().toISOString();

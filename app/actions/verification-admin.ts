@@ -34,14 +34,20 @@ export async function adminVerificationOverrideAction(formData: FormData) {
   });
   if (!parsed.success) return;
 
-  await adminSetCheckOutcome({
-    caseId: parsed.data.caseId,
-    checkId: parsed.data.checkId as VerificationCheckId,
-    outcome: parsed.data.outcome as VerificationCheckOutcome,
-    reason: parsed.data.reason,
-    actorUserId: user.id,
-    insuranceBadgeGrant: parsed.data.checkId === "insurance",
-  });
+  try {
+    await adminSetCheckOutcome({
+      caseId: parsed.data.caseId,
+      checkId: parsed.data.checkId as VerificationCheckId,
+      outcome: parsed.data.outcome as VerificationCheckOutcome,
+      reason: parsed.data.reason,
+      actorUserId: user.id,
+      insuranceBadgeGrant: parsed.data.checkId === "insurance",
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    if (msg.includes("Not authorised")) redirect("/access-denied?reason=verification_scope");
+    throw e;
+  }
 
   revalidatePath("/admin/verification");
   revalidatePath("/business");

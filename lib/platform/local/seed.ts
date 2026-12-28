@@ -534,24 +534,42 @@ export function createInitialLocalStore(): PlatformStore {
             "applicant_identity",
             "representative_authority",
           ].includes(c.checkId);
-          return grant
-            ? {
-                ...c,
-                outcome: "auto_verified" as const,
-                confidence: 0.95,
-                decidedByUserId: "usr-admin",
-                reason: "Demonstration seed — administrator confirmed after review",
-                lastRunAt: now.toISOString(),
-                history: [
-                  {
-                    at: now.toISOString(),
-                    outcome: "auto_verified" as const,
-                    note: "Seed",
-                    actorUserId: "usr-admin",
-                  },
-                ],
-              }
-            : c;
+          if (grant) {
+            return {
+              ...c,
+              outcome: "auto_verified" as const,
+              confidence: 0.95,
+              decidedByUserId: "usr-admin",
+              reason: "Demonstration seed — administrator confirmed after review",
+              lastRunAt: now.toISOString(),
+              history: [
+                {
+                  at: now.toISOString(),
+                  outcome: "auto_verified" as const,
+                  note: "Seed",
+                  actorUserId: "usr-admin",
+                },
+              ],
+            };
+          }
+          if (c.checkId === "insurance") {
+            return {
+              ...c,
+              outcome: "admin_review_required" as const,
+              confidence: 0.55,
+              reason: "Gloucestershire seed — regional admin may override in browser tests",
+              lastRunAt: now.toISOString(),
+              history: [
+                {
+                  at: now.toISOString(),
+                  outcome: "admin_review_required" as const,
+                  note: "Seed",
+                  actorUserId: "usr-admin",
+                },
+              ],
+            };
+          }
+          return c;
         }),
         documents: [],
         appeals: [],
@@ -630,6 +648,40 @@ export function createInitialLocalStore(): PlatformStore {
             uploadedByUserId: "usr-business",
           },
         ],
+        appeals: [],
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
+      {
+        id: "vcase-seed-burford-oxon",
+        businessId: "biz-burford-demo",
+        applicantUserId: "usr-resident",
+        structure: "sole_trader",
+        tradingName: "Burford Craft Supplies (Demo)",
+        applicantLegalName: "Casey Oxford",
+        applicantEmail: "burford@demo.cotswoldsconnect.local",
+        primaryCategorySlug: "retail",
+        checks: createEmptyChecks().map((c) => {
+          if (c.checkId === "insurance") {
+            return {
+              ...c,
+              outcome: "admin_review_required" as const,
+              confidence: 0.5,
+              reason: "Oxfordshire seed case — regional Gloucestershire must not override",
+              lastRunAt: now.toISOString(),
+              history: [
+                {
+                  at: now.toISOString(),
+                  outcome: "admin_review_required" as const,
+                  note: "Seed",
+                  actorUserId: "usr-admin",
+                },
+              ],
+            };
+          }
+          return c;
+        }),
+        documents: [],
         appeals: [],
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),

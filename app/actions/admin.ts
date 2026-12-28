@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   acceptFoundingApplication,
   approveBusinessApplication,
@@ -230,10 +231,14 @@ export async function reassignLeadAction(leadId: string, formData: FormData) {
 export async function updatePlanPriceAction(code: string, formData: FormData) {
   const user = await assertAdmin();
   assertSuperAdmin(user);
-  const pence = Number(formData.get("pence"));
-  if (!Number.isFinite(pence) || pence < 0) return;
+  const raw = formData.get("pence");
+  const pence = Number(raw);
+  if (raw === "" || !Number.isFinite(pence) || pence < 0) {
+    redirect(`/admin?planPriceError=invalid&plan=${encodeURIComponent(code)}`);
+  }
   await updateMembershipPlanPrice(code as MembershipCode, pence, user.id);
   revalidatePath("/admin");
+  redirect(`/admin?planPriceSaved=1&plan=${encodeURIComponent(code)}`);
 }
 
 export async function acceptFoundingApplicationAction(applicationId: string) {

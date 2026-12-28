@@ -152,6 +152,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const hubQ = spParam(sp.q).trim();
   const needsActionOnly = spParam(sp.needsAction) === "1";
   const bizPage = Math.max(1, Number.parseInt(spParam(sp.bizPage) || "1", 10) || 1);
+  const planPriceError = spParam(sp.planPriceError) === "invalid";
+  const planPriceSaved = spParam(sp.planPriceSaved) === "1";
+  const planPriceCode = spParam(sp.plan);
 
   const raw = await Promise.all([
     listAllBusinesses(),
@@ -318,6 +321,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       </div>
 
       <HubFilters q={hubQ} needsAction={needsActionOnly} />
+      {planPriceError && (
+        <p role="alert" className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">
+          Enter a valid monthly price in pence (0 or greater) for plan{" "}
+          <span className="font-mono">{planPriceCode || "—"}</span>.
+        </p>
+      )}
+      {planPriceSaved && (
+        <p role="status" className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+          Membership plan price saved for{" "}
+          <span className="font-mono">{planPriceCode || "—"}</span>.
+        </p>
+      )}
       <AdminHubAttention user={user} counts={attention} />
 
       {staffAdmin && (

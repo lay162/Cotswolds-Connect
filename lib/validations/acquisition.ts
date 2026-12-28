@@ -33,17 +33,26 @@ export const foundingApplicationSchema = z.object({
   pitch: z.string().trim().min(20).max(4000),
 });
 
-export const residentSignupSchema = z.object({
-  email,
-  displayName: name.optional(),
-  townId: z.string().uuid().min(1, "Select your town"),
-  interestSlugs: z.array(z.string()).default([]),
-  newsletterOptIn: z.boolean().default(false),
-  consentVersion: z.string().min(1),
-  acceptPrivacy: z.literal(true, {
-    message: "You must accept the privacy notice",
-  }),
-});
+const password = z.string().trim().min(10, "Use at least 10 characters").max(128);
+
+export const residentSignupSchema = z
+  .object({
+    email,
+    displayName: name,
+    password,
+    confirmPassword: z.string().trim().min(1, "Confirm your password"),
+    townId: z.string().uuid().min(1, "Select your town"),
+    interestSlugs: z.array(z.string()).default([]),
+    newsletterOptIn: z.boolean().default(false),
+    consentVersion: z.string().min(1),
+    acceptPrivacy: z.literal(true, {
+      message: "You must accept the privacy notice",
+    }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export type BusinessInterestInput = z.infer<typeof businessInterestSchema>;
 export type CallbackRequestInput = z.infer<typeof callbackRequestSchema>;

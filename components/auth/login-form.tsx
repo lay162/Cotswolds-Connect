@@ -32,6 +32,16 @@ export function LoginForm({
           placeholder="you@example.com"
         />
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="password">Password</Label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </div>
       {state && !state.ok && (
         <p className="text-sm text-destructive" role="alert">
           {state.message}
@@ -42,7 +52,11 @@ export function LoginForm({
       </Button>
       {showLocalDevAccounts ? (
         <p className="text-xs text-muted-foreground">
-          Local development only: signing in sets a session cookie (no password).
+          New here?{" "}
+          <a href="/join" className="text-primary underline">
+            Register as a resident
+          </a>
+          . Demo seed accounts use the password documented in the README.
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">

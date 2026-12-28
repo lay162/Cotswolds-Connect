@@ -23,7 +23,11 @@
 
 ## P0 — Core usability (local JSON)
 
-### P0.1 Resident identity loop
+### P0.1 Resident identity loop — **done** (local JSON, Dec 2026)
+
+Implemented: `/join` creates users with scrypt passwords, `/login` session, `/account` profile edit, middleware on `/account/*`.
+
+### P0.1 (historical scope)
 
 | Item | Why | Depends | Status |
 |------|-----|---------|--------|

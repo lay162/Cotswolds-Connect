@@ -11,6 +11,7 @@ import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { formatTownLabel } from "@/lib/format/town";
 import { VerificationBadges } from "@/components/verification/verification-badges";
+import { MessageBusinessForm } from "@/components/messages/message-business-form";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -126,6 +127,28 @@ export default async function BusinessProfilePage({ params }: Props) {
           ))}
         </div>
       )}
+      {localDevAuthEnabled() && business.ownerUserId && (
+        <section className="mt-12 max-w-2xl">
+          {!user ? (
+            <div className="rounded-2xl border bg-card p-6 text-sm">
+              <p className="font-medium">Message this business</p>
+              <p className="mt-2 text-muted-foreground">
+                <Link href={`/login?next=/business/${business.slug}`} className="text-primary underline">
+                  Sign in
+                </Link>{" "}
+                or{" "}
+                <Link href="/join" className="text-primary underline">
+                  register
+                </Link>{" "}
+                to start a conversation.
+              </p>
+            </div>
+          ) : user.businessId === business.id ? null : (
+            <MessageBusinessForm businessId={business.id} businessName={business.name} />
+          )}
+        </section>
+      )}
+
       <section className="mt-12">
         <h2 className="font-heading text-xl font-semibold">Reviews</h2>
         {reviews.length === 0 ? (

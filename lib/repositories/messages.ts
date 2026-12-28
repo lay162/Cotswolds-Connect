@@ -2,6 +2,15 @@ import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local
 import type { PlatformMessage, PlatformMessageThread } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { createNotification } from "@/lib/repositories/notifications";
+import { getUserById } from "@/lib/repositories/users";
+
+export function messageInboxHrefForUserId(userId: string): string {
+  const user = getUserById(userId);
+  if (user?.role === "business_owner" && user.businessId) {
+    return "/dashboard/messages";
+  }
+  return "/account/messages";
+}
 
 export async function listThreadsForUser(userId: string): Promise<PlatformMessageThread[]> {
   if (!usesLocalDatabase()) return [];
@@ -72,7 +81,7 @@ export async function startThread(input: {
     userId: biz.ownerUserId,
     title: "New message",
     body: input.subject,
-    href: "/dashboard/messages",
+    href: messageInboxHrefForUserId(biz.ownerUserId),
     category: "message",
   });
   await logAudit({
@@ -119,7 +128,7 @@ export async function replyToThread(
       userId: recipient,
       title: "New reply",
       body: thread.subject,
-      href: "/dashboard/messages",
+      href: `${messageInboxHrefForUserId(recipient)}?thread=${threadId}`,
       category: "message",
     });
   }

@@ -15,7 +15,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 When Supabase environment variables are not set, the app persists data in `data/local/store.json` (gitignored). The file is created automatically from seed data on first run.
 
-Sample listings are marked **Sample** in the UI. Seed users use `@demo.cotswoldsconnect.local` addresses for **local development sign-in only** (no password — cookie session).
+Sample listings are marked **Sample** in the UI.
+
+**Residents** can register at `/join` (creates a real local JSON user with a hashed password). **Sign in** at `/login` with email and password.
+
+Demo seed accounts (local development only) share the password `CotswoldsDemo123!`:
 
 | Email | Role |
 |-------|------|
@@ -24,7 +28,7 @@ Sample listings are marked **Sample** in the UI. Seed users use `@demo.cotswolds
 | `resident@demo.cotswoldsconnect.local` | Resident |
 | `business@demo.cotswoldsconnect.local` | Business owner (Cotswold Plumbing) |
 
-Sign out from **Account** to switch users. `/admin` and `/dashboard` require sign-in.
+Sign out from **Account** to switch users. `/account`, `/admin`, and `/dashboard` require sign-in. Logged-in residents can **message businesses** from public profiles and read replies under **Account → Messages**.
 
 ### Scripts
 

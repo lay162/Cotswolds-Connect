@@ -27,6 +27,13 @@ import { createEvent, setEventStatus } from "../lib/repositories/events";
 import { createNewsSubmission, setNewsStatus } from "../lib/repositories/news";
 import { submitReview, setReviewStatus } from "../lib/repositories/reviews";
 import { upsertTownAdminNotes } from "../lib/repositories/admin";
+import { registerResident, updateOwnProfile } from "../lib/repositories/users";
+import {
+  listMessagesInThread,
+  replyToThread,
+  startThread,
+} from "../lib/repositories/messages";
+import { LOCAL_DEMO_PASSWORD, verifyPassword } from "../lib/security/password";
 
 async function main() {
 resetLocalStore();
@@ -200,6 +207,70 @@ if (!readLocalStore().businesses.find((b) => b.id === "biz-campden-build")?.veri
 const resident = after.users.find((u) => u.id === "usr-resident");
 if (resident?.businessId !== "biz-campden-build") {
   throw new Error("Resident user not linked to claimed business");
+}
+
+const adminSeed = after.users.find((u) => u.id === "usr-admin");
+if (!adminSeed?.passwordHash || !verifyPassword(LOCAL_DEMO_PASSWORD, adminSeed.passwordHash)) {
+  throw new Error("Seed admin password hash invalid");
+}
+
+const newResident = await registerResident({
+  email: "journey.new.resident@example.local",
+  displayName: "Journey New Resident",
+  password: "JourneyTestPass99",
+  homeTownSlug: "stow-on-the-wold",
+  interestSlugs: ["events"],
+  newsletterOptIn: false,
+  consentVersion: "1",
+});
+if (!readLocalStore().users.find((u) => u.email === newResident.email)) {
+  throw new Error("Registered resident not persisted");
+}
+try {
+  await registerResident({
+    email: "journey.new.resident@example.local",
+    displayName: "Duplicate",
+    password: "JourneyTestPass99",
+    homeTownSlug: "stow-on-the-wold",
+    interestSlugs: [],
+    newsletterOptIn: false,
+    consentVersion: "1",
+  });
+  throw new Error("Expected duplicate registration to fail");
+} catch (e) {
+  if (!(e instanceof Error) || !e.message.includes("already exists")) throw e;
+}
+
+await updateOwnProfile(newResident.id, newResident.id, {
+  displayName: "Journey Resident Updated",
+});
+const updatedResident = readLocalStore().users.find((u) => u.id === newResident.id);
+if (updatedResident?.displayName !== "Journey Resident Updated") {
+  throw new Error("Profile update failed");
+}
+try {
+  await updateOwnProfile(newResident.id, "usr-admin", { displayName: "Hack" });
+  throw new Error("Expected cross-user profile update to fail");
+} catch (e) {
+  if (!(e instanceof Error) || !e.message.includes("Forbidden")) throw e;
+}
+
+const thread = await startThread({
+  residentUserId: newResident.id,
+  businessId: "biz-cotswold-plumbing",
+  subject: "Journey test message subject",
+  body: "Hello — journey test message body.",
+});
+await replyToThread(thread.id, "usr-business", "Thanks for your message — business reply.");
+const residentView = await listMessagesInThread(thread.id, newResident.id);
+if (residentView.length !== 2) {
+  throw new Error("Resident should see two messages in thread");
+}
+try {
+  await listMessagesInThread(thread.id, "usr-mod");
+  throw new Error("Moderator should not access private thread");
+} catch (e) {
+  if (!(e instanceof Error) || !e.message.includes("Forbidden")) throw e;
 }
 
 console.log("All delivery workflow checks passed.");

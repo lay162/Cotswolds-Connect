@@ -32,7 +32,19 @@ export function ResidentSignupForm({
       <FormFeedback result={state} />
       <input type="hidden" name="consentVersion" value={CONSENT_VERSION} />
       <SignupField label="Email" name="email" type="email" required />
-      <SignupField label="Display name" name="displayName" />
+      <SignupField label="Display name" name="displayName" required />
+      <SignupField label="Password" name="password" type="password" required />
+      <div className="space-y-2">
+        <Label htmlFor="confirmPassword">Confirm password</Label>
+        <Input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          required
+          autoComplete="new-password"
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">Use at least 10 characters.</p>
       <div className="space-y-2">
         <Label htmlFor="townId">Your town or village</Label>
         <select

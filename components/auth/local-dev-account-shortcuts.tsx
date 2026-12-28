@@ -1,4 +1,5 @@
 import { signInFromForm } from "@/app/actions/auth";
+import { LOCAL_DEMO_PASSWORD } from "@/lib/security/password";
 import { Button } from "@/components/ui/button";
 
 const LOCAL_ACCOUNTS = [
@@ -15,7 +16,8 @@ export function LocalDevAccountShortcuts({ next }: { next: string }) {
       <h2 className="font-heading text-lg font-semibold">Local development</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         When running <code className="text-xs">npm run dev</code> on your own
-        machine, use a seed email from the project README to test roles.
+        machine, use a seed email from the README with password{" "}
+        <code className="text-xs">{LOCAL_DEMO_PASSWORD}</code>.
       </p>
       <ul className="mt-4 space-y-2">
         {LOCAL_ACCOUNTS.map((acc) => (
@@ -26,6 +28,7 @@ export function LocalDevAccountShortcuts({ next }: { next: string }) {
             >
               <input type="hidden" name="next" value={next} />
               <input type="hidden" name="email" value={acc.email} />
+              <input type="hidden" name="password" value={LOCAL_DEMO_PASSWORD} />
               <div>
                 <p className="text-sm font-medium">{acc.role}</p>
                 <p className="text-xs font-mono text-muted-foreground">

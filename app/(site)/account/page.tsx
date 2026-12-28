@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/layout/section-shell";
+import { AccountProfileForm } from "@/components/account/account-profile-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { formatTownLabel } from "@/lib/format/town";
+import { listInterestTopics, listTowns } from "@/lib/data/catalog";
 import { getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
 export const metadata = { title: "Your account" };
 
@@ -11,50 +14,91 @@ export default async function AccountPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/account");
 
+  const [towns, interests] = await Promise.all([listTowns(), listInterestTopics()]);
+  const homeTown = towns.find((t) => t.slug === user.homeTownSlug);
+
   return (
     <SectionShell
       title="Your account"
-      description="Profile details for your Cotswolds Connect session."
+      description="Profile, messages, and notifications for your Cotswolds Connect membership."
     >
-      <div className="max-w-lg space-y-4 rounded-2xl border bg-card p-6 text-sm">
-        <p>
-          <span className="text-muted-foreground">Name:</span> {user.displayName}
-        </p>
-        <p>
-          <span className="text-muted-foreground">Email:</span> {user.email}
-        </p>
-        <p>
-          <span className="text-muted-foreground">Role:</span> {user.role.replace("_", " ")}
-        </p>
-        {user.homeTownSlug && (
+      <nav className="flex flex-wrap gap-4 text-sm border-b pb-4">
+        <Link href="/business" className="text-primary hover:underline">
+          Business directory
+        </Link>
+        <Link href="/community" className="text-muted-foreground hover:underline">
+          Community
+        </Link>
+        <Link href="/news" className="text-muted-foreground hover:underline">
+          News
+        </Link>
+        <Link href="/account/messages" className="text-muted-foreground hover:underline">
+          Messages
+        </Link>
+        {localDevAuthEnabled() && (
+          <Link href="/account/notifications" className="text-muted-foreground hover:underline">
+            Notifications
+          </Link>
+        )}
+        {user.role === "business_owner" && user.businessId && (
+          <Link href="/dashboard" className="text-muted-foreground hover:underline">
+            Business dashboard
+          </Link>
+        )}
+        {(user.role === "super_admin" || user.role === "regional_admin") && (
+          <Link href="/admin" className="text-muted-foreground hover:underline">
+            Admin
+          </Link>
+        )}
+      </nav>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr]">
+        <div className="max-w-lg space-y-4 rounded-2xl border bg-card p-6 text-sm">
+          <h2 className="font-heading text-lg font-semibold">Signed in as</h2>
           <p>
-            <span className="text-muted-foreground">Home town:</span>{" "}
-            {formatTownLabel(user.homeTownSlug)}
+            <span className="text-muted-foreground">Name:</span> {user.displayName}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Email:</span> {user.email}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Role:</span>{" "}
+            {user.role.replace(/_/g, " ")}
+          </p>
+          {user.homeTownSlug && (
+            <p>
+              <span className="text-muted-foreground">Home town:</span>{" "}
+              {formatTownLabel(user.homeTownSlug)}
+            </p>
+          )}
+          {user.interests?.length ? (
+            <p>
+              <span className="text-muted-foreground">Interests:</span>{" "}
+              {user.interests.join(", ")}
+            </p>
+          ) : null}
+          <div className="pt-4">
+            <SignOutButton />
+          </div>
+        </div>
+
+        {localDevAuthEnabled() && user.role === "resident" ? (
+          <AccountProfileForm
+            displayName={user.displayName}
+            townId={homeTown?.id ?? ""}
+            towns={towns.map((t) => ({
+              id: t.id,
+              name: t.name,
+              countyName: t.countyName,
+            }))}
+            interests={interests}
+            selectedInterests={user.interests ?? []}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Profile editing is available for resident accounts in local development.
           </p>
         )}
-        {user.interests?.length ? (
-          <p>
-            <span className="text-muted-foreground">Interests:</span>{" "}
-            {user.interests.join(", ")}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-4 pt-4">
-          {user.role === "business_owner" && (
-            <Link href="/dashboard" className="text-primary hover:underline">
-              Business dashboard
-            </Link>
-          )}
-          {user.role === "super_admin" && (
-            <Link href="/admin" className="text-primary hover:underline">
-              Admin
-            </Link>
-          )}
-          <SignOutButton />
-        </div>
-        <p className="text-xs text-muted-foreground pt-2">
-          Sign out and use another local development email on the sign-in page to switch
-          roles.
-        </p>
       </div>
     </SectionShell>
   );

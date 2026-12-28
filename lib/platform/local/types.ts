@@ -13,7 +13,10 @@ export type PlatformUser = {
   homeTownSlug?: string;
   interests?: string[];
   businessId?: string;
+  /** scrypt hash — never store plaintext passwords */
+  passwordHash?: string;
   createdAt: string;
+  updatedAt?: string;
 };
 
 export type MembershipCode = "free" | "local" | "growth" | "premium";

@@ -6,9 +6,10 @@ import {
   getCurrentUser,
   setSession,
 } from "@/lib/platform/session";
-import { readLocalStore } from "@/lib/platform/local/store";
 import { localDevAuthEnabled, usesLocalDatabase } from "@/lib/platform/runtime";
 import { safeRedirectPath } from "@/lib/security/safe-redirect";
+import { verifyPassword } from "@/lib/security/password";
+import { findUserByEmail } from "@/lib/repositories/users";
 
 export type AuthResult =
   | { ok: true }
@@ -19,10 +20,14 @@ export async function signIn(
   formData: FormData,
 ): Promise<AuthResult> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
   const next = safeRedirectPath(String(formData.get("next") ?? "/"));
 
   if (!email) {
     return { ok: false, message: "Enter your email address." };
+  }
+  if (!password) {
+    return { ok: false, message: "Enter your password." };
   }
 
   if (!localDevAuthEnabled()) {
@@ -34,15 +39,16 @@ export async function signIn(
     };
   }
 
-  const user = readLocalStore().users.find(
-    (u) => u.email.toLowerCase() === email,
-  );
+  const user = findUserByEmail(email);
   if (!user) {
     return {
       ok: false,
       message:
-        "No account found for that email. Use a local development account listed below.",
+        "No account found for that email. Register as a resident or use a demo account below.",
     };
+  }
+  if (!user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+    return { ok: false, message: "Incorrect email or password." };
   }
 
   await setSession(user.id);

@@ -34,10 +34,11 @@
 | Directory, towns, content browse | **A/C** | Sample businesses labelled |
 | Service enquiries (leads) | **A** | `test:local`, journeys |
 | Global search | **B** | No jobs/offers/property |
-| Join / resident signup | **B** | Audit-only locally |
-| Login (local) | **B** | Seed emails |
-| Account profile edit | **D** | Read-only UI |
-| Message business UI | **D** | Action exists |
+| Join / resident signup | **A** | Creates `users` row + session; `test:journeys` |
+| Login (local) | **A** | scrypt password + signed cookie |
+| Account profile edit | **A** | Residents: `/account` |
+| Message business UI | **A** | `/business/[slug]`; resident inbox `/account/messages` |
+| Account messages | **A** | Resident threads + replies |
 | My enquiries | **D** | |
 | Reviews submit/read | **A** | |
 
@@ -49,7 +50,7 @@
 | Leads inbox | **A** | |
 | Offers & events | **A** | |
 | News submit (owner/contrib) | **A** | |
-| Messaging replies | **B** | |
+| Messaging replies | **A** | Dashboard + account inboxes |
 | Review responses UI | **B** | Repo only |
 | Jobs / property submit | **D** | Read seed only |
 | Membership self-serve | **D** | |

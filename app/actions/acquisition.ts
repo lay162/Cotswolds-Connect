@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { logAudit } from "@/lib/platform/local/store";
@@ -8,6 +9,8 @@ import {
   addBusinessApplication,
   addFoundingApplication,
 } from "@/lib/repositories/admin";
+import { registerResident } from "@/lib/repositories/users";
+import { setSession } from "@/lib/platform/session";
 import { listTowns } from "@/lib/data/catalog";
 import { getCurrentUser } from "@/lib/platform/session";
 import {
@@ -215,7 +218,9 @@ export async function submitResidentSignup(
   const interestSlugs = formData.getAll("interestSlugs").map(String);
   const parsed = residentSignupSchema.safeParse({
     email: formData.get("email"),
-    displayName: formData.get("displayName") || undefined,
+    displayName: formData.get("displayName"),
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
     townId: formData.get("townId"),
     interestSlugs,
     newsletterOptIn: formData.get("newsletterOptIn") === "on",
@@ -229,23 +234,31 @@ export async function submitResidentSignup(
 
   if (usesLocalDatabase()) {
     const townSlug = await townSlugFromId(parsed.data.townId);
-    await logAudit({
-      action: "resident_signup",
-      entity: "resident",
-      entityId: parsed.data.email,
-      detail: JSON.stringify({
-        townSlug,
-        interests: parsed.data.interestSlugs,
-        newsletter: parsed.data.newsletterOptIn,
-        consent: parsed.data.consentVersion || CONSENT_VERSION,
-      }),
-    });
+    if (!townSlug) {
+      return fail("Select a valid town or village.");
+    }
+    try {
+      const user = await registerResident({
+        email: parsed.data.email,
+        displayName: parsed.data.displayName,
+        password: parsed.data.password,
+        homeTownSlug: townSlug,
+        interestSlugs: parsed.data.interestSlugs,
+        newsletterOptIn: parsed.data.newsletterOptIn,
+        consentVersion: parsed.data.consentVersion || CONSENT_VERSION,
+      });
+      await setSession(user.id);
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Could not complete registration.";
+      if (message.includes("already exists")) {
+        return fail(message);
+      }
+      return fail(message);
+    }
     revalidatePath("/join");
-    return {
-      ok: true,
-      message:
-        "Welcome to Cotswolds Connect — your registration is saved. Sign in with your email when accounts are enabled for residents.",
-    };
+    revalidatePath("/account");
+    redirect("/account");
   }
 
   const supabase = await createClient();

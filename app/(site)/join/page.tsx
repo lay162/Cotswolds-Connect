@@ -1,5 +1,6 @@
 import { ResidentSignupForm } from "@/components/acquisition/resident-signup-form";
 import { listInterestTopics, listTowns } from "@/lib/data/catalog";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata = {
@@ -22,11 +23,16 @@ export default async function JoinPage() {
           Open to residents across the Cotswolds. Select your town or village and
           optional newsletter — we store consent wording and date from day one.
         </p>
-        {!isSupabaseConfigured() && (
+        {usesLocalDatabase() ? (
+          <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+            Local development — registration creates your account immediately. You can sign in on
+            any device sharing this JSON store.
+          </p>
+        ) : !isSupabaseConfigured() ? (
           <p className="mt-4 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
             Preview mode — connect Supabase to store registrations and consent records.
           </p>
-        )}
+        ) : null}
       </div>
       <ResidentSignupForm
         towns={towns.map((t) => ({

@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { replyToThread, startThread } from "@/lib/repositories/messages";
+import {
+  messageInboxHrefForUserId,
+  replyToThread,
+  startThread,
+} from "@/lib/repositories/messages";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
@@ -23,6 +27,9 @@ export async function startMessageThreadAction(
   }
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.businessId && user.businessId === String(formData.get("businessId"))) {
+    return { ok: false, message: "You cannot message your own business listing." };
+  }
 
   const parsed = startSchema.safeParse({
     businessId: formData.get("businessId"),
@@ -32,8 +39,9 @@ export async function startMessageThreadAction(
   });
   if (!parsed.success) return { ok: false, message: "Check message fields." };
 
+  let thread;
   try {
-    await startThread({
+    thread = await startThread({
       residentUserId: user.id,
       ...parsed.data,
     });
@@ -44,7 +52,8 @@ export async function startMessageThreadAction(
     };
   }
   revalidatePath("/dashboard/messages");
-  return { ok: true, message: "Message sent." };
+  revalidatePath("/account/messages");
+  redirect(`${messageInboxHrefForUserId(user.id)}?thread=${thread.id}`);
 }
 
 export async function replyMessageAction(threadId: string, formData: FormData) {
@@ -55,4 +64,5 @@ export async function replyMessageAction(threadId: string, formData: FormData) {
   if (body.length < 2) return;
   await replyToThread(threadId, user.id, body);
   revalidatePath("/dashboard/messages");
+  revalidatePath("/account/messages");
 }

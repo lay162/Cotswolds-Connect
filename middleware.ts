@@ -5,7 +5,11 @@ import { privilegedAppAccessEnabled } from "@/lib/platform/runtime";
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!pathname.startsWith("/admin") && !pathname.startsWith("/dashboard")) {
+  if (
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/dashboard") &&
+    !pathname.startsWith("/account")
+  ) {
     return NextResponse.next();
   }
 
@@ -24,5 +28,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/account/:path*"],
 };

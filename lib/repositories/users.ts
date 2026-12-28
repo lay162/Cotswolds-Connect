@@ -1,0 +1,90 @@
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import type { PlatformUser } from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { hashPassword } from "@/lib/security/password";
+
+export function findUserByEmail(email: string): PlatformUser | undefined {
+  const norm = email.trim().toLowerCase();
+  return readLocalStore().users.find((u) => u.email.toLowerCase() === norm);
+}
+
+export function getUserById(userId: string): PlatformUser | undefined {
+  return readLocalStore().users.find((u) => u.id === userId);
+}
+
+export async function registerResident(input: {
+  email: string;
+  displayName: string;
+  password: string;
+  homeTownSlug: string;
+  interestSlugs: string[];
+  newsletterOptIn: boolean;
+  consentVersion: string;
+}): Promise<PlatformUser> {
+  if (!usesLocalDatabase()) throw new Error("Registration unavailable");
+  const email = input.email.trim().toLowerCase();
+  if (findUserByEmail(email)) {
+    throw new Error("An account with this email already exists. Sign in instead.");
+  }
+  const now = new Date().toISOString();
+  const user: PlatformUser = {
+    id: `usr-${Date.now()}`,
+    email,
+    displayName: input.displayName.trim(),
+    role: "resident",
+    homeTownSlug: input.homeTownSlug,
+    interests: input.interestSlugs.length ? input.interestSlugs : undefined,
+    passwordHash: hashPassword(input.password),
+    createdAt: now,
+  };
+  await updateLocalStore((s) => {
+    s.users.push(user);
+  });
+  await logAudit({
+    actorUserId: user.id,
+    action: "resident_registered",
+    entity: "user",
+    entityId: user.id,
+    detail: JSON.stringify({
+      homeTownSlug: input.homeTownSlug,
+      interests: input.interestSlugs,
+      newsletter: input.newsletterOptIn,
+      consent: input.consentVersion,
+    }),
+  });
+  return user;
+}
+
+export async function updateOwnProfile(
+  userId: string,
+  viewerUserId: string,
+  patch: {
+    displayName?: string;
+    homeTownSlug?: string;
+    interests?: string[];
+  },
+): Promise<PlatformUser> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  if (userId !== viewerUserId) throw new Error("Forbidden");
+  const now = new Date().toISOString();
+  let updated: PlatformUser | undefined;
+  await updateLocalStore((s) => {
+    const u = s.users.find((x) => x.id === userId);
+    if (!u) throw new Error("User not found");
+    if (patch.displayName !== undefined) u.displayName = patch.displayName.trim();
+    if (patch.homeTownSlug !== undefined) u.homeTownSlug = patch.homeTownSlug || undefined;
+    if (patch.interests !== undefined) {
+      u.interests = patch.interests.length ? patch.interests : undefined;
+    }
+    u.updatedAt = now;
+    updated = structuredClone(u);
+  });
+  if (!updated) throw new Error("User not found");
+  await logAudit({
+    actorUserId: viewerUserId,
+    action: "profile_updated",
+    entity: "user",
+    entityId: userId,
+  });
+  return updated;
+}

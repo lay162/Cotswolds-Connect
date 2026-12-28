@@ -1,5 +1,10 @@
 import { createEmptyChecks } from "@/lib/verification/types";
+import { hashPassword, LOCAL_DEMO_PASSWORD } from "@/lib/security/password";
 import type { PlatformStore } from "./types";
+
+function demoPasswordHash(): string {
+  return hashPassword(LOCAL_DEMO_PASSWORD);
+}
 
 const IMG = {
   village:
@@ -31,6 +36,7 @@ export function createInitialLocalStore(): PlatformStore {
         email: "admin@demo.cotswoldsconnect.local",
         displayName: "Alex Admin",
         role: "super_admin",
+        passwordHash: demoPasswordHash(),
         createdAt: now.toISOString(),
       },
       {
@@ -38,6 +44,7 @@ export function createInitialLocalStore(): PlatformStore {
         email: "moderator@demo.cotswoldsconnect.local",
         displayName: "Morgan Moderator",
         role: "moderator",
+        passwordHash: demoPasswordHash(),
         createdAt: now.toISOString(),
       },
       {
@@ -47,6 +54,7 @@ export function createInitialLocalStore(): PlatformStore {
         role: "resident",
         homeTownSlug: "stow-on-the-wold",
         interests: ["events", "local-news"],
+        passwordHash: demoPasswordHash(),
         createdAt: now.toISOString(),
       },
       {
@@ -55,6 +63,7 @@ export function createInitialLocalStore(): PlatformStore {
         displayName: "Sam Plumber",
         role: "business_owner",
         businessId: "biz-cotswold-plumbing",
+        passwordHash: demoPasswordHash(),
         createdAt: now.toISOString(),
       },
     ],

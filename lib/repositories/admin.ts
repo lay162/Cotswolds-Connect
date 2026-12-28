@@ -10,6 +10,8 @@ import {
   findSimilarBusinesses,
   linkApplicantToNewBusiness,
 } from "@/lib/repositories/ownership";
+import { FOUNDING_PROGRAMME_MAX_SLOTS } from "@/lib/founding/constants";
+import { createNotification } from "@/lib/repositories/notifications";
 
 export async function listBusinessApplications(): Promise<BusinessApplication[]> {
   if (!usesLocalDatabase()) return [];
@@ -205,4 +207,103 @@ export async function addFoundingApplication(
     entityId: app.id,
   });
   return app;
+}
+
+export async function acceptFoundingApplication(
+  applicationId: string,
+  actorUserId: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  const store = readLocalStore();
+  const app = store.foundingApplications.find((a) => a.id === applicationId);
+  if (!app) throw new Error("Application not found");
+  if (app.status === "accepted" || app.status === "rejected") {
+    throw new Error("Application is already decided");
+  }
+  if (app.status !== "pending" && app.status !== "invited") {
+    throw new Error("Application is not awaiting acceptance");
+  }
+  if (new Date() > new Date(store.foundingWindowEndsAt)) {
+    throw new Error("The founding recruitment window has closed");
+  }
+  if (store.foundingSlotsUsed >= FOUNDING_PROGRAMME_MAX_SLOTS) {
+    throw new Error("All founding programme slots are allocated");
+  }
+
+  await updateLocalStore((s) => {
+    const target = s.foundingApplications.find((a) => a.id === applicationId);
+    if (!target) return;
+    if (target.status === "accepted" || target.status === "rejected") return;
+    if (s.foundingSlotsUsed >= FOUNDING_PROGRAMME_MAX_SLOTS) return;
+    target.status = "accepted";
+    s.foundingSlotsUsed += 1;
+  });
+
+  const refreshed = readLocalStore().foundingApplications.find((a) => a.id === applicationId);
+  if (refreshed?.status !== "accepted") {
+    throw new Error("Could not accept application");
+  }
+
+  const applicant = store.users.find(
+    (u) => u.email.toLowerCase() === app.email.trim().toLowerCase(),
+  );
+  if (applicant) {
+    await createNotification({
+      userId: applicant.id,
+      title: "Founding application accepted",
+      body: `${app.businessName} — an administrator accepted your founding application.`,
+      href: "/for-businesses/recruit",
+      category: "moderation",
+    });
+  }
+
+  await logAudit({
+    actorUserId,
+    action: "founding_application_accepted",
+    entity: "founding_application",
+    entityId: applicationId,
+  });
+}
+
+export async function rejectFoundingApplication(
+  applicationId: string,
+  actorUserId: string,
+  reason?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  const app = readLocalStore().foundingApplications.find((a) => a.id === applicationId);
+  if (!app) throw new Error("Application not found");
+  if (app.status === "accepted" || app.status === "rejected") {
+    throw new Error("Application is already decided");
+  }
+
+  await updateLocalStore((s) => {
+    const target = s.foundingApplications.find((a) => a.id === applicationId);
+    if (target && target.status !== "accepted" && target.status !== "rejected") {
+      target.status = "rejected";
+    }
+  });
+
+  const applicant = readLocalStore().users.find(
+    (u) => u.email.toLowerCase() === app.email.trim().toLowerCase(),
+  );
+  if (applicant) {
+    await createNotification({
+      userId: applicant.id,
+      title: "Founding application update",
+      body:
+        reason?.trim() ||
+        `${app.businessName} — your founding application was not accepted at this time.`,
+      href: "/for-businesses/recruit",
+      category: "moderation",
+    });
+  }
+
+  await logAudit({
+    actorUserId,
+    action: "founding_application_rejected",
+    entity: "founding_application",
+    entityId: applicationId,
+    detail: reason,
+  });
 }

@@ -2,6 +2,7 @@ import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local
 import type { PlatformUser } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { hashPassword } from "@/lib/security/password";
+import { toSessionUser, type SessionUser } from "@/lib/security/public-user";
 
 export function findUserByEmail(email: string): PlatformUser | undefined {
   const norm = email.trim().toLowerCase();
@@ -20,7 +21,7 @@ export async function registerResident(input: {
   interestSlugs: string[];
   newsletterOptIn: boolean;
   consentVersion: string;
-}): Promise<PlatformUser> {
+}): Promise<SessionUser> {
   if (!usesLocalDatabase()) throw new Error("Registration unavailable");
   const email = input.email.trim().toLowerCase();
   if (findUserByEmail(email)) {
@@ -52,7 +53,7 @@ export async function registerResident(input: {
       consent: input.consentVersion,
     }),
   });
-  return user;
+  return toSessionUser(user);
 }
 
 export async function updateOwnProfile(
@@ -63,7 +64,7 @@ export async function updateOwnProfile(
     homeTownSlug?: string;
     interests?: string[];
   },
-): Promise<PlatformUser> {
+): Promise<SessionUser> {
   if (!usesLocalDatabase()) throw new Error("Unavailable");
   if (userId !== viewerUserId) throw new Error("Forbidden");
   const now = new Date().toISOString();
@@ -77,7 +78,7 @@ export async function updateOwnProfile(
       u.interests = patch.interests.length ? patch.interests : undefined;
     }
     u.updatedAt = now;
-    updated = structuredClone(u);
+    updated = toSessionUser(u);
   });
   if (!updated) throw new Error("User not found");
   await logAudit({

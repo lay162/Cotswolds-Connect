@@ -38,7 +38,7 @@ Implemented: `/join` creates users with scrypt passwords, `/login` session, `/ac
 
 | Item | Why | Depends | Status |
 |------|-----|---------|--------|
-| **Message business** form on `/business/[slug]` | `startMessageThreadAction` exists; no UI — residents cannot message | Login | **D→A** |
+| **Message business** form on `/business/[slug]` | **Done** — profile form + `/account/messages` | Login | **A** |
 | Link to `/dashboard/messages` or `/account/notifications` from account nav | Discoverability | P0.2 | **B** |
 
 ### P0.3 Founding programme operations

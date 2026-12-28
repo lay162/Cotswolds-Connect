@@ -1,0 +1,1 @@
+export const FOUNDING_PROGRAMME_MAX_SLOTS = 50;

@@ -5,14 +5,24 @@ export type AppSession = {
 };
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
+/** Matches session cookie `maxAge` in `setSession`. */
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 14;
+
 function signingSecret(): string | null {
   if (!localDevAuthEnabled()) return null;
   const fromEnv = process.env.SESSION_SIGNING_SECRET?.trim();
-  if (fromEnv) return fromEnv;
+  if (fromEnv && fromEnv.length >= 32) return fromEnv;
   if (process.env.NODE_ENV === "development") {
+    if (fromEnv && fromEnv.length < 32) return null;
     return "local-dev-session-secret-change-me";
   }
   return null;
+}
+
+export function isSessionExpired(session: AppSession, nowMs = Date.now()): boolean {
+  const issued = Date.parse(session.issuedAt);
+  if (Number.isNaN(issued)) return true;
+  return nowMs - issued > SESSION_MAX_AGE_SECONDS * 1000;
 }
 
 export function issueSessionToken(session: AppSession): string | null {
@@ -40,9 +50,12 @@ export function parseSessionToken(raw: string): AppSession | null {
     return null;
   }
   try {
-    return JSON.parse(
+    const session = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8"),
     ) as AppSession;
+    if (!session.userId || typeof session.issuedAt !== "string") return null;
+    if (isSessionExpired(session)) return null;
+    return session;
   } catch {
     return null;
   }

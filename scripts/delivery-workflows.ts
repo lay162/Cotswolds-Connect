@@ -26,7 +26,13 @@ import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
 import { createNewsSubmission, setNewsStatus } from "../lib/repositories/news";
 import { submitReview, setReviewStatus } from "../lib/repositories/reviews";
-import { upsertTownAdminNotes } from "../lib/repositories/admin";
+import {
+  addFoundingApplication,
+  acceptFoundingApplication,
+  rejectFoundingApplication,
+  upsertTownAdminNotes,
+} from "../lib/repositories/admin";
+import { getFoundingStats } from "../lib/repositories/membership";
 import { registerResident, updateOwnProfile } from "../lib/repositories/users";
 import {
   listMessagesInThread,
@@ -271,6 +277,34 @@ try {
   throw new Error("Moderator should not access private thread");
 } catch (e) {
   if (!(e instanceof Error) || !e.message.includes("Forbidden")) throw e;
+}
+
+const slotsBefore = (await getFoundingStats()).slotsUsed;
+const fapp = await addFoundingApplication({
+  businessName: "Journey Founding Co",
+  contactName: "Founder",
+  email: "founding-journey@example.local",
+  townSlug: "stow-on-the-wold",
+});
+await acceptFoundingApplication(fapp.id, "usr-admin");
+const slotsAfterAccept = (await getFoundingStats()).slotsUsed;
+if (slotsAfterAccept !== slotsBefore + 1) {
+  throw new Error("Founding accept did not increment slots");
+}
+const decided = readLocalStore().foundingApplications.find((a) => a.id === fapp.id);
+if (decided?.status !== "accepted") throw new Error("Founding status not accepted");
+const fapp2 = await addFoundingApplication({
+  businessName: "Journey Reject Co",
+  contactName: "Other",
+  email: "founding-reject@example.local",
+  townSlug: "moreton-in-marsh",
+});
+await rejectFoundingApplication(fapp2.id, "usr-admin", "Not a fit for this cohort");
+const rejected = readLocalStore().foundingApplications.find((a) => a.id === fapp2.id);
+if (rejected?.status !== "rejected") throw new Error("Founding reject failed");
+const slotsAfterReject = (await getFoundingStats()).slotsUsed;
+if (slotsAfterReject !== slotsAfterAccept) {
+  throw new Error("Reject must not change founding slot count");
 }
 
 console.log("All delivery workflow checks passed.");

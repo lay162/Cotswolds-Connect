@@ -1,3 +1,4 @@
+import { FOUNDING_PROGRAMME_MAX_SLOTS } from "@/lib/founding/constants";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { MembershipPlan } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
@@ -30,8 +31,16 @@ export async function updateMembershipPlanPrice(
 
 export async function getFoundingStats() {
   if (!usesLocalDatabase()) {
-    return { slotsUsed: 0, windowEndsAt: new Date().toISOString() };
+    return {
+      slotsUsed: 0,
+      slotsMax: FOUNDING_PROGRAMME_MAX_SLOTS,
+      windowEndsAt: "1970-01-01T00:00:00.000Z",
+    };
   }
   const s = readLocalStore();
-  return { slotsUsed: s.foundingSlotsUsed, windowEndsAt: s.foundingWindowEndsAt };
+  return {
+    slotsUsed: s.foundingSlotsUsed,
+    slotsMax: FOUNDING_PROGRAMME_MAX_SLOTS,
+    windowEndsAt: s.foundingWindowEndsAt,
+  };
 }

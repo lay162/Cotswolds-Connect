@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  acceptFoundingApplication,
   approveBusinessApplication,
   rejectBusinessApplication,
+  rejectFoundingApplication,
   setBusinessApplicationStatus,
 } from "@/lib/repositories/admin";
 import { setEventStatus } from "@/lib/repositories/events";
@@ -191,5 +193,22 @@ export async function updatePlanPriceAction(code: string, formData: FormData) {
   const pence = Number(formData.get("pence"));
   if (!Number.isFinite(pence) || pence < 0) return;
   await updateMembershipPlanPrice(code as MembershipCode, pence, user.id);
+  revalidatePath("/admin");
+}
+
+export async function acceptFoundingApplicationAction(applicationId: string) {
+  const user = await assertAdmin();
+  await acceptFoundingApplication(applicationId, user.id);
+  revalidatePath("/admin");
+  revalidatePath("/for-businesses/recruit");
+}
+
+export async function rejectFoundingApplicationAction(
+  applicationId: string,
+  formData: FormData,
+) {
+  const user = await assertAdmin();
+  const reason = String(formData.get("reason") ?? "").trim();
+  await rejectFoundingApplication(applicationId, user.id, reason || undefined);
   revalidatePath("/admin");
 }

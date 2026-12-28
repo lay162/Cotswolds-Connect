@@ -76,7 +76,7 @@
 | Admin + moderation hub | **A** | |
 | Verification dashboard | **A** | Frozen |
 | Lead reassignment | **A** | |
-| Founding workflow | **D** | |
+| Founding workflow | **A** | Admin accept/reject; 50-slot cap; `test:journeys` |
 | Regional admin UI | **D** | |
 
 ## Notifications & email
@@ -92,6 +92,7 @@
 
 - `npm run test:local`
 - `npm run test:journeys`
+- `npm run test:auth-security`
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`

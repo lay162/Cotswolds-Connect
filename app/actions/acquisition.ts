@@ -11,6 +11,7 @@ import {
 } from "@/lib/repositories/admin";
 import { registerResident } from "@/lib/repositories/users";
 import { setSession } from "@/lib/platform/session";
+import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
 import { listTowns } from "@/lib/data/catalog";
 import { getCurrentUser } from "@/lib/platform/session";
 import {
@@ -215,6 +216,7 @@ export async function submitResidentSignup(
   _prev: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
+  await assertSafeServerActionOrigin();
   const interestSlugs = formData.getAll("interestSlugs").map(String);
   const parsed = residentSignupSchema.safeParse({
     email: formData.get("email"),

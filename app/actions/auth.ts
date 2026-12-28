@@ -9,6 +9,12 @@ import {
 import { localDevAuthEnabled, usesLocalDatabase } from "@/lib/platform/runtime";
 import { safeRedirectPath } from "@/lib/security/safe-redirect";
 import { verifyPassword } from "@/lib/security/password";
+import {
+  checkLoginAllowed,
+  recordLoginFailure,
+  recordLoginSuccess,
+} from "@/lib/security/login-rate-limit";
+import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
 import { findUserByEmail } from "@/lib/repositories/users";
 
 export type AuthResult =
@@ -19,6 +25,7 @@ export async function signIn(
   _prev: AuthResult | null,
   formData: FormData,
 ): Promise<AuthResult> {
+  await assertSafeServerActionOrigin();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = safeRedirectPath(String(formData.get("next") ?? "/"));
@@ -28,6 +35,11 @@ export async function signIn(
   }
   if (!password) {
     return { ok: false, message: "Enter your password." };
+  }
+
+  const rateLimited = checkLoginAllowed(email);
+  if (rateLimited) {
+    return { ok: false, message: rateLimited };
   }
 
   if (!localDevAuthEnabled()) {
@@ -48,9 +60,11 @@ export async function signIn(
     };
   }
   if (!user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+    recordLoginFailure(email);
     return { ok: false, message: "Incorrect email or password." };
   }
 
+  recordLoginSuccess(email);
   await setSession(user.id);
   redirect(next);
 }

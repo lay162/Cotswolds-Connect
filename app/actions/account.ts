@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { listTowns } from "@/lib/data/catalog";
 import { updateOwnProfile } from "@/lib/repositories/users";
+import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
 
 const profileSchema = z.object({
   displayName: z.string().trim().min(1, "Enter your name").max(120),
@@ -21,6 +22,7 @@ export async function updateAccountProfileAction(
   _prev: AccountProfileResult | null,
   formData: FormData,
 ): Promise<AccountProfileResult> {
+  await assertSafeServerActionOrigin();
   if (!localDevAuthEnabled()) {
     return { ok: false, message: "Account editing is not available here." };
   }

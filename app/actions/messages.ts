@@ -10,6 +10,7 @@ import {
 } from "@/lib/repositories/messages";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
 
 const startSchema = z.object({
   businessId: z.string().min(1),
@@ -22,6 +23,7 @@ export async function startMessageThreadAction(
   _prev: { ok: boolean; message: string } | null,
   formData: FormData,
 ) {
+  await assertSafeServerActionOrigin();
   if (!localDevAuthEnabled()) {
     return { ok: false, message: "Messaging unavailable." };
   }
@@ -57,6 +59,7 @@ export async function startMessageThreadAction(
 }
 
 export async function replyMessageAction(threadId: string, formData: FormData) {
+  await assertSafeServerActionOrigin();
   if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");

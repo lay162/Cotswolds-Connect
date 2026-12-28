@@ -14,7 +14,7 @@ import {
 } from "@/lib/repositories/businesses";
 import { listAllEvents } from "@/lib/repositories/events";
 import { listLeads } from "@/lib/repositories/leads";
-import { listMembershipPlans } from "@/lib/repositories/membership";
+import { getFoundingStats, listMembershipPlans } from "@/lib/repositories/membership";
 import { listAllNews, listNewsByStatus } from "@/lib/repositories/news";
 import { listReviewsForModeration } from "@/lib/repositories/reviews";
 import {
@@ -37,6 +37,8 @@ import {
   approveReviewAction,
   rejectReviewAction,
   reassignLeadAction,
+  acceptFoundingApplicationAction,
+  rejectFoundingApplicationAction,
 } from "@/app/actions/admin";
 import { listBusinessClaims } from "@/lib/repositories/ownership";
 import { listAllOffers } from "@/lib/repositories/offers";
@@ -101,6 +103,7 @@ export default async function AdminPage() {
     events,
     plans,
     founding,
+    foundingStats,
     audit,
     geoCount,
     categories,
@@ -118,6 +121,7 @@ export default async function AdminPage() {
     listAllEvents(),
     listMembershipPlans(),
     listFoundingApplications(),
+    getFoundingStats(),
     tailAuditLog(15),
     geographySettlementCount(),
     listCategories(),
@@ -447,9 +451,43 @@ export default async function AdminPage() {
       </Section>
 
       <Section title="Founding applications" count={founding.length}>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Programme slots:{" "}
+          <strong>
+            {foundingStats.slotsUsed} / {foundingStats.slotsMax}
+          </strong>{" "}
+          · Window ends{" "}
+          {new Date(foundingStats.windowEndsAt).toLocaleDateString("en-GB")}
+        </p>
         <Table
-          headers={["Business", "Email", "Status"]}
-          rows={founding.map((f) => [f.businessName, f.email, f.status])}
+          headers={["Business", "Town", "Email", "Status", "Actions"]}
+          rows={founding.map((f) => [
+            f.businessName,
+            formatTownLabel(f.townSlug),
+            f.email,
+            f.status,
+            f.status === "pending" || f.status === "invited" ? (
+              <span key={f.id} className="flex flex-wrap gap-2">
+                <form action={acceptFoundingApplicationAction.bind(null, f.id)}>
+                  <Button type="submit" size="sm">
+                    Accept
+                  </Button>
+                </form>
+                <form action={rejectFoundingApplicationAction.bind(null, f.id)} className="flex gap-1">
+                  <Input
+                    name="reason"
+                    placeholder="Reason (optional)"
+                    className="h-8 w-36 text-xs"
+                  />
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>
+            ) : (
+              "—"
+            ),
+          ])}
         />
       </Section>
 

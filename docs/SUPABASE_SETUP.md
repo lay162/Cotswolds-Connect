@@ -1,27 +1,43 @@
-# Supabase setup (step by step)
+# Supabase setup (when you are ready)
 
-Complete **one step**, then tell me in chat before moving on.
+**You do not need a Supabase account for local development.** The app runs fully on the JSON store with `npm run dev`.
+
+When you choose to create a project:
 
 ---
 
 ## Step 1 — Create the project (EU London)
 
 1. Sign in at [https://supabase.com/dashboard](https://supabase.com/dashboard).
-2. Click **New project**.
-3. Choose your **organisation** (or create one).
-4. **Name:** e.g. `cotswolds-connect`.
-5. **Database password:** generate a strong password and **save it in your password manager** (you need it for direct DB access; the app uses API keys, not this password).
-6. **Region:** select **West EU (London)** or the closest **EU** option shown.
-7. Click **Create new project** and wait until the dashboard shows the project as **healthy** (usually 1–2 minutes).
+2. **New project** → organisation, name `cotswolds-connect`, strong DB password (password manager), **West EU (London)**.
+3. Wait until healthy.
 
-When that is done, reply **“Step 1 done”** and we will do **Step 2** (copying the API URL and anon key into a safe place — never post the service role key in chat).
+## Step 2 — API keys (never commit)
 
-## Later steps (after Step 2)
+Add to your local `.env.local` (not committed):
 
-Run SQL migrations in order in the Supabase SQL editor:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-1. `supabase/migrations/20251227200000_initial_marketplace_schema.sql`
-2. `supabase/migrations/20251228000000_full_cotswolds_geography.sql`
-3. `supabase/migrations/20251228200000_geography_three_fields.sql` (tier + NL status + boundary confidence)
+**Service role key:** server-only scripts; never in the browser or chat.
 
-Details: `docs/GEOGRAPHY.md`, `docs/DATABASE.md`.
+## Step 3 — Migrations (order)
+
+Run in SQL editor or `supabase db push`:
+
+1. `20251227200000_initial_marketplace_schema.sql`
+2. `20251228000000_full_cotswolds_geography.sql`
+3. `20251228120000_cotswolds_settlements_expand.sql`
+4. `20251228180000_geography_cnl_register.sql`
+5. `20251228200000_geography_three_fields.sql` (370 settlements)
+6. `20260128120000_phase1_platform_extension.sql` — **review first**; community, leads, messaging, reviews, etc.
+
+## Step 4 — Staging only
+
+Apply to a **staging** project first. Do not point the public Grok Build app at production DB until Phase 5 sign-off in `docs/DEVELOPMENT_ROADMAP.md`.
+
+## References
+
+- `docs/PHASE1_DATABASE_SPEC.md` — tables, RLS, roles
+- `docs/LOCAL_JSON_MIGRATION.md` — importing local dev data
+- `docs/DATABASE.md` — core ER (geography + businesses)

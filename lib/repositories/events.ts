@@ -1,32 +1,34 @@
+import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { PlatformEvent } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 
+function publicEvents(catalog: NonNullable<ReturnType<typeof readPublicCatalog>>) {
+  return catalog.events.filter((e) => e.status === "approved");
+}
+
 export async function listEvents(limit?: number): Promise<PlatformEvent[]> {
-  if (!usesLocalDatabase()) return [];
-  const rows = readLocalStore()
-    .events.filter((e) => e.status === "approved")
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const catalog = readPublicCatalog();
+  if (!catalog) return [];
+  const rows = publicEvents(catalog).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   return limit ? rows.slice(0, limit) : rows;
 }
 
 export async function listAllEvents(): Promise<PlatformEvent[]> {
-  if (!usesLocalDatabase()) return [];
+  if (!usesLocalDatabase()) return listEvents();
   return readLocalStore().events;
 }
 
 export async function getEventById(id: string): Promise<PlatformEvent | null> {
-  if (!usesLocalDatabase()) return null;
-  return readLocalStore().events.find((e) => e.id === id) ?? null;
+  const catalog = readPublicCatalog();
+  if (!catalog) return null;
+  return catalog.events.find((e) => e.id === id) ?? null;
 }
 
 export async function getEventBySlug(slug: string): Promise<PlatformEvent | null> {
-  if (!usesLocalDatabase()) return null;
-  return (
-    readLocalStore().events.find(
-      (e) => e.slug === slug && e.status === "approved",
-    ) ?? null
-  );
+  const catalog = readPublicCatalog();
+  if (!catalog) return null;
+  return publicEvents(catalog).find((e) => e.slug === slug) ?? null;
 }
 
 export async function createEvent(input: {

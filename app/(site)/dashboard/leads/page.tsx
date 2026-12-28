@@ -5,6 +5,7 @@ import { listCategories } from "@/lib/repositories/businesses";
 import { listLeadsForBusiness } from "@/lib/repositories/leads";
 import { getCurrentUser } from "@/lib/platform/session";
 import { EmptyState } from "@/components/shared/empty-state";
+import { LeadStatusForm } from "@/components/dashboard/lead-status-form";
 
 export const metadata = { title: "Leads" };
 
@@ -46,7 +47,7 @@ export default async function DashboardLeadsPage() {
                 · {formatTownLabel(lead.townSlug)}
               </p>
               <p className="mt-3 whitespace-pre-wrap">{lead.description}</p>
-              <p className="mt-2 text-xs text-muted-foreground">Status: {lead.status}</p>
+              <LeadStatusForm leadId={lead.id} currentStatus={lead.status} />
             </li>
           ))}
         </ul>

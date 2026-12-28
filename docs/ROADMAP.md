@@ -1,42 +1,19 @@
-# Implementation roadmap
+# Implementation roadmap (legacy stages)
 
-## Stage 1 — Foundation (complete)
+**Current plan:** see **`docs/DEVELOPMENT_ROADMAP.md`** (Phases 0–5, single canonical repo).
 
-- [x] Architecture and roadmap documentation
-- [x] Next.js + Tailwind + shadcn design system
-- [x] Brand assets (logo, favicon, tokens)
-- [x] Site-wide navigation (11 sections)
-- [x] Homepage sections with **demo-labeled** preview content
-- [x] `npm run build` CI-ready
+This file remains as historical context from early staging labels.
 
-## Stage 2 — Identity & directory
+## Implemented (local JSON + UI)
 
-- [x] SQL migrations, RLS, pilot geography seed (apply to Supabase)
-- [x] Business recruitment + resident `/join` funnels
-- [x] Founding programme schema + public application (admin approval pending UI)
-- [x] Town SEO route architecture
-- [ ] Supabase Auth + profile sync
-- [ ] Business claim / draft listings + directory search
-- [ ] Admin panel (Stage 4) for plans, founding invites, approvals
+- Full navigation, town SEO (370 settlements), homepage and section pages
+- Local leads, community moderation, admin console, business dashboard
+- Geography three-field model in TS + SQL
+- Phase 1 schema specification for future Supabase (`docs/PHASE1_DATABASE_SPEC.md`)
 
-## Stage 3 — Engagement & leads
+## Still open before production
 
-- [ ] Community feed, moderation, reporting
-- [ ] Events submission and calendar
-- [ ] Offers with expiry and redemption copy
-- [ ] Service request / lead workflow with audit trail
-- [ ] Notifications (email/in-app)
-
-## Stage 4 — Commercial
-
-- [ ] Stripe products, trials, webhooks
-- [ ] Membership gating (enquiry access, featured placement)
-- [ ] Business dashboard (real metrics only)
-- [ ] Admin panel (settings, users, revenue, exports)
-
-## Stage 5 — Production readiness
-
-- [ ] Security review, rate limits, penetration checklist
-- [ ] WCAG pass, SEO metadata, sitemap
-- [ ] PWA manifest + offline shell
-- [ ] Deployment, monitoring, backup runbooks
+- Supabase project connection (your approval)
+- Auth, repository adapters for all entities, Stripe test mode
+- Messaging, notifications, reviews, polls, groups (schema designed; UI pending)
+- E2E test suite and staging environment

@@ -35,9 +35,19 @@ Sign out from **Account** to switch users. `/admin` and `/dashboard` require sig
 | `npm run test:local` | Local store + lead matching smoke tests |
 | `npm run test:schemas` | Validate JSON schemas |
 
-### Supabase (later)
+### Canonical repository & roadmap
 
-Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to switch from the local JSON store to Supabase. Repository modules include stub branches for future implementation.
+- **Only development repo:** [github.com/lay162/Cotswolds-Connect](https://github.com/lay162/Cotswolds-Connect) — see `docs/CANONICAL_REPO.md`.
+- **Roadmap & phases:** `docs/DEVELOPMENT_ROADMAP.md`
+- **Supabase:** schema prepared in `docs/PHASE1_DATABASE_SPEC.md` — **not connected yet** (no account required for local dev).
+
+### CI
+
+GitHub Actions runs build, lint, geography audit, and local workflow tests on every push to `main` and `cursor/**` branches.
+
+### Supabase (later — not required now)
+
+When you create a project, apply migrations in order listed in `docs/SUPABASE_SETUP.md`. Until then, `npm run dev` uses the local JSON store.
 
 ## Stack
 

@@ -78,8 +78,10 @@ export async function submitServiceRequest(
 
 export async function setLeadStatusAction(
   leadId: string,
-  status: string,
+  formData: FormData,
 ): Promise<void> {
+  const status = String(formData.get("status") ?? "").trim();
+  if (!status) return;
   if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user) throw new Error("Unauthorized");

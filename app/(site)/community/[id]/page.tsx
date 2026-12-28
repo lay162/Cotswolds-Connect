@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CommunityCommentForm } from "@/components/community/comment-form";
 import { SampleBadge } from "@/components/shared/sample-badge";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { Badge } from "@/components/ui/badge";
 import {
   getCommunityPost,
@@ -74,6 +76,7 @@ export default async function CommunityPostPage({ params }: Props) {
             ))}
           </ul>
         )}
+        {localDevAuthEnabled() && <CommunityCommentForm postId={post.id} />}
       </section>
 
       <p className="mt-10">

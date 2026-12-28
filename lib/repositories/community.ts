@@ -1,3 +1,4 @@
+import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type {
   CommunityCategory,
@@ -9,28 +10,33 @@ import { usesLocalDatabase } from "@/lib/platform/runtime";
 export async function listCommunityPosts(
   limit?: number,
 ): Promise<PlatformCommunityPost[]> {
-  if (!usesLocalDatabase()) return [];
-  const rows = readLocalStore()
-    .communityPosts.filter((p) => p.status === "approved")
+  const catalog = readPublicCatalog();
+  if (!catalog) return [];
+  const rows = catalog.communityPosts
+    .filter((p) => p.status === "approved")
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return limit ? rows.slice(0, limit) : rows;
 }
 
 export async function getCommunityPost(id: string): Promise<PlatformCommunityPost | null> {
-  if (!usesLocalDatabase()) return null;
-  const post = readLocalStore().communityPosts.find((p) => p.id === id);
+  const catalog = readPublicCatalog();
+  if (!catalog) return null;
+  const post = catalog.communityPosts.find((p) => p.id === id);
   return post?.status === "approved" ? post : null;
 }
 
 export async function listCommentsForPost(postId: string): Promise<PlatformComment[]> {
-  if (!usesLocalDatabase()) return [];
-  return readLocalStore()
-    .comments.filter((c) => c.postId === postId && c.status === "approved");
+  const catalog = readPublicCatalog();
+  if (!catalog) return [];
+  return catalog.comments.filter(
+    (c) => c.postId === postId && c.status === "approved",
+  );
 }
 
 export async function getUserDisplayName(userId: string): Promise<string> {
-  if (!usesLocalDatabase()) return "Member";
-  const user = readLocalStore().users.find((u) => u.id === userId);
+  const catalog = readPublicCatalog();
+  if (!catalog) return "Member";
+  const user = catalog.users.find((u) => u.id === userId);
   return user?.displayName ?? "Member";
 }
 
@@ -89,4 +95,34 @@ export async function setCommunityPostStatus(
     entityId: postId,
     detail: status,
   });
+}
+
+export async function createCommunityComment(input: {
+  postId: string;
+  authorUserId: string;
+  body: string;
+}): Promise<PlatformComment> {
+  if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  const post = readLocalStore().communityPosts.find((p) => p.id === input.postId);
+  if (!post || post.status !== "approved") {
+    throw new Error("Post not found");
+  }
+  const comment: PlatformComment = {
+    id: `cmt-${Date.now()}`,
+    postId: input.postId,
+    authorUserId: input.authorUserId,
+    body: input.body.trim(),
+    createdAt: new Date().toISOString(),
+    status: "approved",
+  };
+  await updateLocalStore((s) => {
+    s.comments.push(comment);
+  });
+  await logAudit({
+    actorUserId: input.authorUserId,
+    action: "community_comment_created",
+    entity: "community_comment",
+    entityId: comment.id,
+  });
+  return comment;
 }

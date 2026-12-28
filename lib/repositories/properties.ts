@@ -1,20 +1,20 @@
-import { readLocalStore } from "@/lib/platform/local/store";
+import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import type { PlatformProperty } from "@/lib/platform/local/types";
-import { usesLocalDatabase } from "@/lib/platform/runtime";
 
 export async function listProperties(limit?: number): Promise<PlatformProperty[]> {
-  if (!usesLocalDatabase()) return [];
-  const rows = readLocalStore().properties.filter((p) => p.status === "approved");
+  const catalog = readPublicCatalog();
+  if (!catalog) return [];
+  const rows = catalog.properties.filter((p) => p.status === "approved");
   return limit ? rows.slice(0, limit) : rows;
 }
 
 export async function getPropertyBySlug(
   slug: string,
 ): Promise<PlatformProperty | null> {
-  if (!usesLocalDatabase()) return null;
+  const catalog = readPublicCatalog();
+  if (!catalog) return null;
   return (
-    readLocalStore().properties.find(
-      (p) => p.slug === slug && p.status === "approved",
-    ) ?? null
+    catalog.properties.find((p) => p.slug === slug && p.status === "approved") ??
+    null
   );
 }

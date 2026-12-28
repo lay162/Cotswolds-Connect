@@ -1,5 +1,7 @@
+import { listCategories as listCategoriesFromCatalog } from "@/lib/data/catalog";
+import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
-import type { PlatformBusiness } from "@/lib/platform/local/types";
+import type { PlatformBusiness, PlatformCategory } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 
 export async function listPublishedBusinesses(filters?: {
@@ -9,12 +11,12 @@ export async function listPublishedBusinesses(filters?: {
   featuredOnly?: boolean;
   categorySlugs?: string[];
 }): Promise<PlatformBusiness[]> {
-  if (!usesLocalDatabase()) {
+  const catalog = readPublicCatalog();
+  if (!catalog) {
     // TODO: Supabase — query businesses with status approved + filters
     return [];
   }
-  const store = readLocalStore();
-  let rows = store.businesses.filter((b) => b.status === "approved");
+  let rows = catalog.businesses.filter((b) => b.status === "approved");
   if (filters?.featuredOnly) rows = rows.filter((b) => b.featured);
   if (filters?.category) {
     rows = rows.filter((b) => b.categorySlugs.includes(filters.category!));
@@ -45,10 +47,10 @@ export async function listPublishedBusinesses(filters?: {
 export async function getBusinessBySlug(
   slug: string,
 ): Promise<PlatformBusiness | null> {
-  if (!usesLocalDatabase()) return null;
-  const store = readLocalStore();
+  const catalog = readPublicCatalog();
+  if (!catalog) return null;
   return (
-    store.businesses.find((b) => b.slug === slug && b.status === "approved") ??
+    catalog.businesses.find((b) => b.slug === slug && b.status === "approved") ??
     null
   );
 }
@@ -99,7 +101,8 @@ export async function updateBusinessProfile(
   return updated;
 }
 
-export async function listCategories() {
-  if (!usesLocalDatabase()) return [];
-  return readLocalStore().categories;
+export async function listCategories(): Promise<PlatformCategory[]> {
+  if (usesLocalDatabase()) return readLocalStore().categories;
+  const rows = await listCategoriesFromCatalog();
+  return rows.map((c) => ({ slug: c.slug, name: c.name }));
 }

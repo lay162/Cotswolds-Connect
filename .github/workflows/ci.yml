@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Geography audit
+        run: npm run audit:geography
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Prepare local store for tests
+        run: node scripts/ci-prepare-local-store.mjs
+
+      - name: Local workflow tests
+        run: npm run test:local
+
+      - name: Production build
+        run: npm run build

@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createCommunityPost, setCommunityPostStatus } from "@/lib/repositories/community";
+import {
+  createCommunityComment,
+  createCommunityPost,
+  setCommunityPostStatus,
+} from "@/lib/repositories/community";
 import { canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
@@ -75,4 +79,45 @@ export async function rejectCommunityPostAction(postId: string) {
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
   await setCommunityPostStatus(postId, "reported", user.id);
   revalidatePath("/admin");
+}
+
+const commentSchema = z.object({
+  body: z.string().trim().min(4).max(4000),
+});
+
+export type CommunityCommentResult =
+  | { ok: true; message: string }
+  | { ok: false; message: string };
+
+export async function submitCommunityCommentAction(
+  postId: string,
+  _prev: CommunityCommentResult | null,
+  formData: FormData,
+): Promise<CommunityCommentResult> {
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Sign-in is not available in this environment yet." };
+  }
+  const user = await getCurrentUser();
+  if (!user) {
+    return { ok: false, message: "Sign in to comment." };
+  }
+
+  const parsed = commentSchema.safeParse({ body: formData.get("body") });
+  if (!parsed.success) {
+    return { ok: false, message: "Comments must be between 4 and 4000 characters." };
+  }
+
+  try {
+    await createCommunityComment({
+      postId,
+      authorUserId: user.id,
+      body: parsed.data.body,
+    });
+  } catch {
+    return { ok: false, message: "This post is not open for comments." };
+  }
+
+  revalidatePath(`/community/${postId}`);
+  revalidatePath("/community");
+  return { ok: true, message: "Comment posted." };
 }

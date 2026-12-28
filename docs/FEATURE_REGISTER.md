@@ -11,6 +11,8 @@
 **Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`  
 **Manual QA journeys:** `docs/PLATFORM_JOURNEY_CHECKLIST.md`
 
+**Formal acceptance:** C1 `7946d22b881ab1547bcb2bbb809197eecfe9d0aa` + `31563b7e807b72a1cf7861db68cf22c0fdbcdc74`; C2 `a3f25c10d7896be6ca834b836100d02146eb5436` + sign-off `241422abd89500f66bf5566dd9124e2416e7d2e4` / `eebd84968f3c8985f9c3d9c455b4655ea7a449cd`. **C2 closed** — see `docs/PRODUCT_COMPLETION_PLAN.md` carry-forward table.
+
 **Status codes:** `A` Fully local + tested · `B` Partial · `C` UI/demo/seed · `D` Not started · `E` External/infra
 
 ---
@@ -20,7 +22,8 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
-| CI pipelines | **A** | build, lint, schemas, journeys, search, notifications, regional + security, verification |
+| CI pipelines | **A** | build, lint, schemas, journeys, seed-demo, c2-signoff, admin-hub, regional + security, verification |
+| Playwright smoke (local) | **B** | `npm run test:e2e`; **not** in CI yet (LOC-03) |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
 | Hosted browse-only catalog | **A** | Bundled seed; privileged routes disabled in prod build |
 | JSON schema validation script | **A** | `test:schemas` in CI |
@@ -52,6 +55,8 @@
 | Newsletter signup | **C** | Audit log only; no mail (**E**) |
 | Site header session state | **A** | Account link when signed in (local dev) |
 | Listing / hero images (local seed) | **A** | `public/images/seed/`; prod: owned media (**E**) |
+| Image `alt` text (accessibility) | **B** | Carry-forward; decorative empty alt on many surfaces |
+| Support contact (`/contact`) | **B** | Placeholder details — replace before launch |
 
 ## Businesses
 
@@ -88,7 +93,8 @@
 | Admin + moderation hub | **A** | Attention summary; demo pending queues; `test:admin-hub` |
 | Form field validation copy | **A** | Zod field messages on key journeys |
 | Join redirect when signed in | **A** | `/join` → `/account` |
-| Moderator verification documents | **B** | S3 not approved; hub nav fixed |
+| Moderator verification documents | **B** | **S3 separate decision** — `docs/MODERATOR_VERIFICATION_S3.md`; access denied by design |
+| Local demo store reset | **A** | `npm run store:reset`; `docs/LOCAL_DEV_SEED.md` |
 | Verification dashboard | **A** | Frozen |
 | Lead reassignment | **A** | |
 | Membership tier assign | **A** | |

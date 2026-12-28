@@ -6,18 +6,30 @@
 **Baselines:** `b49b839` audit, `fedccb4` reconciliation, `a719f0b` provisional `DECISIONS.md` (not approved).  
 **Verification:** Frozen — `docs/VERIFICATION_FREEZE.md`.
 
-**Stage C1 accepted:** `7946d22` (implementation), `31563b7` (password-recovery documentation clarification).
+**Stage C1 accepted (formal):** `7946d22` (implementation), `31563b7` (password-recovery documentation clarification).
 
-**Carry-forward (pre-production / later stages):**
+**Stage C2 accepted (formal, closed):**
 
-| Item | When |
-|------|------|
-| Session invalidation or rotation after password change | Before production |
-| Meaningful image `alt` text | Accessibility stage (C6) |
-| Replace placeholder support contact on `/contact` | Before public launch |
-| Email-dependent password recovery | Production requirement (PROD-02 / D4) |
+| Role | Commit |
+|------|--------|
+| Implementation | `a3f25c10d7896be6ca834b836100d02146eb5436` |
+| Sign-off (counts, seed reset, Playwright smoke) | `241422abd89500f66bf5566dd9124e2416e7d2e4` |
+| Sign-off (gitignore / final hygiene) | `eebd84968f3c8985f9c3d9c455b4655ea7a449cd` |
 
-**Stage C2:** Complete — see §8.2 below (commit hash in delivery report).
+**Outstanding limitations & carry-forward (retained after C2 — no automatic C3):**
+
+| Item | Notes |
+|------|--------|
+| **C1 session rotation** | Invalidate or rotate sessions after password change — before production |
+| **Meaningful image `alt` text** | Accessibility work (e.g. planned C6) |
+| **Placeholder support contact** | Replace `/contact` placeholders before public launch |
+| **Genuine password recovery** | Transactional email / tokens (PROD-02, D4) — not local JSON alone |
+| **Playwright in CI** | Local `npm run test:e2e` exists; GitHub Actions integration outstanding (LOC-03) |
+| **Empty-state browser testing** | Dedicated Playwright case after drained store (separate from populated smoke) |
+| **Full browser publishing journeys** | News/event/offer/job publish in browser; repo paths covered by `test:admin-hub` |
+| **S3 moderator verification access** | Separate approval decision — see `docs/MODERATOR_VERIFICATION_S3.md`; permissions unchanged |
+
+**Frozen / unchanged by C2:** Business Verification Scheme rules, founding programme entitlements (50 / 90d / 12m), role permission matrix, 370 settlements.
 
 ---
 
@@ -251,7 +263,7 @@ Order matches your required priority stack.
 
 **Remaining after C1:** unauthenticated reset still **requires future email** (PROD-02 / D4); moderator **verification document** access unchanged (**S3** separate — see `docs/MODERATOR_VERIFICATION_S3.md`).
 
-### Stage C2 — Admin / regional / moderator operational ✅ Complete (Dec 2026)
+### Stage C2 — Admin / regional / moderator operational ✅ Accepted & closed (Dec 2026)
 
 | # | Work | Status | Tests |
 |---|------|--------|-------|
@@ -265,9 +277,9 @@ Order matches your required priority stack.
 
 **C2 sign-off verification (Dec 2026):** Shared `computeAttentionCounts` / section headers use the same pending + `info_requested` rules; `npm run store:reset` + `docs/LOCAL_DEV_SEED.md`; `test:seed-demo`, `test:c2-signoff`, `test:e2e` (Playwright).
 
-**Not in C2:** Playwright in GitHub Actions (optional LOC-03), moderator verification read access (S3), C3+ polish.
+**Deferred (not part of accepted C2):** items in carry-forward table above; **C3+ not started** — await product approval.
 
-### Stage C3 — Admin / regional / moderator polish (deferred)
+### Stage C3 — Admin / regional / moderator polish (not started — await approval)
 
 | # | Work | Acceptance criteria | Tests |
 |---|------|---------------------|-------|

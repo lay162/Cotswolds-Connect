@@ -3,7 +3,7 @@
 **Date:** 28 December 2026  
 **Standard:** Real browser journeys; screenshots from the running app.  
 **Status:** **Targeted completion pass complete — awaiting your formal C4 acceptance.**  
-**Implementation commits:** `fd5cf6542f99ab54eb5bc7729e837a3616e5a336` (initial C4), *(this push)* targeted completion Playwright  
+**Implementation commits:** `fd5cf6542f99ab54eb5bc7729e837a3616e5a336` (initial C4), `5dcf41d23793b3e1acb6fcc6f51779beff1a6aa4` (targeted completion Playwright)  
 **Prior stages:** C1–C3 formally accepted. **C5+ not started.**
 
 ## Playwright commands

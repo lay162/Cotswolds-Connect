@@ -9,6 +9,7 @@ import {
   addFoundingApplication,
 } from "@/lib/repositories/admin";
 import { listTowns } from "@/lib/data/catalog";
+import { getCurrentUser } from "@/lib/platform/session";
 import {
   businessInterestSchema,
   callbackRequestSchema,
@@ -52,6 +53,7 @@ export async function submitBusinessInterest(
 
   if (usesLocalDatabase()) {
     const townSlug = await townSlugFromId(parsed.data.townId);
+    const currentUser = await getCurrentUser();
     await addBusinessApplication({
       businessName: parsed.data.businessName,
       contactName: parsed.data.contactName,
@@ -60,6 +62,8 @@ export async function submitBusinessInterest(
       categorySlug: parsed.data.categorySlug || "other",
       message: parsed.data.message,
       wantsFounding: parsed.data.wantsFounding,
+      applicantUserId: currentUser?.id,
+      evidenceSummary: parsed.data.message,
     });
     revalidatePath("/for-businesses/recruit");
     revalidatePath("/admin");

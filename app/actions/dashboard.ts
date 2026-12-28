@@ -11,6 +11,19 @@ export async function saveBusinessProfileAction(formData: FormData): Promise<voi
   const user = await getCurrentUser();
   if (!user?.businessId) return;
 
+  const serviceTownSlugs = String(formData.get("serviceTownSlugs") ?? "")
+    .split(/[,\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const categorySlugs = String(formData.get("categorySlugs") ?? "")
+    .split(/[,\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const galleryUrls = String(formData.get("galleryUrls") ?? "")
+    .split(/\n/)
+    .map((s) => s.trim())
+    .filter((u) => u.startsWith("http"));
+
   await updateBusinessProfile(
     user.businessId,
     {
@@ -20,8 +33,17 @@ export async function saveBusinessProfileAction(formData: FormData): Promise<voi
       email: String(formData.get("email") ?? "") || undefined,
       website: normalizeHttpsWebsite(String(formData.get("website") ?? "")),
       openingHours: String(formData.get("openingHours") ?? "") || undefined,
+      addressLine: String(formData.get("addressLine") ?? "") || undefined,
+      postcode: String(formData.get("postcode") ?? "") || undefined,
+      primaryTownSlug: String(formData.get("primaryTownSlug") ?? "") || undefined,
+      serviceTownSlugs: serviceTownSlugs.length ? serviceTownSlugs : undefined,
+      categorySlugs: categorySlugs.length ? categorySlugs : undefined,
+      logoUrl: String(formData.get("logoUrl") ?? "") || undefined,
+      coverUrl: String(formData.get("coverUrl") ?? "") || undefined,
+      galleryUrls: galleryUrls.length ? galleryUrls : undefined,
     },
     user.id,
+    user,
   );
 
   revalidatePath("/dashboard");

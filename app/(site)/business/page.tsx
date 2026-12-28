@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { listCategories, listPublishedBusinesses } from "@/lib/repositories";
 import { formatTownLabel } from "@/lib/format/town";
+import { isPubliclyVerified } from "@/lib/platform/business-ownership";
 import { cotswoldsTowns } from "@/lib/navigation";
 
 export const metadata = { title: "Business Directory" };
@@ -106,7 +107,7 @@ export default async function BusinessDirectoryPage({ searchParams }: Props) {
                   </p>
                   <div className="mt-auto flex flex-wrap gap-2 pt-2">
                     <Badge variant="secondary">{formatTownLabel(b.primaryTownSlug)}</Badge>
-                    {b.verified && <Badge>Verified</Badge>}
+                    {isPubliclyVerified(b) && <Badge>Verified</Badge>}
                   </div>
                 </div>
               </Link>

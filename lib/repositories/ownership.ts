@@ -1,0 +1,318 @@
+import { normalizeBusinessName, userOwnsBusiness } from "@/lib/platform/business-ownership";
+import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
+import type {
+  BusinessApplication,
+  BusinessClaim,
+  BusinessClaimRole,
+  PlatformBusiness,
+  PlatformUser,
+} from "@/lib/platform/local/types";
+import { usesLocalDatabase } from "@/lib/platform/runtime";
+
+function linkUserToBusinessInStore(
+  s: { users: PlatformUser[]; businesses: PlatformBusiness[] },
+  userId: string,
+  businessId: string,
+) {
+  const business = s.businesses.find((b) => b.id === businessId);
+  if (!business) throw new Error("Business not found");
+  if (business.ownerUserId && business.ownerUserId !== userId) {
+    throw new Error("Business already has an approved owner");
+  }
+  for (const u of s.users) {
+    if (u.businessId === businessId && u.id !== userId) {
+      u.businessId = undefined;
+    }
+  }
+  const user = s.users.find((u) => u.id === userId);
+  if (!user) throw new Error("User not found");
+  user.businessId = businessId;
+  user.role = "business_owner";
+  business.ownerUserId = userId;
+}
+
+export async function findSimilarBusinesses(
+  businessName: string,
+  townSlug: string,
+  excludeId?: string,
+): Promise<PlatformBusiness[]> {
+  if (!usesLocalDatabase()) return [];
+  const needle = normalizeBusinessName(businessName);
+  if (needle.length < 4) return [];
+  return readLocalStore().businesses.filter((b) => {
+    if (excludeId && b.id === excludeId) return false;
+    if (b.primaryTownSlug !== townSlug) return false;
+    const norm = normalizeBusinessName(b.name);
+    return norm.includes(needle.slice(0, 8)) || needle.includes(norm.slice(0, 8));
+  });
+}
+
+export async function listBusinessClaims(): Promise<BusinessClaim[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .businessClaims.slice()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listOpenBusinessClaims(): Promise<BusinessClaim[]> {
+  return (await listBusinessClaims()).filter((c) => c.status === "pending");
+}
+
+export async function submitBusinessClaim(input: {
+  businessId: string;
+  applicantUserId: string;
+  claimantName: string;
+  claimantEmail: string;
+  role: BusinessClaimRole;
+  evidenceSummary: string;
+  evidenceUrls?: string[];
+}): Promise<BusinessClaim> {
+  if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  const store = readLocalStore();
+  const business = store.businesses.find((b) => b.id === input.businessId);
+  if (!business || business.status !== "approved") {
+    throw new Error("Listing not available to claim");
+  }
+  if (business.ownerUserId) {
+    throw new Error("This listing already has an approved owner");
+  }
+  const user = store.users.find((u) => u.id === input.applicantUserId);
+  if (!user) throw new Error("Account not found");
+  if (user.businessId && user.businessId !== input.businessId) {
+    throw new Error("Your account is already linked to another business");
+  }
+  const openConflict = store.businessClaims.some(
+    (c) =>
+      c.businessId === input.businessId &&
+      (c.status === "pending" || c.status === "info_requested"),
+  );
+  if (openConflict) {
+    throw new Error("A claim for this listing is already under review");
+  }
+  const dupClaim = store.businessClaims.some(
+    (c) =>
+      c.applicantUserId === input.applicantUserId &&
+      c.businessId === input.businessId &&
+      c.status === "pending",
+  );
+  if (dupClaim) throw new Error("You already have a pending claim for this listing");
+
+  const claim: BusinessClaim = {
+    id: `bclaim-${Date.now()}`,
+    businessId: input.businessId,
+    applicantUserId: input.applicantUserId,
+    claimantName: input.claimantName,
+    claimantEmail: input.claimantEmail,
+    role: input.role,
+    evidenceSummary: input.evidenceSummary.trim(),
+    evidenceUrls: input.evidenceUrls?.filter(Boolean) ?? [],
+    status: "pending",
+    createdAt: new Date().toISOString(),
+  };
+  await updateLocalStore((s) => {
+    s.businessClaims.unshift(claim);
+  });
+  await logAudit({
+    actorUserId: input.applicantUserId,
+    action: "business_claim_submitted",
+    entity: "business_claim",
+    entityId: claim.id,
+    detail: input.businessId,
+  });
+  return claim;
+}
+
+async function resolveClaim(
+  claimId: string,
+  status: BusinessClaim["status"],
+  actorUserId: string | undefined,
+  adminMessage?: string,
+) {
+  const now = new Date().toISOString();
+  await updateLocalStore((s) => {
+    const claim = s.businessClaims.find((c) => c.id === claimId);
+    if (!claim || claim.status === "approved" || claim.status === "rejected") return;
+    claim.status = status;
+    claim.adminMessage = adminMessage;
+    claim.reviewedAt = now;
+    claim.reviewedByUserId = actorUserId;
+  });
+}
+
+export async function approveBusinessClaim(
+  claimId: string,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const store = readLocalStore();
+  const claim = store.businessClaims.find((c) => c.id === claimId);
+  if (
+    !claim ||
+    (claim.status !== "pending" && claim.status !== "info_requested")
+  ) {
+    throw new Error("Claim not in reviewable state");
+  }
+  await updateLocalStore((s) => {
+    linkUserToBusinessInStore(s, claim.applicantUserId, claim.businessId);
+    const c = s.businessClaims.find((x) => x.id === claimId);
+    if (c) {
+      c.status = "approved";
+      c.reviewedAt = new Date().toISOString();
+      c.reviewedByUserId = actorUserId;
+    }
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_claim_approved",
+    entity: "business_claim",
+    entityId: claimId,
+    detail: claim.businessId,
+  });
+}
+
+export async function rejectBusinessClaim(
+  claimId: string,
+  actorUserId?: string,
+  reason?: string,
+): Promise<void> {
+  await resolveClaim(claimId, "rejected", actorUserId, reason);
+  await logAudit({
+    actorUserId,
+    action: "business_claim_rejected",
+    entity: "business_claim",
+    entityId: claimId,
+    detail: reason,
+  });
+}
+
+export async function requestBusinessClaimInfo(
+  claimId: string,
+  actorUserId: string | undefined,
+  message: string,
+): Promise<void> {
+  await resolveClaim(claimId, "info_requested", actorUserId, message);
+  await logAudit({
+    actorUserId,
+    action: "business_claim_info_requested",
+    entity: "business_claim",
+    entityId: claimId,
+    detail: message,
+  });
+}
+
+export async function setBusinessApplicationInfoRequested(
+  applicationId: string,
+  actorUserId: string | undefined,
+  message: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const app = s.businessApplications.find((a) => a.id === applicationId);
+    if (!app || app.status !== "pending") return;
+    app.status = "info_requested";
+    app.adminMessage = message;
+    app.reviewedAt = new Date().toISOString();
+    app.reviewedByUserId = actorUserId;
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_application_info_requested",
+    entity: "business_application",
+    entityId: applicationId,
+    detail: message,
+  });
+}
+
+export async function linkApplicantToNewBusiness(
+  application: BusinessApplication,
+  businessId: string,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const store = readLocalStore();
+  let userId = application.applicantUserId;
+  if (!userId) {
+    const match = store.users.find(
+      (u) => u.email.toLowerCase() === application.email.toLowerCase(),
+    );
+    userId = match?.id;
+  }
+  if (!userId) return;
+
+  await updateLocalStore((s) => {
+    linkUserToBusinessInStore(s, userId!, businessId);
+    const app = s.businessApplications.find((a) => a.id === application.id);
+    if (app) {
+      app.createdBusinessId = businessId;
+    }
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_owner_linked",
+    entity: "business",
+    entityId: businessId,
+    detail: userId,
+  });
+}
+
+export async function setBusinessVerification(
+  businessId: string,
+  verify: boolean,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const now = new Date().toISOString();
+  await updateLocalStore((s) => {
+    const b = s.businesses.find((x) => x.id === businessId);
+    if (!b) return;
+    if (!b.ownerUserId) {
+      throw new Error("Cannot verify a business without an approved owner");
+    }
+    if (verify) {
+      b.verificationStatus = "verified";
+      b.verified = true;
+      b.verificationCheckedAt = now;
+      b.verificationCheckedByUserId = actorUserId;
+    } else {
+      b.verificationStatus = "unverified";
+      b.verified = false;
+      b.verificationCheckedAt = now;
+      b.verificationCheckedByUserId = actorUserId;
+    }
+  });
+  await logAudit({
+    actorUserId,
+    action: verify ? "business_verified" : "business_verification_revoked",
+    entity: "business",
+    entityId: businessId,
+  });
+}
+
+export async function markBusinessVerificationPending(
+  businessId: string,
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const b = s.businesses.find((x) => x.id === businessId);
+    if (!b?.ownerUserId) throw new Error("No owner linked");
+    b.verificationStatus = "pending";
+    b.verified = false;
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_verification_pending",
+    entity: "business",
+    entityId: businessId,
+  });
+}
+
+export function assertUserCanEditBusiness(
+  user: Pick<PlatformUser, "id" | "businessId" | "role">,
+  business: PlatformBusiness,
+): void {
+  if (user.role === "super_admin" || user.role === "regional_admin") return;
+  if (!userOwnsBusiness(user, business)) {
+    throw new Error("Not authorised to edit this business profile");
+  }
+}

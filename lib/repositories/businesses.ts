@@ -3,6 +3,8 @@ import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { PlatformBusiness, PlatformCategory } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { assertUserCanEditBusiness } from "@/lib/repositories/ownership";
+import type { PlatformUser } from "@/lib/platform/local/types";
 
 export async function listPublishedBusinesses(filters?: {
   q?: string;
@@ -78,16 +80,27 @@ export async function updateBusinessProfile(
       | "openingHours"
       | "addressLine"
       | "postcode"
+      | "categorySlugs"
+      | "serviceTownSlugs"
+      | "primaryTownSlug"
+      | "logoUrl"
+      | "coverUrl"
+      | "galleryUrls"
     >
   >,
   actorUserId?: string,
+  actor?: Pick<PlatformUser, "id" | "businessId" | "role">,
 ): Promise<PlatformBusiness | null> {
   if (!usesLocalDatabase()) return null;
   let updated: PlatformBusiness | null = null;
   await updateLocalStore((s) => {
     const idx = s.businesses.findIndex((b) => b.id === businessId);
     if (idx === -1) return;
-    s.businesses[idx] = { ...s.businesses[idx], ...patch };
+    const current = s.businesses[idx];
+    if (actor) {
+      assertUserCanEditBusiness(actor, current);
+    }
+    s.businesses[idx] = { ...current, ...patch };
     updated = s.businesses[idx];
   });
   if (updated) {

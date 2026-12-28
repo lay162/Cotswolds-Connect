@@ -6,8 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { saveBusinessProfileAction } from "@/app/actions/dashboard";
-import { getBusinessById } from "@/lib/repositories/businesses";
+import { getBusinessById, listCategories } from "@/lib/repositories/businesses";
 import { getCurrentUser } from "@/lib/platform/session";
+import { isPubliclyVerified } from "@/lib/platform/business-ownership";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { cotswoldsTowns } from "@/lib/navigation";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata = { title: "Business dashboard" };
 
@@ -16,6 +20,7 @@ export default async function DashboardPage() {
   const business = user?.businessId
     ? await getBusinessById(user.businessId)
     : null;
+  const categories = await listCategories();
 
   return (
     <SectionShell
@@ -23,12 +28,15 @@ export default async function DashboardPage() {
       description="Manage your public profile and review enquiries from local residents."
     >
       <div className="mb-6 flex flex-wrap justify-between gap-4">
-        <div className="flex gap-4 text-sm">
+        <div className="flex flex-wrap gap-4 text-sm">
           <Link href="/dashboard/leads" className="text-primary hover:underline">
             Leads inbox
           </Link>
           <Link href="/dashboard/events" className="text-primary hover:underline">
             Events
+          </Link>
+          <Link href="/dashboard/offers" className="text-primary hover:underline">
+            Offers
           </Link>
           <Link href="/account" className="text-muted-foreground hover:underline">
             Account
@@ -38,16 +46,32 @@ export default async function DashboardPage() {
       </div>
 
       {!business ? (
-        <p className="text-muted-foreground">
-          No business is linked to this account. Contact support to claim a listing.
-        </p>
+        <div className="space-y-4 text-sm text-muted-foreground">
+          <p>No business is linked to this account yet.</p>
+          <p>
+            <Link href="/for-businesses/recruit" className="text-primary hover:underline">
+              Apply to join
+            </Link>{" "}
+            or{" "}
+            <Link href="/business" className="text-primary hover:underline">
+              claim an existing listing
+            </Link>{" "}
+            (open a profile → Claim this listing).
+          </p>
+        </div>
       ) : (
         <form
           action={saveBusinessProfileAction}
-          className="max-w-xl space-y-4 rounded-2xl border bg-card p-6"
+          className="max-w-2xl space-y-4 rounded-2xl border bg-card p-6"
         >
           <input type="hidden" name="slug" value={business.slug} />
-          <p className="font-heading text-lg font-semibold">{business.name}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-heading text-lg font-semibold">{business.name}</p>
+            {isPubliclyVerified(business) && <Badge>Verified member</Badge>}
+            {business.verificationStatus === "pending" && (
+              <Badge variant="secondary">Verification in progress</Badge>
+            )}
+          </div>
           <div className="space-y-2">
             <Label htmlFor="tagline">Tagline</Label>
             <Input id="tagline" name="tagline" defaultValue={business.tagline} />
@@ -75,6 +99,16 @@ export default async function DashboardPage() {
             <Label htmlFor="website">Website</Label>
             <Input id="website" name="website" defaultValue={business.website ?? ""} />
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="addressLine">Address</Label>
+              <Input id="addressLine" name="addressLine" defaultValue={business.addressLine ?? ""} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="postcode">Postcode</Label>
+              <Input id="postcode" name="postcode" defaultValue={business.postcode ?? ""} />
+            </div>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="openingHours">Opening hours</Label>
             <Input
@@ -83,15 +117,76 @@ export default async function DashboardPage() {
               defaultValue={business.openingHours ?? ""}
             />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="primaryTownSlug">Primary settlement</Label>
+            <select
+              id="primaryTownSlug"
+              name="primaryTownSlug"
+              defaultValue={business.primaryTownSlug}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {cotswoldsTowns.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="serviceTownSlugs">Service areas (slugs, comma-separated)</Label>
+            <Textarea
+              id="serviceTownSlugs"
+              name="serviceTownSlugs"
+              rows={2}
+              defaultValue={business.serviceTownSlugs.join(", ")}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="categorySlugs">Categories (slugs, comma-separated)</Label>
+            <Textarea
+              id="categorySlugs"
+              name="categorySlugs"
+              rows={2}
+              defaultValue={business.categorySlugs.join(", ")}
+              placeholder={categories.map((c) => c.slug).slice(0, 5).join(", ")}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="logoUrl">Logo URL</Label>
+            <Input id="logoUrl" name="logoUrl" defaultValue={business.logoUrl ?? ""} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="coverUrl">Cover image URL</Label>
+            <Input id="coverUrl" name="coverUrl" defaultValue={business.coverUrl ?? ""} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="galleryUrls">Gallery URLs (one per line)</Label>
+            <Textarea
+              id="galleryUrls"
+              name="galleryUrls"
+              rows={3}
+              defaultValue={business.galleryUrls.join("\n")}
+            />
+          </div>
           <Button type="submit">Save profile</Button>
           <p className="text-xs text-muted-foreground">
             <Link href={`/business/${business.slug}`} className="text-primary underline">
               View public profile
             </Link>
+            {!localDevAuthEnabled() ? null : !business.ownerUserId ? (
+              <>
+                {" · "}
+                <Link
+                  href={`/business/${business.slug}/claim`}
+                  className="text-primary underline"
+                >
+                  Claim workflow
+                </Link>
+              </>
+            ) : null}
           </p>
         </form>
       )}
-
     </SectionShell>
   );
 }

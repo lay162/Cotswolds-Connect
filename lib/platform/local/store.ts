@@ -26,6 +26,17 @@ export function readLocalStore(): PlatformStore {
   if (!raw.townOverrides) raw.townOverrides = {};
   if (!raw.communityPostReactions) raw.communityPostReactions = [];
   if (!raw.communityReports) raw.communityReports = [];
+  if (!raw.businessClaims) raw.businessClaims = [];
+  for (const b of raw.businesses ?? []) {
+    if (!b.verificationStatus) {
+      b.verificationStatus = b.verified ? "verified" : "unverified";
+    }
+  }
+  for (const o of raw.offers ?? []) {
+    if (!o.status) o.status = "approved";
+    if (!o.createdAt) o.createdAt = raw.updatedAt ?? new Date().toISOString();
+    if (!o.updatedAt) o.updatedAt = o.createdAt;
+  }
   memoryStore = raw;
   return structuredClone(raw);
 }

@@ -7,7 +7,16 @@ import {
   setBusinessApplicationStatus,
 } from "@/lib/repositories/admin";
 import { setEventStatus } from "@/lib/repositories/events";
+import { setOfferStatus } from "@/lib/repositories/offers";
 import { updateMembershipPlanPrice } from "@/lib/repositories/membership";
+import {
+  approveBusinessClaim,
+  rejectBusinessClaim,
+  requestBusinessClaimInfo,
+  setBusinessApplicationInfoRequested,
+  setBusinessVerification,
+  markBusinessVerificationPending,
+} from "@/lib/repositories/ownership";
 import { canAccessAdmin, canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import type { MembershipCode } from "@/lib/platform/local/types";
@@ -47,7 +56,69 @@ export async function approveEventAction(eventId: string) {
 
 export async function rejectEventAction(eventId: string) {
   const user = await assertModerator();
-  await setEventStatus(eventId, "pending", user.id);
+  await setEventStatus(eventId, "rejected", user.id, "Does not meet moderation guidelines");
+  revalidatePath("/admin");
+  revalidatePath("/whats-on");
+}
+
+export async function approveOfferAction(offerId: string) {
+  const user = await assertModerator();
+  await setOfferStatus(offerId, "approved", user.id);
+  revalidatePath("/admin");
+  revalidatePath("/offers");
+}
+
+export async function rejectOfferAction(offerId: string) {
+  const user = await assertModerator();
+  await setOfferStatus(offerId, "rejected", user.id, "Offer not approved");
+  revalidatePath("/admin");
+}
+
+export async function approveBusinessClaimAction(claimId: string) {
+  const user = await assertAdmin();
+  await approveBusinessClaim(claimId, user.id);
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+}
+
+export async function rejectBusinessClaimAction(claimId: string) {
+  const user = await assertAdmin();
+  await rejectBusinessClaim(claimId, user.id, "Claim not substantiated");
+  revalidatePath("/admin");
+}
+
+export async function requestBusinessClaimInfoAction(claimId: string, formData: FormData) {
+  const user = await assertAdmin();
+  const message = String(formData.get("message") ?? "").trim();
+  if (message.length < 5) return;
+  await requestBusinessClaimInfo(claimId, user.id, message);
+  revalidatePath("/admin");
+}
+
+export async function requestBusinessAppInfoAction(applicationId: string, formData: FormData) {
+  const user = await assertAdmin();
+  const message = String(formData.get("message") ?? "").trim();
+  if (message.length < 5) return;
+  await setBusinessApplicationInfoRequested(applicationId, user.id, message);
+  revalidatePath("/admin");
+}
+
+export async function verifyBusinessAction(businessId: string) {
+  const user = await assertAdmin();
+  await setBusinessVerification(businessId, true, user.id);
+  revalidatePath("/admin");
+  revalidatePath("/business");
+}
+
+export async function revokeBusinessVerificationAction(businessId: string) {
+  const user = await assertAdmin();
+  await setBusinessVerification(businessId, false, user.id);
+  revalidatePath("/admin");
+}
+
+export async function markBusinessVerificationPendingAction(businessId: string) {
+  const user = await assertAdmin();
+  await markBusinessVerificationPending(businessId, user.id);
   revalidatePath("/admin");
 }
 

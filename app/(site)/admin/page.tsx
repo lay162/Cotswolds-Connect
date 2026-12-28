@@ -18,10 +18,22 @@ import { listMembershipPlans } from "@/lib/repositories/membership";
 import { listNews } from "@/lib/repositories/news";
 import {
   approveBusinessAppAction,
+  approveBusinessClaimAction,
   approveEventAction,
+  approveOfferAction,
+  markBusinessVerificationPendingAction,
   rejectBusinessAppAction,
+  rejectBusinessClaimAction,
+  rejectEventAction,
+  rejectOfferAction,
+  requestBusinessAppInfoAction,
+  requestBusinessClaimInfoAction,
+  revokeBusinessVerificationAction,
   updatePlanPriceAction,
+  verifyBusinessAction,
 } from "@/app/actions/admin";
+import { listBusinessClaims } from "@/lib/repositories/ownership";
+import { listAllOffers } from "@/lib/repositories/offers";
 import {
   approveCommunityPostAction,
   rejectCommunityPostAction,
@@ -88,6 +100,8 @@ export default async function AdminPage() {
     categories,
     pendingPosts,
     openReports,
+    claims,
+    allOffers,
   ] = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
@@ -101,6 +115,8 @@ export default async function AdminPage() {
     listCategories(),
     listPendingCommunityPosts(),
     listOpenCommunityReports(),
+    listBusinessClaims(),
+    listAllOffers(),
   ]);
 
   const catName = (slug: string) =>
@@ -120,14 +136,92 @@ export default async function AdminPage() {
 
       <Section title="Businesses" count={businesses.length}>
         <Table
-          headers={["Name", "Town", "Status", "Membership"]}
+          headers={["Name", "Owner", "Verification", "Actions"]}
           rows={businesses.map((b) => [
-            b.name,
-            formatTownLabel(b.primaryTownSlug),
-            b.status,
-            b.membershipCode,
+            <>
+              {b.name}
+              <span className="block text-xs text-muted-foreground">
+                {formatTownLabel(b.primaryTownSlug)} · {b.membershipCode}
+              </span>
+            </>,
+            b.ownerUserId ?? "—",
+            b.verificationStatus,
+            <span key={b.id} className="flex flex-wrap gap-1">
+              {b.ownerUserId && b.verificationStatus !== "verified" && (
+                <form action={verifyBusinessAction.bind(null, b.id)}>
+                  <Button type="submit" size="sm">
+                    Verify
+                  </Button>
+                </form>
+              )}
+              {b.ownerUserId && (
+                <form action={markBusinessVerificationPendingAction.bind(null, b.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Mark pending
+                  </Button>
+                </form>
+              )}
+              {b.verified && (
+                <form action={revokeBusinessVerificationAction.bind(null, b.id)}>
+                  <Button type="submit" size="sm" variant="destructive">
+                    Revoke
+                  </Button>
+                </form>
+              )}
+            </span>,
           ])}
         />
+      </Section>
+
+      <Section
+        title="Ownership claims"
+        count={claims.filter((c) => c.status === "pending" || c.status === "info_requested").length}
+      >
+        {claims.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No claims yet.</p>
+        ) : (
+          <Table
+            headers={["Business", "Claimant", "Status", "Evidence", "Actions"]}
+            rows={claims.map((c) => {
+              const biz = businesses.find((b) => b.id === c.businessId);
+              return [
+                biz?.name ?? c.businessId,
+                `${c.claimantName} · ${c.claimantEmail}`,
+                c.status,
+                <span key={`${c.id}-ev`} className="max-w-xs text-xs line-clamp-3">
+                  {c.evidenceSummary}
+                </span>,
+                c.status === "pending" || c.status === "info_requested" ? (
+                  <span key={c.id} className="flex flex-col gap-2">
+                    <span className="flex flex-wrap gap-2">
+                      <form action={approveBusinessClaimAction.bind(null, c.id)}>
+                        <Button type="submit" size="sm">
+                          Approve
+                        </Button>
+                      </form>
+                      <form action={rejectBusinessClaimAction.bind(null, c.id)}>
+                        <Button type="submit" size="sm" variant="outline">
+                          Reject
+                        </Button>
+                      </form>
+                    </span>
+                    <form
+                      action={requestBusinessClaimInfoAction.bind(null, c.id)}
+                      className="flex gap-2"
+                    >
+                      <Input name="message" placeholder="Request more info…" className="h-8" />
+                      <Button type="submit" size="sm" variant="secondary">
+                        Send
+                      </Button>
+                    </form>
+                  </span>
+                ) : (
+                  "—"
+                ),
+              ];
+            })}
+          />
+        )}
       </Section>
 
       <Section title="Business applications" count={applications.length}>
@@ -140,16 +234,27 @@ export default async function AdminPage() {
               a.businessName,
               `${a.contactName} · ${a.email}`,
               a.status,
-              a.status === "pending" ? (
-                <span className="flex flex-wrap gap-2">
-                  <form action={approveBusinessAppAction.bind(null, a.id)}>
-                    <Button type="submit" size="sm">
-                      Approve
-                    </Button>
-                  </form>
-                  <form action={rejectBusinessAppAction.bind(null, a.id)}>
-                    <Button type="submit" size="sm" variant="outline">
-                      Reject
+              a.status === "pending" || a.status === "info_requested" ? (
+                <span className="flex flex-col gap-2">
+                  <span className="flex flex-wrap gap-2">
+                    <form action={approveBusinessAppAction.bind(null, a.id)}>
+                      <Button type="submit" size="sm">
+                        Approve
+                      </Button>
+                    </form>
+                    <form action={rejectBusinessAppAction.bind(null, a.id)}>
+                      <Button type="submit" size="sm" variant="outline">
+                        Reject
+                      </Button>
+                    </form>
+                  </span>
+                  <form
+                    action={requestBusinessAppInfoAction.bind(null, a.id)}
+                    className="flex gap-2"
+                  >
+                    <Input name="message" placeholder="Request more info…" className="h-8" />
+                    <Button type="submit" size="sm" variant="secondary">
+                      Send
                     </Button>
                   </form>
                 </span>
@@ -193,15 +298,51 @@ export default async function AdminPage() {
             new Date(e.startsAt).toLocaleDateString("en-GB"),
             e.status,
             e.status === "pending" ? (
-              <form action={approveEventAction.bind(null, e.id)}>
-                <Button type="submit" size="sm">
-                  Approve
-                </Button>
-              </form>
+              <span className="flex flex-wrap gap-2">
+                <form action={approveEventAction.bind(null, e.id)}>
+                  <Button type="submit" size="sm">
+                    Approve
+                  </Button>
+                </form>
+                <form action={rejectEventAction.bind(null, e.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>
             ) : (
               "—"
             ),
           ])}
+        />
+      </Section>
+
+      <Section
+        title="Offers (moderation)"
+        count={allOffers.filter((o) => o.status === "pending").length}
+      >
+        <Table
+          headers={["Title", "Business", "Expires", "Status", "Actions"]}
+          rows={allOffers
+            .filter((o) => o.status === "pending")
+            .map((o) => [
+              o.title,
+              businesses.find((b) => b.id === o.businessId)?.name ?? o.businessId,
+              new Date(o.expiresAt).toLocaleDateString("en-GB"),
+              o.status,
+              <span key={o.id} className="flex flex-wrap gap-2">
+                <form action={approveOfferAction.bind(null, o.id)}>
+                  <Button type="submit" size="sm">
+                    Approve
+                  </Button>
+                </form>
+                <form action={rejectOfferAction.bind(null, o.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>,
+            ])}
         />
       </Section>
 

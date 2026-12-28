@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { listPublishedBusinesses } from "@/lib/repositories";
 import { formatTownLabel } from "@/lib/format/town";
+import { isPubliclyVerified } from "@/lib/platform/business-ownership";
 
 export const metadata = { title: "Food & Drink" };
 
@@ -49,7 +50,7 @@ export default async function FoodDrinkPage() {
                   </p>
                   <div className="mt-auto flex flex-wrap gap-2 pt-2">
                     <Badge variant="secondary">{formatTownLabel(b.primaryTownSlug)}</Badge>
-                    {b.verified && <Badge>Verified</Badge>}
+                    {isPubliclyVerified(b) && <Badge>Verified</Badge>}
                   </div>
                 </div>
               </Link>

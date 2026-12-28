@@ -13,6 +13,12 @@ import {
   toggleCommunityPostReaction,
 } from "../lib/repositories/community";
 import { approveBusinessApplication } from "../lib/repositories/admin";
+import {
+  approveBusinessClaim,
+  setBusinessVerification,
+  submitBusinessClaim,
+} from "../lib/repositories/ownership";
+import { createOffer, setOfferStatus } from "../lib/repositories/offers";
 import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
 import { upsertTownAdminNotes } from "../lib/repositories/admin";
@@ -37,9 +43,16 @@ await updateLeadStatus(lead.id, "contacted", "usr-business");
 const leadAfter = readLocalStore().leads.find((l) => l.id === lead.id);
 if (leadAfter?.status !== "contacted") throw new Error("Lead status not updated");
 
-await updateBusinessProfile("biz-cotswold-plumbing", {
-  tagline: "Updated tagline (delivery test)",
-});
+await updateBusinessProfile(
+  "biz-cotswold-plumbing",
+  { tagline: "Updated tagline (delivery test)" },
+  "usr-business",
+  {
+    id: "usr-business",
+    businessId: "biz-cotswold-plumbing",
+    role: "business_owner",
+  },
+);
 
 const post = await createCommunityPost({
   authorUserId: "usr-resident",
@@ -90,6 +103,36 @@ const evt = await createEvent({
 });
 await setEventStatus(evt.id, "approved", "usr-moderator");
 
+const claim = await submitBusinessClaim({
+  businessId: "biz-campden-build",
+  applicantUserId: "usr-resident",
+  claimantName: "Jamie Resident",
+  claimantEmail: "resident@demo.cotswoldsconnect.local",
+  role: "owner",
+  evidenceSummary:
+    "Journey test claim — registered owner evidence placeholder with sufficient length.",
+  evidenceUrls: ["https://example.com/proof"],
+});
+await approveBusinessClaim(claim.id, "usr-admin");
+await setBusinessVerification("biz-campden-build", true, "usr-admin");
+
+const offer = await createOffer(
+  {
+    businessId: "biz-cotswold-plumbing",
+    title: "Journey test radiator flush offer",
+    description: "Automated journey test offer description.",
+    townSlug: "stow-on-the-wold",
+    expiresAt: new Date(Date.now() + 86400000 * 14).toISOString(),
+    redemptionHint: "Quote JOURNEY at booking",
+  },
+  {
+    id: "usr-business",
+    businessId: "biz-cotswold-plumbing",
+    role: "business_owner",
+  },
+);
+await setOfferStatus(offer.id, "approved", "usr-moderator");
+
 const pending = before.businessApplications.find((a) => a.status === "pending");
 if (pending) {
   await approveBusinessApplication(pending.id, "usr-admin");
@@ -109,6 +152,15 @@ if (biz?.tagline !== "Updated tagline (delivery test)") {
 }
 if (!after.townOverrides["stow-on-the-wold"]?.adminNotes?.includes("Delivery test")) {
   throw new Error("Town override not persisted");
+}
+const campden = after.businesses.find((b) => b.id === "biz-campden-build");
+if (campden?.ownerUserId !== "usr-resident") {
+  throw new Error("Claim approval did not link owner");
+}
+if (!campden?.verified) throw new Error("Verification not applied");
+const resident = after.users.find((u) => u.id === "usr-resident");
+if (resident?.businessId !== "biz-campden-build") {
+  throw new Error("Resident user not linked to claimed business");
 }
 
 console.log("All delivery workflow checks passed.");

@@ -46,6 +46,11 @@ export type PlatformBusiness = {
   openingHours?: string;
   membershipCode: MembershipCode;
   verified: boolean;
+  /** Separate from `verified` display — tracks verification workflow */
+  verificationStatus: "unverified" | "pending" | "verified";
+  verificationCheckedAt?: string;
+  verificationCheckedByUserId?: string;
+  ownerUserId?: string;
   featured: boolean;
   status: "approved" | "pending" | "suspended";
   social?: { facebook?: string; instagram?: string };
@@ -109,8 +114,11 @@ export type PlatformEvent = {
   organiser: string;
   bookingUrl?: string;
   imageUrl?: string;
-  status: "approved" | "pending";
+  status: "approved" | "pending" | "rejected" | "expired";
   businessId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  rejectedReason?: string;
 };
 
 export type PlatformOffer = {
@@ -125,6 +133,10 @@ export type PlatformOffer = {
   redemptionHint: string;
   featured: boolean;
   sponsored: boolean;
+  status: "pending" | "approved" | "rejected" | "expired";
+  createdAt: string;
+  updatedAt: string;
+  rejectedReason?: string;
 };
 
 export type PlatformJob = {
@@ -227,6 +239,12 @@ export type MembershipPlan = {
   leadEligible: boolean;
 };
 
+export type BusinessApplicationStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "info_requested";
+
 export type BusinessApplication = {
   id: string;
   businessName: string;
@@ -236,7 +254,38 @@ export type BusinessApplication = {
   categorySlug: string;
   message?: string;
   wantsFounding: boolean;
-  status: "pending" | "approved" | "rejected";
+  status: BusinessApplicationStatus;
+  applicantUserId?: string;
+  evidenceSummary?: string;
+  evidenceUrls?: string[];
+  adminMessage?: string;
+  reviewedAt?: string;
+  reviewedByUserId?: string;
+  createdBusinessId?: string;
+  createdAt: string;
+};
+
+export type BusinessClaimRole = "owner" | "authorized_rep";
+
+export type BusinessClaimStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "info_requested";
+
+export type BusinessClaim = {
+  id: string;
+  businessId: string;
+  applicantUserId: string;
+  claimantName: string;
+  claimantEmail: string;
+  role: BusinessClaimRole;
+  evidenceSummary: string;
+  evidenceUrls: string[];
+  status: BusinessClaimStatus;
+  adminMessage?: string;
+  reviewedAt?: string;
+  reviewedByUserId?: string;
   createdAt: string;
 };
 
@@ -286,6 +335,7 @@ export type PlatformStore = {
   communityPostReactions: CommunityPostReaction[];
   communityReports: CommunityReport[];
   businessApplications: BusinessApplication[];
+  businessClaims: BusinessClaim[];
   foundingApplications: FoundingApplication[];
   auditLog: AuditLogEntry[];
   foundingSlotsUsed: number;

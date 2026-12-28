@@ -6,6 +6,10 @@ import type {
 } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
+import {
+  findSimilarBusinesses,
+  linkApplicantToNewBusiness,
+} from "@/lib/repositories/ownership";
 
 export async function listBusinessApplications(): Promise<BusinessApplication[]> {
   if (!usesLocalDatabase()) return [];
@@ -120,12 +124,27 @@ export async function approveBusinessApplication(
         galleryUrls: [],
         membershipCode: app.wantsFounding ? "growth" : "free",
         verified: false,
+        verificationStatus: "unverified",
         featured: false,
         status: "approved",
         createdAt: now,
       });
     }
   });
+
+  const dupes = await findSimilarBusinesses(app.businessName, app.townSlug, id);
+  if (dupes.length > 0) {
+    await logAudit({
+      actorUserId,
+      action: "business_possible_duplicate",
+      entity: "business",
+      entityId: id,
+      detail: dupes.map((d) => d.id).join(","),
+    });
+  }
+
+  await linkApplicantToNewBusiness(app, id, actorUserId);
+
   await logAudit({
     actorUserId,
     action: "business_application_approved",

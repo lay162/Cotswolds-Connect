@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
 import { getBusinessBySlug, listCategories } from "@/lib/repositories";
 import { formatTownLabel } from "@/lib/format/town";
+import { isPubliclyVerified } from "@/lib/platform/business-ownership";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,14 +46,21 @@ export default async function BusinessProfilePage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-3xl font-semibold md:text-4xl">{business.name}</h1>
             {business.isSample && <SampleBadge />}
-            {business.verified && <Badge>Verified member</Badge>}
+            {isPubliclyVerified(business) && <Badge>Verified member</Badge>}
           </div>
           <p className="mt-2 text-lg text-muted-foreground">{business.tagline}</p>
           <p className="mt-2 text-sm text-muted-foreground">
             {catNames} · {formatTownLabel(business.primaryTownSlug)}
           </p>
         </div>
-        <LinkButton href="/services/request">Request similar service</LinkButton>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton href="/services/request">Request similar service</LinkButton>
+          {localDevAuthEnabled() && !business.ownerUserId && (
+            <LinkButton href={`/business/${business.slug}/claim`} variant="outline">
+              Claim this listing
+            </LinkButton>
+          )}
+        </div>
       </div>
       <div className="mt-10 grid gap-10 lg:grid-cols-[2fr_1fr]">
         <div className="text-sm leading-relaxed">

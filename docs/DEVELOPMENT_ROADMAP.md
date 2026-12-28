@@ -105,7 +105,7 @@ Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/
 
 1. Complete Phase 0 merge to `main`.
 2. Implement Supabase adapters per entity (Phase 4) **only in code**, test with local JSON still default.
-3. Comments create, reactions UI, community reports (local store + spec columns).
-4. Global search (client + server, local index).
+3. ~~Comments create, reactions UI, community reports~~ (done — see FEATURE_REGISTER).
+4. ~~Global search~~ `/search` shipped; refine ranking later.
 5. Playwright smoke tests.
 6. **Stop before** creating Supabase project until Phase 5 checklist + your approval.

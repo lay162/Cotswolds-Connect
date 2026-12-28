@@ -2,6 +2,12 @@ import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { PlatformEvent } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { assertUserCanEditBusiness } from "@/lib/repositories/ownership";
+
+function isEventExpired(event: PlatformEvent): boolean {
+  const end = event.endsAt ?? event.startsAt;
+  return new Date(end).getTime() < Date.now();
+}
 
 function publicEvents(catalog: NonNullable<ReturnType<typeof readPublicCatalog>>) {
   return catalog.events.filter((e) => e.status === "approved");
@@ -14,9 +20,16 @@ export async function listEvents(limit?: number): Promise<PlatformEvent[]> {
   return limit ? rows.slice(0, limit) : rows;
 }
 
+function normalizeEventStatus(event: PlatformEvent): PlatformEvent {
+  if (event.status === "approved" && isEventExpired(event)) {
+    return { ...event, status: "expired" };
+  }
+  return event;
+}
+
 export async function listAllEvents(): Promise<PlatformEvent[]> {
   if (!usesLocalDatabase()) return listEvents();
-  return readLocalStore().events;
+  return readLocalStore().events.map(normalizeEventStatus);
 }
 
 export async function getEventById(id: string): Promise<PlatformEvent | null> {
@@ -31,6 +44,10 @@ export async function getEventBySlug(slug: string): Promise<PlatformEvent | null
   return publicEvents(catalog).find((e) => e.slug === slug) ?? null;
 }
 
+export async function listEventsForBusiness(businessId: string): Promise<PlatformEvent[]> {
+  return (await listAllEvents()).filter((e) => e.businessId === businessId);
+}
+
 export async function createEvent(input: {
   title: string;
   description: string;
@@ -41,6 +58,14 @@ export async function createEvent(input: {
   submittedByUserId?: string;
 }): Promise<PlatformEvent> {
   if (!usesLocalDatabase()) throw new Error("Supabase not implemented");
+  if (input.businessId && input.submittedByUserId) {
+    const store = readLocalStore();
+    const business = store.businesses.find((b) => b.id === input.businessId);
+    const user = store.users.find((u) => u.id === input.submittedByUserId);
+    if (business && user) {
+      assertUserCanEditBusiness(user, business);
+    }
+  }
   const slugBase = input.title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -58,6 +83,8 @@ export async function createEvent(input: {
     startsAt: input.startsAt,
     businessId: input.businessId,
     status: "pending",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
   await updateLocalStore((s) => {
     s.events.unshift(evt);
@@ -94,17 +121,21 @@ export async function setEventStatus(
   eventId: string,
   status: PlatformEvent["status"],
   actorUserId?: string,
+  rejectedReason?: string,
 ): Promise<void> {
   if (!usesLocalDatabase()) return;
   await updateLocalStore((s) => {
     const evt = s.events.find((e) => e.id === eventId);
-    if (evt) evt.status = status;
+    if (!evt) return;
+    evt.status = status;
+    evt.updatedAt = new Date().toISOString();
+    if (status === "rejected") evt.rejectedReason = rejectedReason;
   });
   await logAudit({
     actorUserId,
     action: "event_status",
     entity: "event",
     entityId: eventId,
-    detail: status,
+    detail: rejectedReason ? `${status}:${rejectedReason}` : status,
   });
 }

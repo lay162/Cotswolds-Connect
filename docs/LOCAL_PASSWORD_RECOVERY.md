@@ -8,6 +8,8 @@
 | **Change password** (signed in) | Account → Change password; requires current password |
 | **Forgotten password (signed out)** | Request recorded; **no reset link is delivered** |
 
+**After a password change:** the current browser session **remains valid** until sign-out or cookie expiry (session token is bound to user id, not password hash). Plan session rotation or global sign-out when email recovery ships if stricter policy is required.
+
 ## Dependent on future email infrastructure
 
 Unauthenticated password reset requires a **one-time link** sent by transactional email. That needs an approved provider (**D4** in `docs/DECISIONS.md` — not connected).

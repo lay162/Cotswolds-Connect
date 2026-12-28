@@ -7,7 +7,7 @@ import type {
   PlatformBusiness,
   PlatformUser,
 } from "@/lib/platform/local/types";
-import { assertBusinessInAdminScope, businessCounty } from "@/lib/admin/access";
+import { assertBusinessInAdminScope } from "@/lib/admin/access";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 
 function linkUserToBusinessInStore(

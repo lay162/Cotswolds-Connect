@@ -1,5 +1,8 @@
 # Platform functionality audit
 
+> **Superseded for sign-off purposes by `docs/FINAL_PLATFORM_AUDIT.md` (28 Dec 2026).**  
+> This file is retained as historical context from mid-milestone review.
+
 **Date:** December 2026  
 **Scope:** Cotswolds Connect on **local JSON** (`usesLocalDatabase()` / `npm run dev`) vs **hosted browse-only** (bundled seed, no privileged routes).  
 **Verification:** frozen — see `docs/VERIFICATION_FREEZE.md`.

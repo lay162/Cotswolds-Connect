@@ -54,7 +54,7 @@ async function run() {
   if (exist.externalLookup?.dataSource !== "local_fixture") {
     throw new Error("Expected local_fixture data source");
   }
-  let bizPlumb = readLocalStore().businesses.find((x) => x.id === "biz-cotswold-plumbing");
+  const bizPlumb = readLocalStore().businesses.find((x) => x.id === "biz-cotswold-plumbing");
   if (bizPlumb?.badgeVerifiedBusiness) {
     throw new Error("Fixture match must not award Verified Business badge without API/admin");
   }

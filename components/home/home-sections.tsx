@@ -19,8 +19,6 @@ import {
   listPublishedBusinesses,
 } from "@/lib/repositories";
 import { formatTownLabel } from "@/lib/format/town";
-import Link from "next/link";
-
 function ContentCard({
   title,
   meta,
@@ -70,15 +68,14 @@ export async function FeaturedBusinessesSection() {
       />
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {businesses.map((b) => (
-          <Link key={b.id} href={`/business/${b.slug}`} className="block h-full">
-            <ContentCard
-              title={b.name}
-              meta={`${b.categorySlugs[0] ?? "Local"} · ${formatTownLabel(b.primaryTownSlug)}`}
-              body={b.tagline || b.description}
-              href={`/business/${b.slug}`}
-              showSample={b.isSample}
-            />
-          </Link>
+          <ContentCard
+            key={b.id}
+            title={b.name}
+            meta={`${b.categorySlugs[0] ?? "Local"} · ${formatTownLabel(b.primaryTownSlug)}`}
+            body={b.tagline || b.description}
+            href={`/business/${b.slug}`}
+            showSample={b.isSample}
+          />
         ))}
       </div>
     </section>

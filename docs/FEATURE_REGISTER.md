@@ -1,7 +1,8 @@
 # Feature register
 
 **Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
-**Platform audit:** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md`  
+**Final audit (local JSON):** `docs/FINAL_PLATFORM_AUDIT.md` (28 Dec 2026)  
+**Prior audit (historical):** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` (pre–P3; may be stale)  
 **Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`  
 **Manual QA journeys:** `docs/PLATFORM_JOURNEY_CHECKLIST.md`
 
@@ -14,10 +15,11 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
-| CI pipelines | **A** | build, lint, journeys, search, notification prefs, verification audit |
+| CI pipelines | **A** | build, lint, journeys, search, notifications, regional, verification |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
-| Hosted browse-only catalog | **A** | Bundled seed; no writes |
-| Supabase / production auth | **E** | Spec only |
+| Hosted browse-only catalog | **A** | Bundled seed; privileged routes disabled in prod build |
+| JSON schema validation script | **B** | `test:schemas` — not yet in CI |
+| Supabase / production auth | **E** | Spec + SQL only |
 | Stripe / payments | **E** | |
 
 ## Trust (frozen)
@@ -32,16 +34,15 @@
 
 | Feature | Code | Notes |
 |---------|------|-------|
-| Directory, towns, content browse | **A/C** | Sample businesses labelled |
+| Directory, towns, content browse | **A** | Sample listings labelled `isSample` |
 | Service enquiries (leads) | **A** | `test:local`, journeys |
-| Global search | **A** | `/search`; grouped categories; `test:search` |
-| Join / resident signup | **A** | Creates `users` row + session; `test:journeys` |
-| Login (local) | **A** | scrypt password + signed cookie |
-| Account profile edit | **A** | Residents: `/account` |
-| Message business UI | **A** | `/business/[slug]`; resident inbox `/account/messages` |
-| Account messages | **A** | Resident threads + replies |
-| My enquiries | **A** | `/account/enquiries`; owner-only |
+| Global search | **A** | `/search`; `test:search` |
+| Join / resident signup | **A** | `users` row + session; journeys |
+| Login (local) | **A** | scrypt + signed cookie |
+| Account profile, messages, enquiries, notifications | **A** | |
 | Reviews submit/read | **A** | |
+| Newsletter signup | **C** | Audit log only; no mail (**E**) |
+| Remote listing images (Unsplash) | **B** | May fail if CDN resolves private IP (SSR) |
 
 ## Businesses
 
@@ -51,10 +52,10 @@
 | Leads inbox | **A** | |
 | Offers & events | **A** | |
 | News submit (owner/contrib) | **A** | |
-| Messaging replies | **A** | Dashboard + account inboxes |
-| Review responses UI | **A** | `/dashboard/reviews`; moderated |
-| Jobs submit / moderate | **A** | `/dashboard/jobs`; admin approve |
-| Property submit | **D** | Read seed only |
+| Messaging replies | **A** | |
+| Review responses UI | **A** | `/dashboard/reviews` |
+| Jobs submit / moderate | **A** | |
+| Property submit | **D** | Read/search seed only |
 | Membership self-serve | **D** | Admin assign tier only |
 
 ## Founding
@@ -62,7 +63,7 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Apply form | **A** | |
-| Admin decision + slots | **A** | `test:founding-integrity` |
+| Admin decision + slots + price protection | **A** | `test:founding-integrity` |
 
 ## Community
 
@@ -75,24 +76,24 @@
 
 | Feature | Code | Notes |
 |---------|------|-------|
-| Admin + moderation hub | **A** | |
+| Admin + moderation hub | **A** | Regional-filtered lists |
 | Verification dashboard | **A** | Frozen |
 | Lead reassignment | **A** | |
-| Membership tier assign | **A** | Admin business table |
-| Job moderation | **A** | |
+| Membership tier assign | **A** | |
+| Job / offer / event / news moderation | **A** | |
 | Review response moderation | **A** | |
-| Founding workflow | **A** | 50 cap, 90-day window, 12-mo protection |
-| Regional admin (county regions, scoped hub) | **A** | `test:regional-admin` |
+| Founding workflow | **A** | |
+| Regional admin (county regions) | **A** | `test:regional-admin` |
 | Audit log search UI | **A** | `/admin/audit` |
 | Platform analytics | **A** | `/admin/analytics` |
-| Regional admin assignment UI | **A** | Super: `/admin/regions` |
+| Regional admin assignment | **A** | Super: `/admin/regions` |
 
 ## Notifications & email
 
 | Feature | Code | Notes |
 |---------|------|-------|
-| In-app notifications | **A** | Read/unread; category prefs on `/account/notifications` |
-| Email / SMS | **D** | Not in local JSON stage |
+| In-app notifications | **A** | Prefs on `/account/notifications` |
+| Email / SMS | **E** | Not in local JSON stage |
 
 ---
 
@@ -108,4 +109,5 @@
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`
+- `npm run test:schemas` (manual / add to CI)
 - `npm run build`

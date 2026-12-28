@@ -2,6 +2,7 @@ import { createEmptyChecks } from "@/lib/verification/types";
 import { hashPassword, LOCAL_DEMO_PASSWORD } from "@/lib/security/password";
 import { SEED_IMAGES } from "@/lib/data/seed-media";
 import type { PlatformStore } from "./types";
+import { paginationDemoBusinesses } from "./seed-pagination-demo";
 
 function demoPasswordHash(): string {
   return hashPassword(LOCAL_DEMO_PASSWORD);
@@ -221,6 +222,7 @@ export function createInitialLocalStore(): PlatformStore {
         email: "burford@demo.cotswoldsconnect.local",
         createdAt: now.toISOString(),
       },
+      ...paginationDemoBusinesses(now.toISOString()),
     ],
     leads: [
       {

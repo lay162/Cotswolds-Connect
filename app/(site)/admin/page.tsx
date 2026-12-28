@@ -77,6 +77,7 @@ import { formatVerificationStatus } from "@/lib/admin/format-status";
 import { ADMIN_BUSINESS_PAGE_SIZE, matchesHubSearch } from "@/lib/admin/hub-filter";
 import { HubFilters } from "@/components/admin/hub-filters";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Admin" };
 
@@ -274,11 +275,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
   const staffAdmin = canAccessAdmin(user.role);
   const businessesTotal = businesses.length;
-  const businessesPaged = businesses.slice(
-    (bizPage - 1) * ADMIN_BUSINESS_PAGE_SIZE,
-    bizPage * ADMIN_BUSINESS_PAGE_SIZE,
-  );
   const bizPageCount = Math.max(1, Math.ceil(businessesTotal / ADMIN_BUSINESS_PAGE_SIZE));
+  if (staffAdmin && businessesTotal > 0 && bizPage > bizPageCount) {
+    redirect(buildAdminHubHref({ hubQ, needsActionOnly, bizPage: bizPageCount }));
+  }
+  const effectiveBizPage = Math.min(bizPage, bizPageCount);
+  const businessesPaged = businesses.slice(
+    (effectiveBizPage - 1) * ADMIN_BUSINESS_PAGE_SIZE,
+    effectiveBizPage * ADMIN_BUSINESS_PAGE_SIZE,
+  );
   const attention = computeAttentionCounts({
     claims,
     applications,
@@ -312,14 +317,14 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         <SignOutButton />
       </div>
 
-      <HubFilters q={hubQ} needsAction={needsActionOnly} bizPage={bizPage} />
+      <HubFilters q={hubQ} needsAction={needsActionOnly} />
       <AdminHubAttention user={user} counts={attention} />
 
       {staffAdmin && (
       <Section title="Businesses" count={businessesTotal}>
         {businessesTotal > ADMIN_BUSINESS_PAGE_SIZE && (
           <p className="mb-3 text-xs text-muted-foreground">
-            Page {bizPage} of {bizPageCount} ({businessesTotal} businesses)
+            Page {effectiveBizPage} of {bizPageCount} ({businessesTotal} businesses)
           </p>
         )}
         <Table
@@ -407,17 +412,17 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         />
         {bizPageCount > 1 && (
           <nav className="mt-4 flex flex-wrap gap-3 text-sm">
-            {bizPage > 1 && (
+            {effectiveBizPage > 1 && (
               <Link
-                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: bizPage - 1 })}
+                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: effectiveBizPage - 1 })}
                 className="text-primary underline"
               >
                 ← Previous businesses
               </Link>
             )}
-            {bizPage < bizPageCount && (
+            {effectiveBizPage < bizPageCount && (
               <Link
-                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: bizPage + 1 })}
+                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: effectiveBizPage + 1 })}
                 className="text-primary underline"
               >
                 Next businesses →

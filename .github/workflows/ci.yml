@@ -48,6 +48,9 @@ jobs:
       - name: C2 seed and sign-off tests
         run: npm run test:seed-demo && npm run test:c2-signoff
 
+      - name: C3 pagination seed check
+        run: npm run test:seed-pagination
+
       - name: Ownership security tests
         run: npm run test:ownership-security
 

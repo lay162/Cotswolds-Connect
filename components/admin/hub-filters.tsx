@@ -5,11 +5,10 @@ import Link from "next/link";
 export function HubFilters({
   q,
   needsAction,
-  bizPage,
 }: {
   q: string;
   needsAction: boolean;
-  bizPage: number;
+  bizPage?: number;
 }) {
   return (
     <form
@@ -37,7 +36,6 @@ export function HubFilters({
         />
         Needs action only
       </label>
-      <input type="hidden" name="bizPage" value={bizPage > 1 ? String(bizPage) : ""} />
       <Button type="submit" size="sm">
         Apply
       </Button>

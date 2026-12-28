@@ -15,7 +15,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `node scripts/ci-prepare-local-store.mjs && NODE_ENV=development npx next dev -p ${port} -H 127.0.0.1`,
+    command: `node scripts/ci-prepare-local-store.mjs && NODE_ENV=development PLAYWRIGHT_E2E=1 npx next dev -p ${port} -H 127.0.0.1`,
+    env: { PLAYWRIGHT_E2E: "1" },
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: false,
     timeout: 120_000,

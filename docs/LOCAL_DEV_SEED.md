@@ -20,6 +20,7 @@ Restart the dev server if it is already running so in-memory cache reloads from 
 |--------|---------|
 | `isSample: true` on businesses, news, events, offers, community posts | UI may show “Sample” |
 | Fixed ids such as `bapp-seed-*`, `claim-pending-*`, `found-pending`, `news-pending`, `*-pending` | C2 queue fixtures only |
+| `biz-page-demo-glos-*` / `biz-page-demo-oxon-*` | C3 admin **pagination** fixtures only (`lib/platform/local/seed-pagination-demo.ts`) |
 | Demo emails `*@demo.cotswoldsconnect.local` / `*.example` | Local accounts only |
 | Copy containing “Demo”, “demonstration”, “sample” | Not real listings |
 | `audit_log` action `seed_loaded` | Store originated from seed |
@@ -30,4 +31,4 @@ Hosted production browse mode uses `bundled-catalog.ts` (seed snapshot) without 
 
 - **CI:** `node scripts/ci-prepare-local-store.mjs`
 - **Tests:** `resetLocalStore()` in `lib/platform/local/store.ts`
-- **Validation:** `npm run test:seed-demo`
+- **Validation:** `npm run test:seed-demo`, `npm run test:seed-pagination`

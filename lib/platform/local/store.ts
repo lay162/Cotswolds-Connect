@@ -28,7 +28,8 @@ function ensureDir() {
 }
 
 export function readLocalStore(): PlatformStore {
-  if (memoryStore) return structuredClone(memoryStore);
+  const forceDiskRead = process.env.PLAYWRIGHT_E2E === "1";
+  if (!forceDiskRead && memoryStore) return structuredClone(memoryStore);
   ensureDir();
   if (!existsSync(STORE_PATH)) {
     const seed = createInitialLocalStore();

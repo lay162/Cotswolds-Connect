@@ -278,8 +278,8 @@ Order matches your required priority stack.
 
 **Master completion programme** authorised after `cc572ed`.  
 **C3 implementation:** `0c8596ae7effdd756be446628dfaffc1f95d1c6c`.  
-**C3 browser verification:** `docs/C3_VERIFICATION_EVIDENCE.md` + `npm run test:e2e:c3` (not formal sign-off until you review screenshots).  
-**C4–C7:** code/docs landed in `0c8596a` but **not** verified to the evidence standard yet — do not treat as accepted.
+**C3 browser verification:** Final pass complete — `docs/C3_VERIFICATION_EVIDENCE.md`, `npm run test:e2e:c3` (**13/13**), pagination seed + tablet + admin-action journeys. **Awaiting your formal C3 acceptance.**  
+**C4–C7:** Not verified; do not treat as accepted until a separate evidence pass.
 
 ### Remaining work register (consolidated)
 

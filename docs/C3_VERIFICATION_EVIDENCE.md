@@ -1,99 +1,116 @@
 # Stage C3 — browser verification evidence
 
 **Date:** 28 December 2026  
-**Standard:** Real browser journeys only (no documentation-only sign-off).  
-**Implementation baseline:** `0c8596ae7effdd756be446628dfaffc1f95d1c6c` (admin users, hub filters, labels).
+**Standard:** Real browser journeys; screenshots from the running app.  
+**Status:** **Final focused pass complete — awaiting your formal C3 acceptance.**  
+**C4–C7:** Not started (per instruction).
 
-## Status summary
+## Implementation commits
 
-| Area | Status |
-|------|--------|
-| Super-admin user directory | **Fully implemented and browser-tested** |
-| Hub search + needs-action filter | **Browser-tested** |
-| Hub business pagination (prev/next) | **Implemented** — not browser-tested (seed has ≤8 businesses) |
-| Human verification status labels | **Browser-tested** in hub table |
-| Regional scope + denied `/admin/users` | **Browser-tested** |
-| Moderator hub + denied `/admin/verification` | **Browser-tested** |
-| Admin approve application (UI persist) | **Browser-tested** (reload retains lower count) |
-| Mobile 390×844 admin hub + users | **Browser-tested** (screenshots) |
+| Commit | Description |
+|--------|-------------|
+| `0c8596ae7effdd756be446628dfaffc1f95d1c6c` | C3 features (users directory, hub filters, labels) |
+| `82c53e7` / `cb82071` | Initial C3 Playwright + evidence doc |
+| *(this push)* | Pagination seed, final pass tests, `PLAYWRIGHT_E2E` store read, tablet + admin actions |
 
-**C3 is not signed off by you yet** — this file is evidence for your review.  
-**C4–C7** remain **implemented but not verified** to this standard (see `docs/PRODUCT_HANDOVER.md`).
-
----
-
-## Playwright: command and result
+## Playwright — commands and results
 
 ```bash
-npm run test:e2e:c3
+npm run test:e2e:c3          # all specs matching tests/e2e/c3-*
+npm run test:seed-pagination # seed regression (13 regional businesses > page size 8)
 ```
 
-**Last run (28 Dec 2026):** **6/6 passed** (~19s, fresh seed via Playwright `webServer`).
+**Last run (28 Dec 2026):** `npm run test:e2e:c3` — **13/13 passed** (~42s).
 
-| Test | Journey |
-|------|---------|
-| C3.1 | Super admin → `/admin/users` → search email → role filter business owner |
-| C3.2 | Super admin → hub search “Cotswold Plumbing” → needs-action-only URL |
-| C3.4 | Regional admin → Oxfordshire names absent → `/admin/users` → access denied |
-| C3.3 | Super admin → approve first business application → reload → count unchanged |
-| C3.5 | Moderator → no Verification nav → `/admin/verification` denied |
-| C3.6 | Mobile viewport → hub filters + users directory |
+### Spec files and tests
 
-Spec: `tests/e2e/c3-admin-verification.spec.ts`
-
----
-
-## Screenshots (running application)
-
-Captured automatically under `/opt/cursor/artifacts/c3-verification/`:
-
-| File | What it shows |
+| Test | What it proves |
 |------|----------------|
-| `c3-01-users-directory-full.png` | `/admin/users` full directory |
-| `c3-02-users-search-filtered.png` | User search by email |
-| `c3-03-users-role-business-owner.png` | Role filter business owner |
-| `c3-04-admin-hub-default.png` | Super admin hub + attention summary |
-| `c3-05-hub-search-business.png` | Hub search scoped to plumbing business |
-| `c3-06-hub-needs-action-only.png` | Needs-action-only filter |
-| `c3-07-application-approved-persists.png` | After approve + reload |
-| `c3-08-regional-gloucestershire-scope.png` | Regional scoped hub |
-| `c3-09-regional-denied-users.png` | Regional denied user directory |
-| `c3-10-moderator-hub.png` | Moderator hub |
-| `c3-11-moderator-denied-verification.png` | Moderator denied verification |
-| `c3-12-mobile-admin-hub.png` | Mobile admin hub |
-| `c3-13-mobile-users-directory.png` | Mobile users directory |
+| **c3-admin-verification.spec.ts** | |
+| C3.1 | Super `/admin/users` search + role filter |
+| C3.2 | Hub search, needs-action, verification labels |
+| C3.4 | Regional scope, denied `/admin/users` |
+| C3.3 | Approve business application + reload |
+| C3.5 | Moderator denied verification |
+| C3.6 | Mobile 390px hub + users |
+| **c3-admin-final-pass.spec.ts** | |
+| C3-F1 | Regional **pagination** (next/prev, clamp `bizPage=99`, search resets page, refresh, no Oxfordshire on any page) |
+| C3-F2 | Super admin page 3 of 3 includes Oxfordshire fixtures + reload |
+| C3-F3 | **Tablet 768px** hub, users, filters, no horizontal overflow |
+| C3-F4 | UI actions persist after refresh: claim approve (if pending), founding reject, review publish, event/offer/job approve, news publish, community approve, report dismiss |
+| C3-F5 | Membership tier “Set tier” on pagination demo business + reload |
+| C3-F6 | Audit log search by action prefix (`founding`) after admin actions |
+| C3-F7 | Moderator/regional URL denials; super admin verification + users |
 
----
-
-## Supporting non-browser tests
+### Supporting script tests (executed)
 
 ```bash
-npm run test:admin-users    # PASS — listUsersForAdmin strips password hashes
-npm run test:admin-hub      # PASS — regional scope + queues
-npm run test:c2-signoff     # PASS — attention counts vs actionable rows
+npm run test:admin-users   # PASS
+npm run test:admin-hub     # PASS (regional scope 1/2 apps)
+npm run test:c2-signoff    # PASS
+npm run test:founding-integrity  # PASS (unchanged programme rules)
+npm run build              # PASS
 ```
 
----
+## Expanded seed data (pagination)
 
-## Routes verified in browser
+**Procedure:** `createInitialLocalStore()` appends `paginationDemoBusinesses()` from `lib/platform/local/seed-pagination-demo.ts`:
 
-| Route | Roles exercised |
-|-------|-----------------|
-| `/admin` | super_admin, regional_admin, moderator |
-| `/admin/users` | super_admin only |
-| `/admin/verification` | super_admin (allowed), moderator (denied) |
-| `/access-denied` | regional on users URL |
+- **10** extra `isSample: true` Gloucestershire businesses (`biz-page-demo-glos-01` … `10`) so regional scope has **13** businesses (8 + 5 pages).
+- **3** extra Oxfordshire samples (`biz-page-demo-oxon-*`) so super admin has **17** businesses (3 pages).
 
----
+**Does not modify:** `biz-cotswold-plumbing`, founding window/slots, accepted founding records, or verification cases.
 
-## Known C3 gaps (honest)
+**Reset:**
 
-1. **Business pagination UI** — code exists (`bizPage`, prev/next) but Playwright does not exercise it until seed has >8 scoped businesses or a dedicated fixture.  
-2. **Tablet viewport** — not yet in C3 suite (desktop + 390px mobile only).  
-3. **Every admin queue action** (founding accept, tier change, revoke) — covered by `test:admin-hub` / C2 smoke, not all re-run in C3-only spec this pass.
+```bash
+npm run store:reset
+# or CI: node scripts/ci-prepare-local-store.mjs
+```
 
----
+**E2E note:** Playwright sets `PLAYWRIGHT_E2E=1` so the dev server re-reads `data/local/store.json` each request (avoids stale in-memory store during long browser runs).
 
-## Commit for verification artefacts
+## Screenshots
 
-**Verification artefacts commit:** `82c53e75a9b838c73f9df558c206ce4a2914a5e8`
+Directory: `/opt/cursor/artifacts/c3-verification/`
+
+| File | Content |
+|------|---------|
+| `c3-01` … `c3-13` | Original verification pass |
+| `c3-f01` … `c3-f12` | Final pass (pagination, tablet, actions, audit, security) |
+
+Regenerate: `npm run test:e2e:c3` (overwrites PNGs).
+
+## Routes exercised (browser)
+
+| Route | Roles |
+|-------|--------|
+| `/admin` | super, regional, moderator |
+| `/admin/users` | super; regional denied |
+| `/admin/verification` | super allowed; moderator denied |
+| `/admin/audit` | super (post-action audit search) |
+| `/admin/analytics` | regional allowed |
+| `/access-denied` | unauthorised URLs |
+
+## Fixes during this pass
+
+1. **Hub filters** — applying search no longer preserves `bizPage` (always returns to page 1).
+2. **Invalid page** — `bizPage` above max redirects to last valid page.
+3. **E2E store** — `PLAYWRIGHT_E2E=1` forces disk read so pagination seed is visible in browser tests.
+4. **Playwright selectors** — `Businesses(17)` accessible name (no space before parenthesis).
+
+## Honest remaining gaps
+
+| Item | Status |
+|------|--------|
+| **User directory role edits** | Read-only by design — no browser mutation |
+| **Revoke verification / scheme approve** on hub | Not in final-pass UI walk (still in hub UI; covered partly by `test:admin-hub`) |
+| **Membership plan price “Save price”** | Super-only form exists; not clicked in browser this pass |
+| **axe / Lighthouse** | Not run |
+| **iPhone vs Android** | Phone 390px + tablet 768px only |
+| **Native Capacitor binaries** | Not in C3 scope |
+| **Email / Supabase** | Intentionally not implemented |
+
+## Product completion plan
+
+C3 features are **implemented and browser-verified** to the scope above. **Formal C3 acceptance** is yours after reviewing screenshots and this document. **Do not treat C4–C7 as accepted.**

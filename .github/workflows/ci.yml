@@ -42,5 +42,8 @@ jobs:
       - name: Ownership security tests
         run: npm run test:ownership-security
 
+      - name: Verification scheme tests
+        run: npm run test:verification-scheme
+
       - name: Production build
         run: npm run build

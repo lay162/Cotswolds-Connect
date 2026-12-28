@@ -7,7 +7,8 @@
 | Geography (370 settlements) | Fully tested | CI geography audit |
 | Global search | Complete locally | `/search` |
 | Business apply / claim / verify | Fully tested | `test:journeys`, `test:ownership-security` |
-| Evidence privacy | Complete locally | Admin + `/dashboard/claims` only |
+| **Automated verification scheme** | Fully tested | `test:verification-scheme`, `/admin/verification` |
+| Evidence privacy | Complete locally | Claims + verification cases excluded from catalog |
 | Pending offer edit | Complete locally | Dashboard edit forms |
 | Business profile (owner-only) | Fully tested | Actor required on updates |
 | Offers & events dashboards | Fully tested | Status groups + moderation |
@@ -28,3 +29,4 @@
 - `npm run test:local`
 - `npm run test:journeys`
 - `npm run test:ownership-security`
+- `npm run test:verification-scheme`

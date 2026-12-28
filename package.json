@@ -7,6 +7,7 @@
     "test:local": "node scripts/test-local-workflows.mjs",
     "test:journeys": "npx --yes tsx scripts/delivery-workflows.ts",
     "test:ownership-security": "npx --yes tsx scripts/test-ownership-security.ts",
+    "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

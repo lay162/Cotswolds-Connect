@@ -61,6 +61,26 @@ export function ClaimListingForm({
         />
       </div>
       <div className="space-y-2">
+        <Label htmlFor="businessStructure">Business structure</Label>
+        <select
+          id="businessStructure"
+          name="businessStructure"
+          required
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          defaultValue="sole_trader"
+        >
+          <option value="limited_company">Limited company (Ltd)</option>
+          <option value="sole_trader">Sole trader</option>
+          <option value="self_employed">Self-employed individual</option>
+          <option value="partnership">Partnership</option>
+          <option value="other">Other legitimate structure</option>
+        </select>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="companyNumber">Companies House number (Ltd)</Label>
+        <Input id="companyNumber" name="companyNumber" placeholder="Optional for non-Ltd" />
+      </div>
+      <div className="space-y-2">
         <Label htmlFor="role">Your relationship</Label>
         <select
           id="role"

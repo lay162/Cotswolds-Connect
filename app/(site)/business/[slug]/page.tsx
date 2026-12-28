@@ -10,7 +10,7 @@ import { ReviewSubmitForm } from "@/components/reviews/review-submit-form";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { formatTownLabel } from "@/lib/format/town";
-import { isPubliclyVerified } from "@/lib/platform/business-ownership";
+import { VerificationBadges } from "@/components/verification/verification-badges";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -53,7 +53,7 @@ export default async function BusinessProfilePage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-3xl font-semibold md:text-4xl">{business.name}</h1>
             {business.isSample && <SampleBadge />}
-            {isPubliclyVerified(business) && <Badge>Verified member</Badge>}
+            <VerificationBadges business={business} />
           </div>
           <p className="mt-2 text-lg text-muted-foreground">{business.tagline}</p>
           <p className="mt-2 text-sm text-muted-foreground">

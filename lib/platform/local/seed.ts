@@ -143,6 +143,9 @@ export function createInitialLocalStore(): PlatformStore {
         verificationStatus: "verified",
         verificationCheckedAt: now.toISOString(),
         verificationCheckedByUserId: "usr-admin",
+        badgeVerifiedBusiness: true,
+        badgeVerifiedOwner: true,
+        badgeInsuranceVerified: false,
         ownerUserId: "usr-business",
         featured: true,
         status: "approved",
@@ -370,6 +373,7 @@ export function createInitialLocalStore(): PlatformStore {
     messages: [],
     notifications: [],
     reviews: [],
+    verificationCases: [],
     businessApplications: [
       {
         id: "bapp-seed-pending",

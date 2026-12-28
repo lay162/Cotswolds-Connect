@@ -50,6 +50,10 @@ export type PlatformBusiness = {
   verificationStatus: "unverified" | "pending" | "verified";
   verificationCheckedAt?: string;
   verificationCheckedByUserId?: string;
+  /** Independent public badges (automated verification scheme) */
+  badgeVerifiedBusiness?: boolean;
+  badgeVerifiedOwner?: boolean;
+  badgeInsuranceVerified?: boolean;
   ownerUserId?: string;
   featured: boolean;
   status: "approved" | "pending" | "suspended";
@@ -301,6 +305,13 @@ export type BusinessApplicationStatus =
   | "rejected"
   | "info_requested";
 
+export type BusinessStructureType =
+  | "limited_company"
+  | "sole_trader"
+  | "self_employed"
+  | "partnership"
+  | "other";
+
 export type BusinessApplication = {
   id: string;
   businessName: string;
@@ -308,6 +319,8 @@ export type BusinessApplication = {
   email: string;
   townSlug: string;
   categorySlug: string;
+  businessStructure?: BusinessStructureType;
+  companyNumber?: string;
   message?: string;
   wantsFounding: boolean;
   status: BusinessApplicationStatus;
@@ -336,6 +349,8 @@ export type BusinessClaim = {
   claimantName: string;
   claimantEmail: string;
   role: BusinessClaimRole;
+  businessStructure?: BusinessStructureType;
+  companyNumber?: string;
   evidenceSummary: string;
   evidenceUrls: string[];
   status: BusinessClaimStatus;
@@ -397,6 +412,7 @@ export type PlatformStore = {
   messages: PlatformMessage[];
   notifications: PlatformNotification[];
   reviews: PlatformReview[];
+  verificationCases: import("@/lib/verification/types").BusinessVerificationCase[];
   auditLog: AuditLogEntry[];
   foundingSlotsUsed: number;
   foundingWindowEndsAt: string;

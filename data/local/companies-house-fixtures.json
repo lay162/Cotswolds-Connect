@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "companies": [
+    {
+      "companyNumber": "12345678",
+      "companyName": "COTSWOLD PLUMBING LIMITED",
+      "status": "active",
+      "incorporatedOn": "2018-03-14",
+      "registeredOffice": "12 Market Square, Stow-on-the-Wold, GL54 1AB",
+      "sicCodes": ["43220"],
+      "directors": [
+        { "name": "James Wickham", "appointedOn": "2018-03-14", "role": "director" }
+      ],
+      "personsWithSignificantControl": [
+        { "name": "James Wickham", "naturesOfControl": ["ownership-of-shares-75-to-100-percent"] }
+      ]
+    },
+    {
+      "companyNumber": "87654321",
+      "companyName": "LARK COFFEE HOUSE LTD",
+      "status": "active",
+      "incorporatedOn": "2020-01-05",
+      "registeredOffice": "5 High Street, Tetbury, GL8 8AA",
+      "sicCodes": ["56302"],
+      "directors": [
+        { "name": "Alex Lark", "appointedOn": "2020-01-05", "role": "director" }
+      ],
+      "personsWithSignificantControl": [
+        { "name": "Alex Lark", "naturesOfControl": ["ownership-of-shares-75-to-100-percent"] }
+      ]
+    },
+    {
+      "companyNumber": "00000001",
+      "companyName": "DISSOLVED EXAMPLE LTD",
+      "status": "dissolved",
+      "incorporatedOn": "2010-01-01",
+      "registeredOffice": "1 Example Road",
+      "sicCodes": [],
+      "directors": [],
+      "personsWithSignificantControl": []
+    }
+  ]
+}

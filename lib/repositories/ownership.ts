@@ -33,6 +33,9 @@ function linkUserToBusinessInStore(
   business.verificationStatus = "unverified";
   business.verificationCheckedAt = undefined;
   business.verificationCheckedByUserId = undefined;
+  business.badgeVerifiedBusiness = false;
+  business.badgeVerifiedOwner = false;
+  business.badgeInsuranceVerified = false;
 }
 
 export async function findSimilarBusinesses(
@@ -94,6 +97,8 @@ export async function submitBusinessClaim(input: {
   claimantName: string;
   claimantEmail: string;
   role: BusinessClaimRole;
+  businessStructure?: BusinessClaim["businessStructure"];
+  companyNumber?: string;
   evidenceSummary: string;
   evidenceUrls?: string[];
 }): Promise<BusinessClaim> {
@@ -135,6 +140,8 @@ export async function submitBusinessClaim(input: {
     claimantName: input.claimantName,
     claimantEmail: input.claimantEmail,
     role: input.role,
+    businessStructure: input.businessStructure,
+    companyNumber: input.companyNumber?.trim(),
     evidenceSummary: input.evidenceSummary.trim(),
     evidenceUrls: input.evidenceUrls?.filter(Boolean) ?? [],
     status: "pending",
@@ -319,11 +326,16 @@ export async function setBusinessVerification(
     if (verify) {
       b.verificationStatus = "verified";
       b.verified = true;
+      b.badgeVerifiedBusiness = true;
+      b.badgeVerifiedOwner = true;
       b.verificationCheckedAt = now;
       b.verificationCheckedByUserId = actorUserId;
     } else {
       b.verificationStatus = "unverified";
       b.verified = false;
+      b.badgeVerifiedBusiness = false;
+      b.badgeVerifiedOwner = false;
+      b.badgeInsuranceVerified = false;
       b.verificationCheckedAt = now;
       b.verificationCheckedByUserId = actorUserId;
     }

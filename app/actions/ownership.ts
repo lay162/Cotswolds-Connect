@@ -11,6 +11,14 @@ const claimSchema = z.object({
   claimantName: z.string().trim().min(2).max(120),
   claimantEmail: z.string().email(),
   role: z.enum(["owner", "authorized_rep"]),
+  businessStructure: z.enum([
+    "limited_company",
+    "sole_trader",
+    "self_employed",
+    "partnership",
+    "other",
+  ]),
+  companyNumber: z.string().trim().max(12).optional(),
   evidenceSummary: z.string().trim().min(20).max(4000),
   evidenceUrls: z.string().trim().max(2000).optional(),
 });
@@ -34,6 +42,8 @@ export async function submitBusinessClaimAction(
     claimantName: formData.get("claimantName"),
     claimantEmail: formData.get("claimantEmail"),
     role: formData.get("role"),
+    businessStructure: formData.get("businessStructure"),
+    companyNumber: formData.get("companyNumber") || undefined,
     evidenceSummary: formData.get("evidenceSummary"),
     evidenceUrls: formData.get("evidenceUrls") || undefined,
   });
@@ -54,6 +64,8 @@ export async function submitBusinessClaimAction(
       claimantName: parsed.data.claimantName,
       claimantEmail: parsed.data.claimantEmail,
       role: parsed.data.role,
+      businessStructure: parsed.data.businessStructure,
+      companyNumber: parsed.data.companyNumber,
       evidenceSummary: parsed.data.evidenceSummary,
       evidenceUrls: urls,
     });

@@ -1,5 +1,7 @@
 # Business verification criteria (admin)
 
+> **Automated scheme:** Per-check outcomes, badges, and queues are documented in `docs/AUTOMATED_VERIFICATION_SCHEME.md`. This page covers legacy admin overrides and policy.
+
 Verification is **independent** of ownership approval. Approving a claim or application **never** sets verified status.
 
 ## When to verify

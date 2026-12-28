@@ -138,9 +138,14 @@ export default async function AdminPage() {
       description={`Signed in as ${user?.displayName} (${user?.role}). Manage members, moderation, and platform configuration.`}
     >
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="text-sm text-primary hover:underline">
-          ← Public site
-        </Link>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <Link href="/" className="text-primary hover:underline">
+            ← Public site
+          </Link>
+          <Link href="/admin/verification" className="text-primary hover:underline">
+            Verification dashboard
+          </Link>
+        </div>
         <SignOutButton />
       </div>
 

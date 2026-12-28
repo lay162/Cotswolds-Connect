@@ -15,6 +15,15 @@ async function SiteHeaderWithSession() {
   );
 }
 
+async function SiteFooterWithSession() {
+  const user = await getCurrentUser();
+  return (
+    <SiteFooter
+      sessionUser={user ? { displayName: user.displayName } : null}
+    />
+  );
+}
+
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -22,7 +31,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <SiteHeaderWithSession />
       </Suspense>
       <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <Suspense fallback={<SiteFooter />}>
+        <SiteFooterWithSession />
+      </Suspense>
     </>
   );
 }

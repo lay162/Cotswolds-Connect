@@ -15,7 +15,13 @@ import {
   recordLoginFailure,
   resetLoginRateLimitsForTests,
 } from "../lib/security/login-rate-limit";
-import { registerResident, updateOwnProfile, findUserByEmail } from "../lib/repositories/users";
+import {
+  changeOwnPassword,
+  findUserByEmail,
+  recordPasswordResetRequest,
+  registerResident,
+  updateOwnProfile,
+} from "../lib/repositories/users";
 import { listMessagesInThread } from "../lib/repositories/messages";
 import { markNotificationRead } from "../lib/repositories/notifications";
 
@@ -108,6 +114,25 @@ async function main() {
   const emailLimit = "ratelimit@example.local";
   for (let i = 0; i < 8; i++) recordLoginFailure(emailLimit);
   assert(!!checkLoginAllowed(emailLimit), "Rate limit engages after failures");
+
+  await changeOwnPassword(resident.id, "AuditPassWord99", "AuditPassWord100");
+  const reloaded = readLocalStore().users.find((u) => u.id === resident.id)!;
+  assert(verifyPassword("AuditPassWord100", reloaded.passwordHash!), "Password change applied");
+  assert(!verifyPassword("AuditPassWord99", reloaded.passwordHash!), "Old password invalid");
+  try {
+    await changeOwnPassword(resident.id, "wrong-old", "AnotherPassWord11");
+    throw new Error("Wrong current password should fail");
+  } catch (e) {
+    assert(
+      e instanceof Error && e.message.includes("incorrect"),
+      "Wrong current password rejected",
+    );
+  }
+
+  await recordPasswordResetRequest("missing@example.local");
+  await recordPasswordResetRequest(norm);
+  const auditAfter = readLocalStore().auditLog.filter((a) => a.action === "password_reset_requested");
+  assert(auditAfter.length >= 2, "Password reset requests audited");
 
   console.log("All auth security checks passed.");
 }

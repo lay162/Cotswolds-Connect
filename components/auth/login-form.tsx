@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, type AuthResult } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,11 @@ export function LoginForm({
           autoComplete="current-password"
           required
         />
+        <p className="text-right text-xs">
+          <Link href="/forgot-password" className="text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </p>
       </div>
       {state && !state.ok && (
         <p className="text-sm text-destructive" role="alert">

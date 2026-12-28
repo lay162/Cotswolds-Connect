@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 import { canAccessAdmin, canModerate, getCurrentUser } from "@/lib/platform/session";
+import { requireAccess } from "@/lib/security/route-guard";
 
 export default async function AdminLayout({
   children,
@@ -7,8 +7,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (!user || (!canAccessAdmin(user.role) && !canModerate(user.role))) {
-    redirect(`/login?next=/admin`);
-  }
+  requireAccess(
+    user,
+    !!user && (canAccessAdmin(user.role) || canModerate(user.role)),
+    { nextPath: "/admin", reason: "admin" },
+  );
   return children;
 }

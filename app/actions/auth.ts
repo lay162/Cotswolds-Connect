@@ -15,7 +15,7 @@ import {
   recordLoginSuccess,
 } from "@/lib/security/login-rate-limit";
 import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
-import { findUserByEmail } from "@/lib/repositories/users";
+import { findUserByEmail, recordPasswordResetRequest } from "@/lib/repositories/users";
 
 export type AuthResult =
   | { ok: true }
@@ -83,4 +83,32 @@ export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   return user;
+}
+
+export type ForgotPasswordResult =
+  | { ok: true; message: string }
+  | { ok: false; message: string };
+
+/** Records intent only — no email delivery until provider is approved (see LOCAL_PASSWORD_RECOVERY.md). */
+export async function requestPasswordResetAction(
+  _prev: ForgotPasswordResult | null,
+  formData: FormData,
+): Promise<ForgotPasswordResult> {
+  await assertSafeServerActionOrigin();
+  if (!localDevAuthEnabled()) {
+    return {
+      ok: false,
+      message: "Password recovery is not available in this environment yet.",
+    };
+  }
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    return { ok: false, message: "Enter the email address on your account." };
+  }
+  await recordPasswordResetRequest(email);
+  return {
+    ok: true,
+    message:
+      "If an account exists for that email, we will send reset instructions once transactional email is enabled. Email is not connected yet — contact support via /contact or change your password while signed in at /account.",
+  };
 }

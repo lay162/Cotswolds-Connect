@@ -9,7 +9,7 @@ export function HeroSearch() {
     <section className="relative overflow-hidden rounded-3xl bg-primary text-primary-foreground">
       <div className="absolute inset-0">
         <Image
-          src="https://images.unsplash.com/photo-1599394464965-21d3643b8b79?auto=format&fit=crop&w=1600&q=80"
+          src="/images/seed/hero.jpg"
           alt=""
           fill
           priority

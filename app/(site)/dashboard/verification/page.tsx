@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/layout/section-shell";
-import { VerificationIntakeForm } from "@/components/verification/verification-intake-form";
+import {
+  VerificationDocumentMetadataSection,
+  VerificationIntakeForm,
+} from "@/components/verification/verification-intake-form";
 import { VerificationBadgeExplainer } from "@/components/verification/verification-badges";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
@@ -8,6 +11,7 @@ import { userOwnsBusiness } from "@/lib/platform/business-ownership";
 import { getBusinessById } from "@/lib/repositories/businesses";
 import { VerificationAppealForm } from "@/components/verification/verification-appeal-form";
 import { getVerificationCaseForBusiness } from "@/lib/repositories/verification";
+import { formatVerificationCheckLabel } from "@/lib/verification/check-labels";
 
 export default async function DashboardVerificationPage() {
   if (!localDevAuthEnabled()) {
@@ -32,14 +36,18 @@ export default async function DashboardVerificationPage() {
   return (
     <SectionShell title="Automated verification" description={business.name}>
       <div className="grid gap-8 lg:grid-cols-2">
-        <VerificationIntakeForm
-          businessId={business.id}
-          businessName={business.name}
-          categorySlug={business.categorySlugs[0]}
-          defaultName={user.displayName}
-          defaultEmail={user.email}
-          caseId={verificationCase?.id}
-        />
+        <div className="space-y-6">
+          <VerificationIntakeForm
+            businessId={business.id}
+            businessName={business.name}
+            categorySlug={business.categorySlugs[0]}
+            defaultName={user.displayName}
+            defaultEmail={user.email}
+          />
+          {verificationCase?.id && (
+            <VerificationDocumentMetadataSection caseId={verificationCase.id} />
+          )}
+        </div>
         <div className="space-y-6">
           <div className="rounded-2xl border bg-card p-6">
             <h2 className="font-heading text-lg font-semibold mb-3">Check status</h2>
@@ -51,7 +59,9 @@ export default async function DashboardVerificationPage() {
                     className="border-b border-border/50 py-2 text-sm"
                   >
                     <div className="flex justify-between gap-2">
-                      <span className="font-mono text-xs">{c.checkId}</span>
+                      <span className="text-xs font-medium">
+                        {formatVerificationCheckLabel(c.checkId)}
+                      </span>
                       <span className="text-muted-foreground">{c.outcome}</span>
                     </div>
                     {c.reason && (

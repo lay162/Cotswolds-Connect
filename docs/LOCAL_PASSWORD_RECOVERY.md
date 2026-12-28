@@ -1,0 +1,30 @@
+# Password recovery (local JSON)
+
+## What works today (Stage C1)
+
+| Capability | Status |
+|------------|--------|
+| **Sign in** with email + password | Local dev (`npm run dev`) |
+| **Change password** (signed in) | Account → Change password; requires current password |
+| **Forgotten password (signed out)** | Request recorded; **no reset link is delivered** |
+
+## Dependent on future email infrastructure
+
+Unauthenticated password reset requires a **one-time link** sent by transactional email. That needs an approved provider (**D4** in `docs/DECISIONS.md` — not connected).
+
+Until then:
+
+1. User submits email on **`/forgot-password`**.
+2. Server logs a `password_reset_requested` audit event (no account enumeration in the UI message).
+3. User sees a message that email delivery is **not configured** and is directed to **contact support** or sign in if they still know their password.
+
+When email is approved, the same flow will mint a hashed token, send `/reset-password?token=…` via email, and complete reset without changing verification or role rules.
+
+## Account activation (future migration)
+
+See **`docs/DECISIONS.md` (D3)** for Supabase cutover — not part of local JSON recovery.
+
+## Users who cannot access their email
+
+- **Signed in:** change password from account settings (if they know the current password).
+- **Signed out:** contact support; admin identity verification out-of-band before any email change (documented in D3).

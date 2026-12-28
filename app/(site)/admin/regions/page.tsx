@@ -1,18 +1,21 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/layout/section-shell";
 import { AdminSubnav } from "@/components/admin/admin-subnav";
 import { assignRegionalAdminRegionsAction } from "@/app/actions/admin-ops";
 import { listAdminRegions } from "@/lib/admin/regions";
 import { readLocalStore } from "@/lib/platform/local/store";
 import { getCurrentUser, isSuperAdmin } from "@/lib/platform/session";
+import { requireAccess } from "@/lib/security/route-guard";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Regional administrators" };
 
 export default async function AdminRegionsPage() {
-  const user = await getCurrentUser();
-  if (!user || !isSuperAdmin(user.role)) redirect("/admin");
+  const session = await getCurrentUser();
+  const user = requireAccess(session, !!session && isSuperAdmin(session.role), {
+    nextPath: "/admin/regions",
+    reason: "admin",
+  });
 
   const regions = listAdminRegions();
   const regionalAdmins = readLocalStore().users.filter((u) => u.role === "regional_admin");

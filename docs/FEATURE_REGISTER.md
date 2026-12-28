@@ -44,11 +44,14 @@
 | Global search | **A** | `/search`; `test:search` |
 | Join / resident signup | **A** | `users` row + session; journeys |
 | Login (local) | **A** | scrypt + signed cookie |
+| Change password (signed in) | **A** | `/account`; `test:auth-security` |
+| Forgot password (signed out) | **B** | `/forgot-password` logs request; **no email** until infra |
+| Access denied page | **A** | `/access-denied` for signed-in users without role |
 | Account profile, messages, enquiries, notifications | **A** | |
 | Reviews submit/read | **A** | |
 | Newsletter signup | **C** | Audit log only; no mail (**E**) |
 | Site header session state | **A** | Account link when signed in (local dev) |
-| Remote listing images (Unsplash) | **B** | Dev: direct URLs; prod: use owned media (**E**) |
+| Listing / hero images (local seed) | **A** | `public/images/seed/`; prod: owned media (**E**) |
 
 ## Businesses
 

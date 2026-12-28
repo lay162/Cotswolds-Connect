@@ -23,7 +23,8 @@ const schema = z.object({
 
 export async function adminVerificationOverrideAction(formData: FormData) {
   const user = await getCurrentUser();
-  if (!user || !canAccessAdmin(user.role)) redirect("/login?next=/admin/verification");
+  if (!user) redirect("/login?next=/admin/verification");
+  if (!canAccessAdmin(user.role)) redirect("/access-denied?reason=verification_admin");
 
   const parsed = schema.safeParse({
     caseId: formData.get("caseId"),

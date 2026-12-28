@@ -3,7 +3,7 @@ import { getAdminRegion } from "@/lib/admin/regions";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { NotificationPreferences, PlatformUser } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
-import { hashPassword } from "@/lib/security/password";
+import { assertPasswordStrength, hashPassword, verifyPassword } from "@/lib/security/password";
 import { toSessionUser, type SessionUser } from "@/lib/security/public-user";
 
 export function findUserByEmail(email: string): PlatformUser | undefined {
@@ -90,6 +90,50 @@ export async function updateOwnProfile(
     entityId: userId,
   });
   return updated;
+}
+
+export async function changeOwnPassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  const strength = assertPasswordStrength(newPassword);
+  if (strength) throw new Error(strength);
+  if (currentPassword === newPassword) {
+    throw new Error("Choose a new password that is different from your current password.");
+  }
+  const user = getUserById(userId);
+  if (!user?.passwordHash) throw new Error("User not found");
+  if (!verifyPassword(currentPassword, user.passwordHash)) {
+    throw new Error("Current password is incorrect.");
+  }
+  const passwordHash = hashPassword(newPassword);
+  await updateLocalStore((s) => {
+    const u = s.users.find((x) => x.id === userId);
+    if (!u) throw new Error("User not found");
+    u.passwordHash = passwordHash;
+    u.updatedAt = new Date().toISOString();
+  });
+  await logAudit({
+    actorUserId: userId,
+    action: "password_changed",
+    entity: "user",
+    entityId: userId,
+  });
+}
+
+export async function recordPasswordResetRequest(email: string): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  const norm = email.trim().toLowerCase();
+  if (!norm.includes("@")) return;
+  const exists = !!findUserByEmail(norm);
+  await logAudit({
+    action: "password_reset_requested",
+    entity: "user",
+    entityId: exists ? findUserByEmail(norm)!.id : norm,
+    detail: exists ? "account_found" : "no_account",
+  });
 }
 
 export async function assignAdminRegions(

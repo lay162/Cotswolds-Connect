@@ -5,7 +5,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { listTowns } from "@/lib/data/catalog";
-import { updateOwnProfile } from "@/lib/repositories/users";
+import { changeOwnPassword, updateOwnProfile } from "@/lib/repositories/users";
+import { assertPasswordStrength } from "@/lib/security/password";
 import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
 
 const profileSchema = z.object({
@@ -66,4 +67,42 @@ export async function updateAccountProfileAction(
 
   revalidatePath("/account");
   return { ok: true, message: "Profile saved." };
+}
+
+export type ChangePasswordResult =
+  | { ok: true; message: string }
+  | { ok: false; message: string };
+
+export async function changePasswordAction(
+  _prev: ChangePasswordResult | null,
+  formData: FormData,
+): Promise<ChangePasswordResult> {
+  await assertSafeServerActionOrigin();
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Password changes are not available here." };
+  }
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Sign in to change your password." };
+
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (!currentPassword) return { ok: false, message: "Enter your current password." };
+  const strength = assertPasswordStrength(newPassword);
+  if (strength) return { ok: false, message: strength };
+  if (newPassword !== confirmPassword) {
+    return { ok: false, message: "New password and confirmation do not match." };
+  }
+
+  try {
+    await changeOwnPassword(user.id, currentPassword, newPassword);
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Could not change password.",
+    };
+  }
+
+  return { ok: true, message: "Password updated." };
 }

@@ -7,6 +7,9 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 - [ ] Browse `/business`, town hubs (`/cotswolds/[slug]`), news, events, jobs, offers, property
 - [ ] **Search** (`/search`) — keywords, settlement, category, content type, sort; confirm pending/expired content absent
 - [ ] Register `/join`, login `/login`, edit profile `/account`
+- [ ] **Change password** on `/account` (local dev)
+- [ ] **Forgot password** `/forgot-password` — confirms email not connected; reset request audited
+- [ ] Signed-in user without admin role → `/admin` shows **access denied** (not login)
 - [ ] Submit service enquiry `/services/request` (signed in) → **Account → Enquiries**
 - [ ] Message business from profile → **Account → Messages**; business replies in dashboard inbox
 - [ ] **Notifications** — preferences, mark read / mark all read

@@ -226,15 +226,17 @@ Status key: **WORK** = fully working (tested) · **PART** = partial · **MISS** 
 
 Order matches your required priority stack.
 
-### Stage C1 — Broken functionality & critical journeys
+### Stage C1 — Broken functionality & critical journeys ✅ Complete (Dec 2026)
 
-| # | Work | Acceptance criteria | Tests |
-|---|------|---------------------|-------|
-| C1.1 | Local **password recovery** design (token + email log stub OR dev-only reset page without external ESP) | Resident can recover access without admin; audit log entry | New `test:*` + manual checklist |
-| C1.2 | **Change password** on account (current password required) | Business + resident; wrong password rejected | `test:auth-security` extend |
-| C1.3 | Fix **`/dashboard/verification`** nested `<form>` hydration | Zero hydration errors on page | Browser + build |
-| C1.4 | Replace/fix **seed image URLs** (local bundled or working URLs) | No broken images on home, directory, sample detail pages | Visual/browser |
-| C1.5 | **403 / not permitted** page for authenticated but unauthorised routes | Business owner on `/admin` sees clear message | Manual + optional e2e |
+| # | Work | Status | Tests |
+|---|------|--------|-------|
+| C1.1 | **Password recovery** — `/forgot-password` + audit log; **no email delivery** (see `docs/LOCAL_PASSWORD_RECOVERY.md`) | ✅ | `test:auth-security`; browser |
+| C1.2 | **Change password** on `/account` (all roles, local dev) | ✅ | `test:auth-security`; browser |
+| C1.3 | **`/dashboard/verification`** — separate document form; check labels | ✅ | Browser; `test:verification-*` |
+| C1.4 | **Bundled seed images** under `public/images/seed/` | ✅ | Browser |
+| C1.5 | **`/access-denied`** for authenticated unauthorised access | ✅ | Browser |
+
+**Remaining after C1:** unauthenticated reset still **requires future email** (PROD-02 / D4); moderator verification UI still **denied** (await S3 approval — C2.1).
 
 ### Stage C2 — Missing essential features
 

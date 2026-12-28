@@ -1,23 +1,13 @@
 import { createEmptyChecks } from "@/lib/verification/types";
 import { hashPassword, LOCAL_DEMO_PASSWORD } from "@/lib/security/password";
+import { SEED_IMAGES } from "@/lib/data/seed-media";
 import type { PlatformStore } from "./types";
 
 function demoPasswordHash(): string {
   return hashPassword(LOCAL_DEMO_PASSWORD);
 }
 
-const IMG = {
-  village:
-    "https://images.unsplash.com/photo-1605844220125-ade9985d7d08?w=1200&q=80",
-  cottage:
-    "https://images.unsplash.com/photo-1518780666819-54f3f7307092?w=1200&q=80",
-  market:
-    "https://images.unsplash.com/photo-1595846519841-68f019573561?w=1200&q=80",
-  food: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=80",
-  hills:
-    "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=80",
-  pub: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1200&q=80",
-};
+const IMG = SEED_IMAGES;
 
 export function createInitialLocalStore(): PlatformStore {
   const now = new Date();

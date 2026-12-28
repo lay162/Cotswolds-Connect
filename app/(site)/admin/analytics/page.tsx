@@ -4,7 +4,7 @@ import { AdminSubnav } from "@/components/admin/admin-subnav";
 import { computePlatformAnalytics } from "@/lib/admin/analytics";
 import { formatTownLabel } from "@/lib/format/town";
 import { canAccessAnalytics, getCurrentUser } from "@/lib/platform/session";
-import { redirect } from "next/navigation";
+import { requireAccess, requireSignedIn } from "@/lib/security/route-guard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -18,9 +18,11 @@ function param(v: string | string[] | undefined): string {
 }
 
 export default async function AdminAnalyticsPage({ searchParams }: Props) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/admin/analytics");
-  if (!canAccessAnalytics(user.role)) redirect("/admin");
+  const user = requireSignedIn(await getCurrentUser(), "/admin/analytics");
+  requireAccess(user, canAccessAnalytics(user.role), {
+    nextPath: "/admin/analytics",
+    reason: "analytics",
+  });
 
   const sp = await searchParams;
   const from = param(sp.from);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/layout/section-shell";
 import { AccountProfileForm } from "@/components/account/account-profile-form";
+import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { formatTownLabel } from "@/lib/format/town";
 import { listInterestTopics, listTowns } from "@/lib/data/catalog";
@@ -85,23 +86,30 @@ export default async function AccountPage() {
           </div>
         </div>
 
-        {localDevAuthEnabled() && user.role === "resident" ? (
-          <AccountProfileForm
-            displayName={user.displayName}
-            townId={homeTown?.id ?? ""}
-            towns={towns.map((t) => ({
-              id: t.id,
-              name: t.name,
-              countyName: t.countyName,
-            }))}
-            interests={interests}
-            selectedInterests={user.interests ?? []}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Profile editing is available for resident accounts in local development.
-          </p>
-        )}
+        <div className="space-y-8">
+          {localDevAuthEnabled() && user.role === "resident" ? (
+            <AccountProfileForm
+              displayName={user.displayName}
+              townId={homeTown?.id ?? ""}
+              towns={towns.map((t) => ({
+                id: t.id,
+                name: t.name,
+                countyName: t.countyName,
+              }))}
+              interests={interests}
+              selectedInterests={user.interests ?? []}
+            />
+          ) : (
+            user.role !== "resident" &&
+            localDevAuthEnabled() && (
+              <p className="text-sm text-muted-foreground">
+                Resident profile fields are only editable for resident accounts. Business and staff
+                accounts can update password below.
+              </p>
+            )
+          )}
+          {localDevAuthEnabled() && <ChangePasswordForm />}
+        </div>
       </div>
     </SectionShell>
   );

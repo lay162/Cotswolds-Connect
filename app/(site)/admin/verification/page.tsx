@@ -7,7 +7,7 @@ import {
   listVerificationCasesForAdmin,
 } from "@/lib/repositories/verification";
 import { canAccessAdmin, getCurrentUser } from "@/lib/platform/session";
-import { redirect } from "next/navigation";
+import { requireAccess } from "@/lib/security/route-guard";
 
 const QUEUES = [
   ["human_assist", "Needs human assistance"],
@@ -21,7 +21,10 @@ const QUEUES = [
 
 export default async function AdminVerificationPage() {
   const user = await getCurrentUser();
-  if (!user || !canAccessAdmin(user.role)) redirect("/login?next=/admin/verification");
+  requireAccess(user, !!user && canAccessAdmin(user.role), {
+    nextPath: "/admin/verification",
+    reason: "verification_admin",
+  });
   const all = await listVerificationCasesForAdmin();
 
   return (

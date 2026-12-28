@@ -20,14 +20,12 @@ export function VerificationIntakeForm({
   categorySlug,
   defaultName,
   defaultEmail,
-  caseId,
 }: {
   businessId: string;
   businessName: string;
   categorySlug?: string;
   defaultName?: string;
   defaultEmail?: string;
-  caseId?: string;
 }) {
   const [state, action, pending] = useActionState<VerificationActionResult | null, FormData>(
     submitVerificationIntakeAction.bind(null, businessId),
@@ -83,11 +81,13 @@ export function VerificationIntakeForm({
       <Button type="submit" disabled={pending}>
         {pending ? "Running checks…" : "Save & run automated checks"}
       </Button>
-      {caseId && (
-        <DocumentMetadataForm caseId={caseId} />
-      )}
     </form>
   );
+}
+
+/** Render as sibling — never nest inside the intake form. */
+export function VerificationDocumentMetadataSection({ caseId }: { caseId: string }) {
+  return <DocumentMetadataForm caseId={caseId} />;
 }
 
 function DocumentMetadataForm({ caseId }: { caseId: string }) {

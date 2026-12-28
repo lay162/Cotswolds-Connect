@@ -3,7 +3,11 @@ import { Logo } from "@/components/brand/logo";
 import { legalNav, primaryNav, siteTagline } from "@/lib/navigation";
 import { Separator } from "@/components/ui/separator";
 
-export function SiteFooter() {
+export function SiteFooter({
+  sessionUser,
+}: {
+  sessionUser?: { displayName: string } | null;
+}) {
   return (
     <footer className="border-t bg-muted/40">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -48,12 +52,21 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <Link
-                  href="/login"
-                  className="text-muted-foreground hover:text-primary"
-                >
-                  Sign in
-                </Link>
+                {sessionUser ? (
+                  <Link
+                    href="/account"
+                    className="text-muted-foreground hover:text-primary"
+                  >
+                    {sessionUser.displayName.split(" ")[0]} · Account
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    className="text-muted-foreground hover:text-primary"
+                  >
+                    Sign in
+                  </Link>
+                )}
               </li>
             </ul>
           </div>

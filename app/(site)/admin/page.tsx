@@ -161,11 +161,21 @@ export default async function AdminPage() {
             </>,
             b.ownerUserId ?? "—",
             b.verificationStatus,
-            <span key={b.id} className="flex flex-wrap gap-1">
+            <span key={b.id} className="flex flex-col gap-2 max-w-xs">
+              <Link href="/admin/verification" className="text-xs text-primary underline">
+                Verification dashboard
+              </Link>
               {b.ownerUserId && b.verificationStatus !== "verified" && (
-                <form action={verifyBusinessAction.bind(null, b.id)}>
+                <form action={verifyBusinessAction.bind(null, b.id)} className="flex flex-col gap-1">
+                  <Input
+                    name="reason"
+                    required
+                    minLength={10}
+                    placeholder="Recorded approval reason (scheme checks)"
+                    className="h-8 text-xs"
+                  />
                   <Button type="submit" size="sm">
-                    Verify
+                    Approve via scheme
                   </Button>
                 </form>
               )}
@@ -176,10 +186,20 @@ export default async function AdminPage() {
                   </Button>
                 </form>
               )}
-              {b.verified && (
-                <form action={revokeBusinessVerificationAction.bind(null, b.id)}>
+              {(b.verified || b.badgeVerifiedBusiness || b.badgeVerifiedOwner) && (
+                <form
+                  action={revokeBusinessVerificationAction.bind(null, b.id)}
+                  className="flex flex-col gap-1"
+                >
+                  <Input
+                    name="reason"
+                    required
+                    minLength={10}
+                    placeholder="Recorded revocation reason"
+                    className="h-8 text-xs"
+                  />
                   <Button type="submit" size="sm" variant="destructive">
-                    Revoke
+                    Revoke via scheme
                   </Button>
                 </form>
               )}

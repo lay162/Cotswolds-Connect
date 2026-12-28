@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fetchCompaniesHouseFromApi } from "./companies-house-api";
 
 export type CompaniesHouseCompany = {
   companyNumber: string;
@@ -20,6 +21,8 @@ export type CompaniesHouseLookupResult = {
   company: CompaniesHouseCompany | null;
   httpStatus?: number;
   errorCode?: "not_found" | "service_unavailable" | "invalid_number";
+  dataSource: import("../types").VerificationRegisterDataSource;
+  registerOutcome: "matched" | "not_found" | "invalid" | "error";
 };
 
 function normalizeCompanyNumber(raw: string): string {
@@ -35,8 +38,9 @@ function loadFixtures(): CompaniesHouseCompany[] {
 }
 
 /**
- * Integration-ready Companies House client.
- * Local: reads official-style fixtures. Production: set COMPANIES_HOUSE_API_KEY and implement fetch.
+ * Companies House register lookup.
+ * - With `COMPANIES_HOUSE_API_KEY`: official Public Data API (independent register confirmation).
+ * - Without key: local fixtures only — never independent verification.
  */
 export async function lookupCompaniesHouse(
   companyNumber: string,
@@ -51,20 +55,29 @@ export async function lookupCompaniesHouse(
       available: true,
       company: null,
       errorCode: "invalid_number",
+      dataSource: "unavailable",
+      registerOutcome: "invalid",
     };
   }
 
-  const apiKey = process.env.COMPANIES_HOUSE_API_KEY;
+  const apiKey = process.env.COMPANIES_HOUSE_API_KEY?.trim();
   if (apiKey) {
-    // Future: fetch `https://api.company-information.service.gov.uk/company/${normalized}`
+    const api = await fetchCompaniesHouseFromApi(normalized, apiKey);
     return {
       provider: "companies_house",
       requestedAt,
       completedAt: new Date().toISOString(),
-      available: false,
-      company: null,
-      errorCode: "service_unavailable",
-      httpStatus: 501,
+      available: api.company !== null,
+      company: api.company,
+      httpStatus: api.httpStatus,
+      errorCode: api.errorCode,
+      dataSource: api.company ? "companies_house_api" : "companies_house_api",
+      registerOutcome:
+        api.errorCode === "not_found"
+          ? "not_found"
+          : api.company
+            ? "matched"
+            : "error",
     };
   }
 
@@ -76,6 +89,8 @@ export async function lookupCompaniesHouse(
     available: true,
     company: match ?? null,
     errorCode: match ? undefined : "not_found",
+    dataSource: "local_fixture",
+    registerOutcome: match ? "matched" : "not_found",
   };
 }
 

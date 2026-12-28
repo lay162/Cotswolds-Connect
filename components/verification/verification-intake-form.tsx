@@ -112,7 +112,8 @@ function DocumentMetadataForm({ caseId }: { caseId: string }) {
         <Field name="company_number" label="Company number (if shown)" />
         <Field name="insurer" label="Insurer (insurance only)" />
         <Field name="policy_number" label="Policy number" />
-        <Field name="policy_type" label="Insurance type" />
+        <Field name="insurance_type" label="Insurance type (e.g. public liability)" />
+        <Field name="business_activities" label="Activities covered" />
         <Field name="cover_start" label="Cover start (YYYY-MM-DD)" />
         <Field name="expiry_date" label="Cover end / expiry (YYYY-MM-DD)" />
         <Field name="account_holder" label="Account holder (bank excerpt)" />

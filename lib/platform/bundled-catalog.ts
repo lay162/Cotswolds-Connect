@@ -1,3 +1,4 @@
+import { syncAllBusinessBadgesFromVerificationCases } from "@/lib/verification/sync-badges";
 import { createInitialLocalStore } from "@/lib/platform/local/seed";
 import type { PlatformStore } from "@/lib/platform/local/types";
 
@@ -10,6 +11,7 @@ let cached: PlatformStore | null = null;
 export function getBundledReadOnlyStore(): PlatformStore {
   if (!cached) {
     cached = createInitialLocalStore();
+    syncAllBusinessBadgesFromVerificationCases(cached);
   }
   return cached;
 }

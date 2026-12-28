@@ -10,6 +10,8 @@ import {
 } from "./documents/process";
 import { STRUCTURE_REQUIREMENTS } from "./structures";
 import { insuranceExpectationForCategory } from "./rules/insurance-requirements";
+import { validateInsuranceCertificate } from "./rules/insurance-certificate";
+import { scoreTradingEvidenceBundle } from "./rules/trading-evidence";
 import type {
   BusinessVerificationCase,
   VerificationCheckOutcome,
@@ -100,9 +102,13 @@ export async function runVerificationEngine(
           ? `${lookup.company.companyName} (${lookup.company.status})`
           : lookup.errorCode ?? "no match",
         providerRef: lookup.company?.companyNumber,
+        dataSource: lookup.dataSource,
+        httpStatus: lookup.httpStatus,
+        registerOutcome: lookup.registerOutcome,
       };
+      const independentRegister = lookup.dataSource === "companies_house_api";
 
-      if (!lookup.available) {
+      if (lookup.errorCode === "service_unavailable" || !lookup.available) {
         setCheck(caseData, "legal_registration", "pending_external", {
           confidence: 0,
           reason: "Companies House API unavailable",
@@ -125,7 +131,7 @@ export async function runVerificationEngine(
       } else if (lookup.company.status !== "active") {
         setCheck(caseData, "legal_registration", "admin_review_required", {
           confidence: 0.4,
-          reason: `Company status is ${lookup.company.status}`,
+          reason: `Company status is ${lookup.company.status} (including dissolved)`,
           externalLookup: ext,
         });
         setCheck(caseData, "business_existence", "admin_review_required", {
@@ -137,15 +143,25 @@ export async function runVerificationEngine(
           lookup.company.companyName,
           caseData.tradingName,
         );
+        const registerReasonIndependent =
+          "Registration confirmed via live Companies House API";
+        const registerReasonFixture =
+          "Local fixture simulation only — not independent register verification";
         if (nameMatch.match) {
-          setCheck(caseData, "business_existence", "auto_verified", {
+          const outcome: VerificationCheckOutcome = independentRegister
+            ? "auto_verified"
+            : "document_checked_not_independent";
+          const reason = independentRegister
+            ? registerReasonIndependent
+            : registerReasonFixture;
+          setCheck(caseData, "business_existence", outcome, {
             confidence: nameMatch.confidence,
-            reason: "Active company found on Companies House",
+            reason,
             externalLookup: ext,
           });
-          setCheck(caseData, "legal_registration", "auto_verified", {
+          setCheck(caseData, "legal_registration", outcome, {
             confidence: nameMatch.confidence,
-            reason: "Registration number and legal name confirmed via register",
+            reason,
             externalLookup: ext,
           });
         } else {
@@ -156,7 +172,9 @@ export async function runVerificationEngine(
           });
           setCheck(caseData, "legal_registration", "document_checked_not_independent", {
             confidence: 0.7,
-            reason: "Register match; trading name needs consistency review",
+            reason: independentRegister
+              ? "Register confirmed; trading name needs consistency review"
+              : registerReasonFixture,
             externalLookup: ext,
           });
         }
@@ -168,68 +186,68 @@ export async function runVerificationEngine(
         if (dir.exact) {
           setCheck(caseData, "representative_authority", "document_checked_not_independent", {
             confidence: 0.82,
-            reason:
-              "Applicant matches a published director record — identity must still be confirmed separately",
-            note: "Director match is not sole proof of identity",
+            reason: independentRegister
+              ? "Applicant matches published director data — identity verified separately"
+              : "Fixture director match — not proof of platform user identity",
+            note: "Director listing does not alone prove identity",
+            externalLookup: ext,
           });
         } else if (dir.match) {
           setCheck(caseData, "representative_authority", "admin_review_required", {
             confidence: 0.55,
             reason: "Partial director name match — authority needs review",
+            externalLookup: ext,
           });
         } else {
           setCheck(caseData, "representative_authority", "further_info_required", {
             confidence: 0.2,
             reason: "Applicant not listed as director — provide authority evidence",
+            externalLookup: ext,
           });
         }
       }
     }
   } else if (req.tradingEvidenceRequired) {
-    const tradingDocs = caseData.documents.filter((d) =>
-      ["trading_invoice", "trading_contract", "hmrc_self_assessment", "partnership_agreement"].includes(
-        d.documentType,
-      ),
-    );
-    if (tradingDocs.length === 0) {
+    const bundle = scoreTradingEvidenceBundle(caseData.documents);
+    if (bundle.missingTypes.length > 0 && bundle.bestConfidence === 0) {
       setCheck(caseData, "trading_evidence", "further_info_required", {
         confidence: 0,
-        reason: "Upload trading or HMRC-style evidence",
+        reason:
+          "Provide HMRC Self Assessment metadata, a recent invoice, or a contract (UTR/full tax return not required)",
       });
       setCheck(caseData, "business_existence", "further_info_required", {
         confidence: 0,
         reason: "Pending trading evidence",
       });
     } else {
-      const best = tradingDocs.reduce((a, b) =>
-        a.processingConfidence >= b.processingConfidence ? a : b,
-      );
-      const hasFraud = best.flags.includes("suspected_fraud_signal");
+      const hasFraud = bundle.flags.includes("suspected_fraud_signal");
       const outcome: VerificationCheckOutcome = hasFraud
         ? "admin_review_required"
-        : best.processingConfidence >= 0.88
+        : bundle.bestConfidence >= 0.88
           ? "document_checked_not_independent"
-          : best.flags.includes("name_mismatch")
+          : bundle.flags.includes("name_mismatch")
             ? "admin_review_required"
-            : "document_checked_not_independent";
+            : bundle.bestConfidence >= 0.75
+              ? "document_checked_not_independent"
+              : "further_info_required";
 
       setCheck(caseData, "trading_evidence", outcome, {
-        confidence: best.processingConfidence,
+        confidence: bundle.bestConfidence,
         reason: hasFraud
-          ? "Conflicting document signals — manual review"
-          : "Document fields consistent with application (not independent HMRC confirmation)",
-        evidenceDocumentIds: [best.id],
+          ? "Conflicting document signals — flagged for administrator review (not auto-labelled fraud)"
+          : "Evidence checked locally — not independently verified by HMRC",
+        evidenceDocumentIds: bundle.documentIds,
       });
-      if (outcome === "admin_review_required") {
-        setCheck(caseData, "business_existence", "admin_review_required", {
-          confidence: best.processingConfidence,
-          reason: "Trading evidence under review",
+      if (outcome === "admin_review_required" || outcome === "further_info_required") {
+        setCheck(caseData, "business_existence", outcome, {
+          confidence: bundle.bestConfidence,
+          reason: "Trading evidence incomplete or under review",
         });
       } else {
         setCheck(caseData, "business_existence", "document_checked_not_independent", {
-          confidence: best.processingConfidence,
-          reason: "Genuine trading evidence supplied",
-          evidenceDocumentIds: [best.id],
+          confidence: bundle.bestConfidence,
+          reason: "Genuine trading evidence bundle recorded",
+          evidenceDocumentIds: bundle.documentIds,
         });
       }
     }
@@ -320,29 +338,32 @@ export async function runVerificationEngine(
     const ins = insDocs.reduce((a, b) =>
       a.uploadedAt >= b.uploadedAt ? a : b,
     );
-    if (ins.flags.includes("expired")) {
+    const validation = validateInsuranceCertificate(ins);
+    for (const f of validation.flags) if (!ins.flags.includes(f)) ins.flags.push(f);
+
+    if (validation.flags.includes("expired")) {
       setCheck(caseData, "insurance", "expired", {
         confidence: 0,
-        reason: "Policy expiry date has passed",
+        reason: "Policy expiry date has passed — Insurance Verified badge removed",
         evidenceDocumentIds: [ins.id],
       });
-    } else if (ins.flags.includes("suspected_fraud_signal")) {
+    } else if (!validation.complete) {
+      setCheck(caseData, "insurance", "further_info_required", {
+        confidence: ins.processingConfidence,
+        reason: `Incomplete certificate: missing ${validation.missingFields.join(", ")}`,
+        evidenceDocumentIds: [ins.id],
+      });
+    } else if (ins.flags.includes("suspected_fraud_signal") || validation.flags.includes("activities_unclear")) {
       setCheck(caseData, "insurance", "admin_review_required", {
         confidence: ins.processingConfidence,
-        reason: "Insurance document flagged for review",
-        evidenceDocumentIds: [ins.id],
-      });
-    } else if (ins.processingConfidence >= 0.9 && !ins.flags.includes("name_mismatch")) {
-      setCheck(caseData, "insurance", "document_checked_not_independent", {
-        confidence: ins.processingConfidence,
-        reason:
-          "Certificate validated locally — not independently verified with insurer (Insurance Verified badge needs stronger proof or admin sign-off)",
+        reason: "Insurance document flagged for administrator review",
         evidenceDocumentIds: [ins.id],
       });
     } else {
-      setCheck(caseData, "insurance", "admin_review_required", {
+      setCheck(caseData, "insurance", "document_checked_not_independent", {
         confidence: ins.processingConfidence,
-        reason: "Insurance certificate uncertain — administrator review",
+        reason:
+          "Certificate fields checked locally — Insurance Verified requires insurer confirmation or admin approval",
         evidenceDocumentIds: [ins.id],
       });
     }

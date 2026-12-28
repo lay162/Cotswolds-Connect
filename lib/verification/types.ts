@@ -27,6 +27,11 @@ export type VerificationCheckOutcome =
   | "expired"
   | "suspended_revoked";
 
+export type VerificationRegisterDataSource =
+  | "companies_house_api"
+  | "local_fixture"
+  | "unavailable";
+
 export type VerificationExternalLookup = {
   provider: string;
   requestedAt: string;
@@ -35,6 +40,9 @@ export type VerificationExternalLookup = {
   summary: string;
   /** Opaque provider payload id — not exposed publicly */
   providerRef?: string;
+  dataSource: VerificationRegisterDataSource;
+  httpStatus?: number;
+  registerOutcome?: "matched" | "not_found" | "invalid" | "error";
 };
 
 export type VerificationCheckRecord = {

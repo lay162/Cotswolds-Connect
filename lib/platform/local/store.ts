@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { syncAllBusinessBadgesFromVerificationCases } from "@/lib/verification/sync-badges";
 import { createInitialLocalStore } from "./seed";
 import type { PlatformStore } from "./types";
 
@@ -47,15 +48,7 @@ export function readLocalStore(): PlatformStore {
   if (!raw.notifications) raw.notifications = [];
   if (!raw.reviews) raw.reviews = [];
   if (!raw.verificationCases) raw.verificationCases = [];
-  for (const b of raw.businesses ?? []) {
-    if (b.badgeVerifiedBusiness === undefined) {
-      b.badgeVerifiedBusiness = b.verified === true;
-    }
-    if (b.badgeVerifiedOwner === undefined) {
-      b.badgeVerifiedOwner = b.verified === true;
-    }
-    if (b.badgeInsuranceVerified === undefined) b.badgeInsuranceVerified = false;
-  }
+  syncAllBusinessBadgesFromVerificationCases(raw);
   memoryStore = raw;
   return structuredClone(raw);
 }

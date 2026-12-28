@@ -52,6 +52,9 @@ export function processDocumentIntake(
   },
 ): DocumentProcessingResult {
   const fields = sortKeys(intake.fields);
+  for (const sensitive of ["utr", "unique_taxpayer_reference", "tax_return", "ni_number"]) {
+    delete fields[sensitive];
+  }
   const flags: string[] = [];
   const inconsistencies: string[] = [];
   let confidence = 0.65;

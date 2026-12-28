@@ -1,31 +1,30 @@
 # Business verification criteria (admin)
 
-> **Automated scheme:** Per-check outcomes, badges, and queues are documented in `docs/AUTOMATED_VERIFICATION_SCHEME.md`. This page covers legacy admin overrides and policy.
+> Full scheme: `docs/AUTOMATED_VERIFICATION_SCHEME.md`. Badges are **only** derived from verification cases.
 
-Verification is **independent** of ownership approval. Approving a claim or application **never** sets verified status.
+## Principles
 
-## When to verify
+1. **Ownership ≠ verification** — approving a claim or application never sets badges.
+2. **No legacy bypass** — direct “verify business” without a case and recorded reason is blocked.
+3. **One case per business** — no duplicate or conflicting cases.
+4. **Administrator overrides** — require a written reason; stored on the check and in `auditLog`.
+5. **Insurance Verified** — only when the insurance check is `auto_verified` (insurer confirmation or explicit admin setting after review), never from upload alone.
 
-Verify only when **all** are true:
+## When administrators act
 
-1. **Ownership** — `ownerUserId` is set and matches the approved claim or application.
-2. **Identity evidence** — Companies House, domain-email, or physical trading address checks recorded in the claim/application (admin-only fields).
-3. **Listing accuracy** — Business name, location, and categories match evidence.
-4. **No open fraud reports** — No unresolved reports against the business or owner account.
+- Conflicting documents, dissolved companies, or fraud **signals** (escalated as review, not auto-fraud).
+- `pending_external` when Companies House API is down or unset.
+- Appeals (`pending` → accepted/rejected with note).
+- Fixture-only register matches in local dev (cannot award Verified Business without API or admin grant).
 
-Mark **pending** when evidence is partial but promising (awaiting documents).
+## Revocation
 
-## When to revoke
+Use `/admin/verification` or “Revoke via scheme” with reason → all active checks `suspended_revoked`, badges cleared on sync.
 
-Revoke verification when:
-
-- Evidence was incorrect or misleading.
-- Business changes ownership without a new review.
-- Repeated community or customer reports upheld by moderation.
-- Listing used for spam, scams, or impersonation.
-
-Revocation sets `verified = false` and `verificationStatus = unverified`. Ownership may remain for the account to correct the profile.
+Revoke when identity, insurance, or authority is invalidated; misleading profile; repeated abuse.
 
 ## Public display
 
-The “Verified member” badge uses `isPubliclyVerified()` — requires owner linked, `verificationStatus === verified`, and `verified === true`.
+`isPubliclyVerified()` requires **Verified Business** and **Verified Owner** badges. Insurance is separate.
+
+See `/trust/verification` for resident-facing explanations (no government/HMRC endorsement).

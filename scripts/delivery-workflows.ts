@@ -1,7 +1,7 @@
 /**
  * End-to-end local store workflow smoke test (run: npx tsx scripts/delivery-workflows.ts)
  */
-import { readLocalStore } from "../lib/platform/local/store";
+import { readLocalStore, resetLocalStore } from "../lib/platform/local/store";
 import { createLead, updateLeadStatus } from "../lib/repositories/leads";
 import {
   createCommunityComment,
@@ -15,9 +15,12 @@ import {
 import { approveBusinessApplication } from "../lib/repositories/admin";
 import {
   approveBusinessClaim,
-  setBusinessVerification,
   submitBusinessClaim,
 } from "../lib/repositories/ownership";
+import {
+  adminGrantVerificationThroughScheme,
+  startOrUpdateVerificationIntake,
+} from "../lib/repositories/verification";
 import { createOffer, setOfferStatus } from "../lib/repositories/offers";
 import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
@@ -26,6 +29,7 @@ import { submitReview, setReviewStatus } from "../lib/repositories/reviews";
 import { upsertTownAdminNotes } from "../lib/repositories/admin";
 
 async function main() {
+resetLocalStore();
 const before = readLocalStore();
 const leadCount = before.leads.length;
 
@@ -116,7 +120,6 @@ const claim = await submitBusinessClaim({
   evidenceUrls: ["https://example.com/proof"],
 });
 await approveBusinessClaim(claim.id, "usr-admin");
-await setBusinessVerification("biz-campden-build", true, "usr-admin");
 
 const offer = await createOffer(
   {
@@ -177,7 +180,23 @@ const campden = after.businesses.find((b) => b.id === "biz-campden-build");
 if (campden?.ownerUserId !== "usr-resident") {
   throw new Error("Claim approval did not link owner");
 }
-if (!campden?.verified) throw new Error("Verification not applied");
+await startOrUpdateVerificationIntake({
+  businessId: "biz-campden-build",
+  applicantUserId: "usr-resident",
+  structure: "sole_trader",
+  tradingName: campden?.name ?? "Campden Build",
+  applicantLegalName: "Jordan Resident",
+  applicantEmail: "resident@demo.cotswoldsconnect.local",
+  primaryCategorySlug: campden?.categorySlugs[0],
+});
+await adminGrantVerificationThroughScheme({
+  businessId: "biz-campden-build",
+  actorUserId: "usr-admin",
+  reason: "Delivery workflow test grant via verification scheme",
+});
+if (!readLocalStore().businesses.find((b) => b.id === "biz-campden-build")?.verified) {
+  throw new Error("Verification scheme grant not applied");
+}
 const resident = after.users.find((u) => u.id === "usr-resident");
 if (resident?.businessId !== "biz-campden-build") {
   throw new Error("Resident user not linked to claimed business");

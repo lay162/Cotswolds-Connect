@@ -1,5 +1,21 @@
 import type { PrivateVerificationDocument, VerificationDocumentType } from "./types";
 
+export const EVIDENCE_STORAGE_MODE =
+  process.env.VERIFICATION_EVIDENCE_STORAGE === "production"
+    ? "production"
+    : "local_metadata_only";
+
+export const LOCAL_DEV_EVIDENCE_NOTICE =
+  "Local development stores document metadata in store.json only. Production requires encrypted private object storage, virus scanning, and access-controlled download URLs.";
+
+export const PRODUCTION_EVIDENCE_REQUIREMENTS = {
+  encryptionAtRest: true,
+  accessAudit: true,
+  retentionMonths: 24,
+  secureDeletion: true,
+  noPublicUrls: true,
+} as const;
+
 /**
  * Private evidence storage abstraction.
  * Local JSON stores metadata only; binary objects would live in encrypted object storage in production.
@@ -37,5 +53,5 @@ export function createDocumentRecord(input: {
 
 /** Production: delete blob + metadata after retention window */
 export function retentionNote(): string {
-  return "Local dev retains verification metadata in store.json only. Production requires encrypted object storage, retention policy (default 24 months after case closure), and secure deletion jobs.";
+  return `${LOCAL_DEV_EVIDENCE_NOTICE} Retention target: ${PRODUCTION_EVIDENCE_REQUIREMENTS.retentionMonths} months after case closure.`;
 }

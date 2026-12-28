@@ -1,3 +1,4 @@
+import { createEmptyChecks } from "@/lib/verification/types";
 import type { PlatformStore } from "./types";
 
 const IMG = {
@@ -139,13 +140,8 @@ export function createInitialLocalStore(): PlatformStore {
         galleryUrls: [IMG.cottage, IMG.market],
         openingHours: "Mon–Fri 8:00–17:30",
         membershipCode: "growth",
-        verified: true,
-        verificationStatus: "verified",
-        verificationCheckedAt: now.toISOString(),
-        verificationCheckedByUserId: "usr-admin",
-        badgeVerifiedBusiness: true,
-        badgeVerifiedOwner: true,
-        badgeInsuranceVerified: false,
+        verified: false,
+        verificationStatus: "unverified",
         ownerUserId: "usr-business",
         featured: true,
         status: "approved",
@@ -373,7 +369,49 @@ export function createInitialLocalStore(): PlatformStore {
     messages: [],
     notifications: [],
     reviews: [],
-    verificationCases: [],
+    verificationCases: [
+      {
+        id: "vcase-seed-plumbing",
+        businessId: "biz-cotswold-plumbing",
+        applicantUserId: "usr-business",
+        structure: "limited_company",
+        companyNumber: "12345678",
+        tradingName: "Cotswold Plumbing & Heating",
+        applicantLegalName: "James Wickham",
+        applicantEmail: "business@demo.cotswoldsconnect.local",
+        primaryCategorySlug: "plumbing",
+        checks: createEmptyChecks().map((c) => {
+          const grant = [
+            "business_existence",
+            "legal_registration",
+            "applicant_identity",
+            "representative_authority",
+          ].includes(c.checkId);
+          return grant
+            ? {
+                ...c,
+                outcome: "auto_verified" as const,
+                confidence: 0.95,
+                decidedByUserId: "usr-admin",
+                reason: "Demonstration seed — administrator confirmed after review",
+                lastRunAt: now.toISOString(),
+                history: [
+                  {
+                    at: now.toISOString(),
+                    outcome: "auto_verified" as const,
+                    note: "Seed",
+                    actorUserId: "usr-admin",
+                  },
+                ],
+              }
+            : c;
+        }),
+        documents: [],
+        appeals: [],
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
+    ],
     businessApplications: [
       {
         id: "bapp-seed-pending",

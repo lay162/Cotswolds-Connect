@@ -17,9 +17,12 @@ import {
   rejectBusinessClaim,
   requestBusinessClaimInfo,
   setBusinessApplicationInfoRequested,
-  setBusinessVerification,
   markBusinessVerificationPending,
 } from "@/lib/repositories/ownership";
+import {
+  adminGrantVerificationThroughScheme,
+  adminRevokeVerificationThroughScheme,
+} from "@/lib/repositories/verification";
 import { canAccessAdmin, canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import type { MembershipCode } from "@/lib/platform/local/types";
@@ -106,17 +109,35 @@ export async function requestBusinessAppInfoAction(applicationId: string, formDa
   revalidatePath("/admin");
 }
 
-export async function verifyBusinessAction(businessId: string) {
+export async function verifyBusinessAction(businessId: string, formData: FormData) {
   const user = await assertAdmin();
-  await setBusinessVerification(businessId, true, user.id);
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (reason.length < 10) return;
+  await adminGrantVerificationThroughScheme({
+    businessId,
+    actorUserId: user.id,
+    reason,
+  });
   revalidatePath("/admin");
+  revalidatePath("/admin/verification");
   revalidatePath("/business");
 }
 
-export async function revokeBusinessVerificationAction(businessId: string) {
+export async function revokeBusinessVerificationAction(
+  businessId: string,
+  formData: FormData,
+) {
   const user = await assertAdmin();
-  await setBusinessVerification(businessId, false, user.id);
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (reason.length < 10) return;
+  await adminRevokeVerificationThroughScheme({
+    businessId,
+    actorUserId: user.id,
+    reason,
+  });
   revalidatePath("/admin");
+  revalidatePath("/admin/verification");
+  revalidatePath("/business");
 }
 
 export async function markBusinessVerificationPendingAction(businessId: string) {

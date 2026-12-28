@@ -7,7 +7,9 @@
 | Geography (370 settlements) | Fully tested | CI geography audit |
 | Global search | Complete locally | `/search` |
 | Business apply / claim / verify | Fully tested | `test:journeys`, `test:ownership-security` |
-| **Automated verification scheme** | Fully tested | `test:verification-scheme`, `/admin/verification` |
+| **Automated verification scheme** | Fully tested | Single source of truth; legacy bypass removed |
+| Companies House live API | Complete locally | Free API key; fixtures labelled non-independent |
+| Verification evidence storage | Awaiting infrastructure | Metadata-only in local JSON |
 | Evidence privacy | Complete locally | Claims + verification cases excluded from catalog |
 | Pending offer edit | Complete locally | Dashboard edit forms |
 | Business profile (owner-only) | Fully tested | Actor required on updates |

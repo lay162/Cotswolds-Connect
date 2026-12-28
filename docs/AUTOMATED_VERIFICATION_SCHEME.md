@@ -1,75 +1,97 @@
 # Automated Business Verification Scheme
 
-Cotswolds Connect verifies businesses **automatically first**. Each check keeps its **own outcome** — we do not collapse results into a single status.
+## Source of truth
+
+- **Badges** on `PlatformBusiness` are written only by `syncAllBusinessBadgesFromVerificationCases()` from active `verificationCases[]`.
+- **Legacy direct verify** (`setBusinessVerification`) throws — administrators must use `/admin/verification` or “Approve via scheme” with a recorded reason.
+- **Ownership approval** never awards badges; it resets badge flags and clears verification workflow fields.
+- **One verification case per business** — duplicates are rejected at persist time.
 
 ## Per-check outcomes
 
+Each check keeps its own outcome (never collapsed):  
 `not_started` · `auto_verified` · `document_checked_not_independent` · `pending_external` · `further_info_required` · `admin_review_required` · `rejected` · `expired` · `suspended_revoked`
 
-## Check types
+## Public badges
 
-| Check | Purpose |
+| Badge | Meaning |
 |-------|---------|
-| `business_existence` | Trading entity appears genuine |
-| `legal_registration` | Register or partnership evidence |
-| `applicant_identity` | Person submitting evidence |
-| `representative_authority` | Right to manage the listing |
-| `trading_evidence` | Invoices / contracts / HMRC-style metadata |
-| `bank_account` | Optional supporting evidence |
-| `insurance` | Cover metadata and expiry |
+| Verified Business | Structure-specific existence + registration/trading checks pass (see badge rules). |
+| Verified Owner | Identity + authority checks pass. |
+| Insurance Verified | Insurance check outcome is **`auto_verified` only** (insurer API or administrator sets this after review). |
 
-## Public badges (independent)
+Resident-facing copy: `/trust/verification` and tooltips on profile badges. **Not government or HMRC endorsement.**
 
-- **Verified business** — existence + registration/trading rules for the structure met.
-- **Verified owner** — identity + authority checks met.
-- **Insurance verified** — insurance check `auto_verified`, or administrator sign-off after review (upload alone is never enough).
+## Companies House
 
-Badges are **not** government or HMRC approval.
+| Mode | `dataSource` | Badge impact |
+|------|----------------|---------------|
+| **Live API** (`COMPANIES_HOUSE_API_KEY` set) | `companies_house_api` | Active company + name match → `auto_verified` on register checks → can earn Verified Business badge. |
+| **Local fixtures** (no API key) | `local_fixture` | Outcomes are `document_checked_not_independent` with explicit “fixture simulation” reasons — **not independent verification**, no Verified Business badge from register alone. |
 
-## Business structures
+Implementation: `lib/verification/integrations/companies-house-api.ts` (official Public Data API shape). Every lookup records `requestedAt`, `completedAt`, `registerOutcome`, `httpStatus`, and `summary` on the check’s `externalLookup`.
 
-Requirements adapt via `lib/verification/structures.ts`:
+Director/PSC data never alone proves the logged-in user’s identity.
 
-- **Ltd** — Companies House number; register lookup drives existence/legal checks.
-- **Sole trader / self-employed** — trading + optional HMRC metadata; no Companies House requirement.
-- **Partnership** — partnership agreement metadata + trading evidence.
-- **Other** — fair route via trading evidence without unnecessary tax disclosure.
+## Sole trader & self-employed
 
-Sector-specific insurance expectations: `lib/verification/rules/insurance-requirements.ts` (recommended PLI for some trades only).
+Fair route without Companies House or UTR/full tax returns:
 
-## Official integrations
+- HMRC Self Assessment **metadata** (optional)
+- Invoices, contracts, partnership agreements
+- Optional bank excerpt (supporting)
+- Bundle scoring: `lib/verification/rules/trading-evidence.ts`
+- Outcomes are **document checked**, not HMRC-independent verification
 
-| Provider | Local behaviour | Production |
-|----------|-----------------|------------|
-| Companies House | `data/local/companies-house-fixtures.json` | Set `COMPANIES_HOUSE_API_KEY` and extend `lookupCompaniesHouse` |
-| HMRC | Not claimed as independent | No route unless an authorised API exists |
-| Open banking | Not connected | Hook in `bank_account` check when approved |
-| Insurer verification | Certificate field validation only | Insurer API when available |
+## Insurance
 
-Director/PSC data **does not** automatically prove the logged-in user's identity.
+- Required metadata: insurer, policyholder, type, activities, cover dates (`lib/verification/rules/insurance-certificate.ts`)
+- Expired / incomplete / inconsistent → `expired`, `further_info_required`, or `admin_review_required`
+- Upload or extraction **never** awards Insurance Verified badge
+- Future hooks: `insurerVerificationHooks[]` in `insurance-certificate.ts`
 
-## Document processing
+Sector expectations: `lib/verification/rules/insurance-requirements.ts` (PLI recommended for some trades only).
 
-Applicants enter **structured metadata** locally (no insecure public file upload). Production uses `private://verification/...` storage refs via `lib/verification/evidence-store.ts`.
+## Decision engine
 
-Pipeline: `lib/verification/documents/process.ts` — consistency checks, confidence scores (capped below conclusive proof), duplicate hashing, fraud signals → `admin_review_required`.
+`lib/verification/engine.ts`
 
-## Privacy
+- Independent register evidence → `auto_verified` (API only)
+- Incomplete → `further_info_required`
+- Conflicts / fraud signals → `admin_review_required` (not automatic “fraud” label)
+- Expiry → `expired` and badge removal on sync
+- Appeals: `submitVerificationAppeal` / `resolveVerificationAppeal`
+- Confidence scores cap below conclusive authenticity; administrators override with audit
 
-- Cases and documents live in `verificationCases[]` — **never** in the public catalog bundle.
-- Access: `lib/verification/evidence-access.ts` (owner + administrators).
-- Evidence access logged in `auditLog`.
-- See `retentionNote()` in evidence-store for production retention/deletion.
+## Evidence storage
 
-## Appeals
+| Environment | Behaviour |
+|-------------|-----------|
+| **Local JSON** | Metadata + `private://` refs only — `EVIDENCE_STORAGE_MODE=local_metadata_only` |
+| **Production (awaiting)** | Encrypted object storage, retention (~24 months), secure deletion, access audit — see `lib/verification/evidence-store.ts` |
 
-Owners submit appeals per check; administrators resolve with audit trail (`submitVerificationAppeal`, `resolveVerificationAppeal`).
+No public document upload routes.
 
-## UI
+## UI & admin
 
-- Owner: `/dashboard/verification`
-- Admin queues: `/admin/verification`
+- Owners: `/dashboard/verification`
+- Administrators: `/admin/verification` (queues + per-check override)
+- Legacy admin table: “Approve via scheme” requires reason text
+
+## Implementation status
+
+| Capability | Status |
+|------------|--------|
+| Per-check engine + cases | **Implemented** (local JSON) |
+| Companies House fixtures | **Simulated locally** |
+| Companies House live API client | **Implemented** (activates with free API key; no cost in repo) |
+| HMRC / insurer independent verify | **Awaiting authorised integrations** |
+| Encrypted blob storage | **Awaiting production infrastructure** |
+| Open banking | **Architecture only** |
 
 ## Tests
 
-`npm run test:verification-scheme` after `node scripts/ci-prepare-local-store.mjs`.
+After `node scripts/ci-prepare-local-store.mjs`:
+
+- `npm run test:verification-scheme`
+- `npm run test:ownership-security` (includes legacy bypass attempt)

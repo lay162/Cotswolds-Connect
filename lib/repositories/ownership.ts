@@ -310,42 +310,19 @@ export async function linkApplicantToNewBusiness(
   });
 }
 
+/**
+ * @deprecated Badges are derived only from verification cases.
+ * Use `adminGrantVerificationThroughScheme` / `adminRevokeVerificationThroughScheme`.
+ */
 export async function setBusinessVerification(
   businessId: string,
-  verify: boolean,
-  actorUserId?: string,
+  _verify: boolean,
+  _actorUserId?: string,
 ): Promise<void> {
-  if (!usesLocalDatabase()) return;
-  const now = new Date().toISOString();
-  await updateLocalStore((s) => {
-    const b = s.businesses.find((x) => x.id === businessId);
-    if (!b) return;
-    if (!b.ownerUserId) {
-      throw new Error("Cannot verify a business without an approved owner");
-    }
-    if (verify) {
-      b.verificationStatus = "verified";
-      b.verified = true;
-      b.badgeVerifiedBusiness = true;
-      b.badgeVerifiedOwner = true;
-      b.verificationCheckedAt = now;
-      b.verificationCheckedByUserId = actorUserId;
-    } else {
-      b.verificationStatus = "unverified";
-      b.verified = false;
-      b.badgeVerifiedBusiness = false;
-      b.badgeVerifiedOwner = false;
-      b.badgeInsuranceVerified = false;
-      b.verificationCheckedAt = now;
-      b.verificationCheckedByUserId = actorUserId;
-    }
-  });
-  await logAudit({
-    actorUserId,
-    action: verify ? "business_verified" : "business_verification_revoked",
-    entity: "business",
-    entityId: businessId,
-  });
+  void businessId;
+  throw new Error(
+    "Direct verification bypass removed. Badges must flow from the verification engine (/admin/verification).",
+  );
 }
 
 export async function markBusinessVerificationPending(

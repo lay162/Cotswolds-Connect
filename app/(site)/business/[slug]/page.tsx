@@ -54,6 +54,12 @@ export default async function BusinessProfilePage({ params }: Props) {
             <h1 className="font-heading text-3xl font-semibold md:text-4xl">{business.name}</h1>
             {business.isSample && <SampleBadge />}
             <VerificationBadges business={business} />
+            <Link
+              href="/trust/verification"
+              className="text-xs text-muted-foreground underline"
+            >
+              What verification means
+            </Link>
           </div>
           <p className="mt-2 text-lg text-muted-foreground">{business.tagline}</p>
           <p className="mt-2 text-sm text-muted-foreground">

@@ -1,8 +1,12 @@
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
-import type { PlatformBusiness, PlatformUser } from "@/lib/platform/local/types";
+import type { PlatformUser } from "@/lib/platform/local/types";
+import { STRUCTURE_REQUIREMENTS } from "@/lib/verification/structures";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { assertCanAccessVerificationCase } from "@/lib/verification/evidence-access";
-import { applyBadgesToBusiness, computePublicBadges } from "@/lib/verification/badges";
+import {
+  assertNoDuplicateVerificationCases,
+  syncAllBusinessBadgesFromVerificationCases,
+} from "@/lib/verification/sync-badges";
 import {
   createVerificationCase,
   ingestDocument,
@@ -17,24 +21,6 @@ import type {
   VerificationCheckOutcome,
 } from "@/lib/verification/types";
 
-function syncBusinessFromCase(caseData: BusinessVerificationCase, businesses: PlatformBusiness[]) {
-  const badges = computePublicBadges(caseData);
-  const b = businesses.find((x) => x.id === caseData.businessId);
-  if (!b) return;
-  applyBadgesToBusiness(b, badges);
-  b.verificationCheckedAt = caseData.updatedAt;
-  const pending = caseData.checks.some((c) =>
-    [
-      "further_info_required",
-      "admin_review_required",
-      "pending_external",
-    ].includes(c.outcome),
-  );
-  if (pending && !badges.verifiedBusiness && !badges.verifiedOwner) {
-    b.verificationStatus = "pending";
-    b.verified = false;
-  }
-}
 
 export async function listVerificationCasesForAdmin(): Promise<BusinessVerificationCase[]> {
   if (!usesLocalDatabase()) return [];
@@ -75,10 +61,11 @@ export async function startOrUpdateVerificationIntake(input: {
   }
   const existing = await getVerificationCaseForBusiness(input.businessId);
   let caseData: BusinessVerificationCase;
-  if (existing && existing.applicantUserId === input.applicantUserId) {
+  if (existing) {
+    if (existing.applicantUserId !== input.applicantUserId) {
+      throw new Error("A verification case already exists for this business");
+    }
     caseData = { ...existing, ...input, updatedAt: new Date().toISOString() };
-  } else if (existing) {
-    throw new Error("A verification case already exists for this business");
   } else {
     caseData = createVerificationCase({
       id: `vcase-${Date.now()}`,
@@ -140,10 +127,17 @@ async function persistCase(
   auditAction: string,
 ) {
   await updateLocalStore((s) => {
+    const others = s.verificationCases.filter(
+      (c) => c.businessId === caseData.businessId && c.id !== caseData.id,
+    );
+    if (others.length > 0) {
+      throw new Error("Conflicting verification case — one case per business");
+    }
     const idx = s.verificationCases.findIndex((c) => c.id === caseData.id);
     if (idx >= 0) s.verificationCases[idx] = caseData;
     else s.verificationCases.push(caseData);
-    syncBusinessFromCase(caseData, s.businesses);
+    assertNoDuplicateVerificationCases(s);
+    syncAllBusinessBadgesFromVerificationCases(s);
   });
   await logAudit({
     actorUserId,
@@ -297,4 +291,69 @@ export function listCasesByQueue(
     default:
       return cases;
   }
+}
+
+export async function adminGrantVerificationThroughScheme(input: {
+  businessId: string;
+  actorUserId: string;
+  reason: string;
+}): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const caseData = await getVerificationCaseForBusiness(input.businessId);
+  if (!caseData) {
+    throw new Error("Create a verification case before administrator approval");
+  }
+  const req = STRUCTURE_REQUIREMENTS[caseData.structure];
+  const checkIds = [
+    ...req.checksRequiredForBusinessBadge,
+    ...req.checksRequiredForOwnerBadge,
+  ];
+  const now = new Date().toISOString();
+  for (const checkId of checkIds) {
+    const check = caseData.checks.find((c) => c.checkId === checkId);
+    if (!check) continue;
+    check.outcome = "auto_verified";
+    check.confidence = 0.95;
+    check.reason = input.reason;
+    check.decidedByUserId = input.actorUserId;
+    check.adminOverrideReason = input.reason;
+    check.lastRunAt = now;
+    check.history.push({
+      at: now,
+      outcome: "auto_verified",
+      note: input.reason,
+      actorUserId: input.actorUserId,
+    });
+  }
+  caseData.updatedAt = now;
+  await persistCase(caseData, input.actorUserId, "verification_admin_grant_scheme");
+}
+
+export async function adminRevokeVerificationThroughScheme(input: {
+  businessId: string;
+  actorUserId: string;
+  reason: string;
+}): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const caseData = await getVerificationCaseForBusiness(input.businessId);
+  if (!caseData) {
+    throw new Error("No verification case to revoke");
+  }
+  const now = new Date().toISOString();
+  for (const check of caseData.checks) {
+    if (check.outcome === "not_started") continue;
+    check.outcome = "suspended_revoked";
+    check.reason = input.reason;
+    check.decidedByUserId = input.actorUserId;
+    check.adminOverrideReason = input.reason;
+    check.lastRunAt = now;
+    check.history.push({
+      at: now,
+      outcome: "suspended_revoked",
+      note: input.reason,
+      actorUserId: input.actorUserId,
+    });
+  }
+  caseData.updatedAt = now;
+  await persistCase(caseData, input.actorUserId, "verification_admin_revoke_scheme");
 }

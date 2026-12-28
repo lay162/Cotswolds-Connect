@@ -12,6 +12,7 @@
     "test:search": "npx --yes tsx scripts/test-search.ts",
     "test:notification-preferences": "npx --yes tsx scripts/test-notification-preferences.ts",
     "test:regional-admin": "npx --yes tsx scripts/test-regional-admin.ts",
+    "test:regional-security": "npx --yes tsx scripts/test-regional-security.ts",
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
     "build": "next build",

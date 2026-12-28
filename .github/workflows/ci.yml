@@ -57,6 +57,9 @@ jobs:
       - name: Regional admin tests
         run: npm run test:regional-admin
 
+      - name: Regional security tests
+        run: npm run test:regional-security
+
       - name: Verification scheme tests
         run: npm run test:verification-scheme
 

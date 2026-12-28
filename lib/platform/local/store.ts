@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { syncAllBusinessBadgesFromVerificationCases } from "@/lib/verification/sync-badges";
+import { backfillAuditLogRegionSlugs } from "@/lib/admin/audit-region-backfill";
 import { auditRegionSlugForCounty, countySlugForTown } from "@/lib/admin/regions";
 import { auditStateSnapshot, sanitizeAuditDetail } from "@/lib/admin/audit-sanitize";
 import { createInitialLocalStore } from "./seed";
@@ -71,6 +72,9 @@ export function readLocalStore(): PlatformStore {
   if (!raw.reviews) raw.reviews = [];
   if (!raw.verificationCases) raw.verificationCases = [];
   syncAllBusinessBadgesFromVerificationCases(raw);
+  if (backfillAuditLogRegionSlugs(raw) > 0) {
+    writeFileSync(STORE_PATH, JSON.stringify(raw, null, 2), "utf8");
+  }
   memoryStore = raw;
   return structuredClone(raw);
 }
@@ -90,12 +94,14 @@ export async function updateLocalStore(
 ): Promise<PlatformStore> {
   const store = readLocalStore();
   fn(store);
+  backfillAuditLogRegionSlugs(store);
   await writeLocalStore(store);
   return store;
 }
 
 export function resetLocalStore(): PlatformStore {
   const seed = createInitialLocalStore();
+  backfillAuditLogRegionSlugs(seed);
   memoryStore = seed;
   ensureDir();
   writeFileSync(STORE_PATH, JSON.stringify(seed, null, 2), "utf8");

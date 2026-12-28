@@ -14,6 +14,8 @@ export type AuditLogSearchParams = {
   from?: string;
   to?: string;
   limit?: number;
+  /** Ignored — regional scope is always derived from the signed-in administrator, never request params. */
+  regionSlug?: string;
 };
 
 function sanitiseEntry(entry: AuditLogEntry): AuditLogEntry {

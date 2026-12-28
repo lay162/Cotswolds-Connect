@@ -170,7 +170,7 @@ The product is **not** production-complete: hosted builds without `ALLOW_LOCAL_D
 |-------|--------|
 | `/admin/audit` search/filter | **A** |
 | Append-only; single `logAudit` path with redaction | **A** |
-| Regional filter on `regionSlug` | **B** — pre-P3 rows may lack `regionSlug` |
+| Regional filter on `regionSlug` | **A** — backfill when entity geography is known (`audit-region-backfill`); national rows unchanged |
 | Membership change before/after snapshots | **A** — tier assign |
 
 ---
@@ -292,7 +292,7 @@ All run locally after audit prep:
 ### P1 (local-stage hardening)
 
 1. Add **`test:schemas`** to CI.
-2. **Legacy audit rows** without `regionSlug` — optional backfill for regional admins.
+2. ~~**Legacy audit rows** without `regionSlug`~~ — addressed via reliable backfill (national/store rows remain without region).
 3. **Property listing workflow** — submit/moderate (currently **D**).
 4. **Browser E2E** (Playwright) for critical journeys — smoke was manual/subagent.
 5. Resolve **cacheComponents** dev warnings on `/` and `/search` (quality, not functional blockers).

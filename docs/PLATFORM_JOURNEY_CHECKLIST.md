@@ -55,6 +55,7 @@ npm run test:journeys
 npm run test:search
 npm run test:notification-preferences
 npm run test:regional-admin
+npm run test:regional-security
 npm run test:founding-integrity
 npm run test:auth-security
 npm run test:ownership-security

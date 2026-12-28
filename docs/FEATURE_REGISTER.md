@@ -15,7 +15,7 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
-| CI pipelines | **A** | build, lint, journeys, search, notifications, regional, verification |
+| CI pipelines | **A** | build, lint, journeys, search, notifications, regional + security, verification |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
 | Hosted browse-only catalog | **A** | Bundled seed; privileged routes disabled in prod build |
 | JSON schema validation script | **B** | `test:schemas` — not yet in CI |
@@ -84,7 +84,7 @@
 | Review response moderation | **A** | |
 | Founding workflow | **A** | |
 | Regional admin (county regions) | **A** | `test:regional-admin` |
-| Audit log search UI | **A** | `/admin/audit` |
+| Audit log search UI | **A** | `/admin/audit`; historical `regionSlug` backfill when entity geo is known |
 | Platform analytics | **A** | `/admin/analytics` |
 | Regional admin assignment | **A** | Super: `/admin/regions` |
 
@@ -106,6 +106,7 @@
 - `npm run test:search`
 - `npm run test:notification-preferences`
 - `npm run test:regional-admin`
+- `npm run test:regional-security`
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`

@@ -3,6 +3,7 @@
 **Date:** 28 December 2026  
 **Standard:** Real browser journeys; screenshots from the running app.  
 **Status:** **Formally accepted and closed (28 Dec 2026).** Do not reopen C4 without new approval.  
+**Owner acceptance:** Recorded from the owner message that opened with **“C4 FORMAL ACCEPTANCE”** (28 Dec 2026), authorising closure before C5 — not inferred from this evidence file alone.  
 **Implementation commits:** `fd5cf6542f99ab54eb5bc7729e837a3616e5a336` (initial C4), `5dcf41d23793b3e1acb6fcc6f51779beff1a6aa4` (targeted completion Playwright), `073ec8b5cdc79c55b986d63fcf0e5896d2d8d118` (evidence hash)  
 **Prior stages:** C1–C3 formally accepted. **C5+ proceed separately.**
 

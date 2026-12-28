@@ -1,7 +1,7 @@
 # Stage C5 — responsive, accessibility & mobile shell evidence
 
 **Date:** 28 December 2026  
-**Status:** **Complete — awaiting your review before C6.**  
+**Status:** **Implementation complete — independent review performed 28 Dec 2026; formal owner acceptance pending.**  
 **Implementation commit:** `33e43fab188aa0e468e7939696382a288d2784bb`  
 **C4:** Formally accepted and closed. **C6+ not started.**
 
@@ -43,6 +43,7 @@ npm run test:e2e:c5
 | Command | Result |
 |---------|--------|
 | `npm run test:e2e:c4` | **34/34 passed** (after C5 layout change) |
+| `npm run test:e2e:c3` | **20/20 passed** |
 
 ## Mobile / PWA architecture (investigation summary)
 

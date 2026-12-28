@@ -1,34 +1,97 @@
 # Feature register
 
-**Statuses:** `Not started` · `In progress` · `Complete locally` · `Awaiting database` · `Fully tested`
+**Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
+**Platform audit:** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md`  
+**Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Geography (370 settlements) | Fully tested | CI geography audit |
-| Global search | Complete locally | `/search` |
-| Business apply / claim / verify | Fully tested | `test:journeys`, `test:ownership-security` |
-| **Automated verification scheme** | Fully tested | `test:verification-audit` + scheme/security suites |
-| Companies House live API | Complete locally | Free API key; fixtures labelled non-independent |
-| Verification evidence storage | Awaiting infrastructure | Metadata-only in local JSON |
-| Evidence privacy | Complete locally | Claims + verification cases excluded from catalog |
-| Pending offer edit | Complete locally | Dashboard edit forms |
-| Business profile (owner-only) | Fully tested | Actor required on updates |
-| Offers & events dashboards | Fully tested | Status groups + moderation |
-| **News editorial** | Fully tested | Submit → pending → publish/reject |
-| **Lead reassignment** | Complete locally | Admin form + audit on inbox |
-| **Lead access control** | Fully tested | Status updates require assignment |
-| **Messaging** | Complete locally | Threads + replies + notifications |
-| **Notifications** | Complete locally | `/account/notifications` |
-| **Reviews** | Fully tested | Submit → mod → publish; one per user |
-| Community engagement | Fully tested | Prior phase |
-| Messaging prefs / email | Not started | In-app only |
-| News expiry at runtime | Complete locally | Published items hidden after `expiresAt` |
-| Supabase / Auth production | Awaiting database | |
-| Playwright E2E | Not started | Script tests cover store workflows |
+**Status codes:** `A` Fully local + tested · `B` Partial · `C` UI/demo/seed · `D` Not started · `E` External/infra
 
-## Automated tests
+---
+
+## Foundation
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Geography (370 settlements) | **A** | CI `audit:geography` |
+| CI pipelines | **A** | build, lint, journeys, verification audit |
+| Local JSON store + repositories | **A** | `usesLocalDatabase()` |
+| Hosted browse-only catalog | **A** | Bundled seed; no writes |
+| Supabase / production auth | **E** | Spec only |
+| Stripe / payments | **E** | |
+
+## Trust (frozen)
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Automated verification scheme | **A** | Do not extend |
+| Companies House API client | **A** | Key optional |
+| Verification evidence files | **E** | Metadata only |
+
+## Residents & visitors
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Directory, towns, content browse | **A/C** | Sample businesses labelled |
+| Service enquiries (leads) | **A** | `test:local`, journeys |
+| Global search | **B** | No jobs/offers/property |
+| Join / resident signup | **B** | Audit-only locally |
+| Login (local) | **B** | Seed emails |
+| Account profile edit | **D** | Read-only UI |
+| Message business UI | **D** | Action exists |
+| My enquiries | **D** | |
+| Reviews submit/read | **A** | |
+
+## Businesses
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Apply / claim / dashboard | **A** | |
+| Leads inbox | **A** | |
+| Offers & events | **A** | |
+| News submit (owner/contrib) | **A** | |
+| Messaging replies | **B** | |
+| Review responses UI | **B** | Repo only |
+| Jobs / property submit | **D** | Read seed only |
+| Membership self-serve | **D** | |
+
+## Founding
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Apply form | **A** | |
+| Admin decision + slots | **D** | List UI only |
+
+## Community
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Posts, comments, reactions, reports | **A** | |
+| Polls / groups | **D** | |
+
+## Admin & moderator
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| Admin + moderation hub | **A** | |
+| Verification dashboard | **A** | Frozen |
+| Lead reassignment | **A** | |
+| Founding workflow | **D** | |
+| Regional admin UI | **D** | |
+
+## Notifications & email
+
+| Feature | Code | Notes |
+|---------|------|-------|
+| In-app notifications | **B** | |
+| Email / prefs | **E/D** | |
+
+---
+
+## Automated tests (regression)
 
 - `npm run test:local`
 - `npm run test:journeys`
 - `npm run test:ownership-security`
+- `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`
+- `npm run build`

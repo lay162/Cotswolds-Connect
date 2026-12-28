@@ -4,6 +4,9 @@
 **Single app:** one responsive Next.js site (desktop, tablet, mobile).  
 **Database:** not connected yet — all work below prepares integration without live Supabase.
 
+> **Current platform audit & priorities:** see `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` and `docs/PLATFORM_ROADMAP_PRIORITISED.md`.  
+> **Verification scheme:** frozen — `docs/VERIFICATION_FREEZE.md`.
+
 Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/Auth
 
 ---

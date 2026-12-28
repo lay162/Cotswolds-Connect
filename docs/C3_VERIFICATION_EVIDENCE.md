@@ -12,7 +12,7 @@
 | `0c8596ae7effdd756be446628dfaffc1f95d1c6c` | C3 features (users directory, hub filters, labels) |
 | `82c53e7` / `cb82071` | Initial C3 Playwright + evidence doc |
 | `3a631e65b1ff97754747f8e064aa73e8fff38c16` | Pagination seed, final pass tests, `PLAYWRIGHT_E2E` store read, tablet + admin actions |
-| *(this push)* | Verification-admin scope enforcement, plan-price UI feedback, Oxfordshire sample case, `c3-verification-pricing.spec.ts` |
+| `46a1e6e504367264923f8c1af9e27ac4ef0de4a0` | Verification-admin scope enforcement, plan-price UI feedback, Oxfordshire sample case, `c3-verification-pricing.spec.ts` |
 
 ## Playwright — commands and results
 

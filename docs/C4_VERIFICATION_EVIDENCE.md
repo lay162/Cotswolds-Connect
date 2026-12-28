@@ -3,6 +3,7 @@
 **Date:** 28 December 2026  
 **Standard:** Real browser journeys; screenshots from the running app.  
 **Status:** **Complete — awaiting your review before C5.**  
+**Implementation commit:** `fd5cf6542f99ab54eb5bc7729e837a3616e5a336`  
 **Prior stages:** C1–C3 formally accepted. C5+ not started.
 
 ## Scope (programme)

@@ -81,5 +81,5 @@ jobs:
       - name: Install Playwright (Chromium)
         run: npx playwright install chromium --with-deps
 
-      - name: Playwright E2E smoke
+      - name: Playwright E2E (C2 smoke + C3 admin verification)
         run: npm run test:e2e

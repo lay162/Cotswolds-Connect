@@ -276,7 +276,10 @@ Order matches your required priority stack.
 
 **C2 sign-off verification (Dec 2026):** Shared `computeAttentionCounts` / section headers use the same pending + `info_requested` rules; `npm run store:reset` + `docs/LOCAL_DEV_SEED.md`; `test:seed-demo`, `test:c2-signoff`, `test:e2e` (Playwright).
 
-**Master completion programme** authorised after `cc572ed` — stages **C3–C7** completed in `0c8596ae7effdd756be446628dfaffc1f95d1c6c` (see `docs/PRODUCT_HANDOVER.md`).
+**Master completion programme** authorised after `cc572ed`.  
+**C3 implementation:** `0c8596ae7effdd756be446628dfaffc1f95d1c6c`.  
+**C3 browser verification:** `docs/C3_VERIFICATION_EVIDENCE.md` + `npm run test:e2e:c3` (not formal sign-off until you review screenshots).  
+**C4–C7:** code/docs landed in `0c8596a` but **not** verified to the evidence standard yet — do not treat as accepted.
 
 ### Remaining work register (consolidated)
 

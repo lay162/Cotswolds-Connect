@@ -89,4 +89,5 @@ export async function updateOfferAction(offerId: string, formData: FormData) {
   );
   revalidatePath("/dashboard/offers");
   revalidatePath("/admin");
+  revalidatePath("/offers");
 }

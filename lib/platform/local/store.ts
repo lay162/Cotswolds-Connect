@@ -37,6 +37,15 @@ export function readLocalStore(): PlatformStore {
     if (!o.createdAt) o.createdAt = raw.updatedAt ?? new Date().toISOString();
     if (!o.updatedAt) o.updatedAt = o.createdAt;
   }
+  for (const n of raw.news ?? []) {
+    if (!n.status) n.status = "published";
+    if (!n.createdAt) n.createdAt = n.publishedAt ?? raw.updatedAt;
+    if (!n.updatedAt) n.updatedAt = n.createdAt;
+  }
+  if (!raw.messageThreads) raw.messageThreads = [];
+  if (!raw.messages) raw.messages = [];
+  if (!raw.notifications) raw.notifications = [];
+  if (!raw.reviews) raw.reviews = [];
   memoryStore = raw;
   return structuredClone(raw);
 }

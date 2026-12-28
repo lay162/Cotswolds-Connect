@@ -20,6 +20,15 @@ export async function getLeadById(id: string): Promise<PlatformLead | null> {
   return readLocalStore().leads.find((l) => l.id === id) ?? null;
 }
 
+export async function getLeadForBusiness(
+  leadId: string,
+  businessId: string,
+): Promise<PlatformLead | null> {
+  const lead = await getLeadById(leadId);
+  if (!lead || !lead.assignedBusinessIds.includes(businessId)) return null;
+  return lead;
+}
+
 export async function listLeadsForBusiness(
   businessId: string,
 ): Promise<PlatformLead[]> {
@@ -92,19 +101,60 @@ export async function createLead(input: CreateLeadInput): Promise<PlatformLead> 
   return lead;
 }
 
-export async function updateLeadStatus(
+export async function reassignLead(
   leadId: string,
-  status: PlatformLead["status"],
+  businessIds: string[],
   actorUserId?: string,
 ): Promise<void> {
   if (!usesLocalDatabase()) return;
   const now = new Date().toISOString();
+  const store = readLocalStore();
+  for (const id of businessIds) {
+    const biz = store.businesses.find((b) => b.id === id);
+    if (!biz || biz.status !== "approved") {
+      throw new Error(`Invalid business: ${id}`);
+    }
+  }
   await updateLocalStore((s) => {
     const lead = s.leads.find((l) => l.id === leadId);
-    if (!lead) return;
-    lead.status = status;
+    if (!lead) throw new Error("Lead not found");
+    lead.assignedBusinessIds = businessIds;
+    lead.status = businessIds.length ? "assigned" : "new";
     lead.updatedAt = now;
-    lead.audit.push({ at: now, action: `status:${status}`, byUserId: actorUserId });
+    lead.audit.push({
+      at: now,
+      action: `reassigned:${businessIds.join(",")}`,
+      byUserId: actorUserId,
+    });
+  });
+  await logAudit({
+    actorUserId,
+    action: "lead_reassigned",
+    entity: "lead",
+    entityId: leadId,
+    detail: businessIds.join(","),
+  });
+}
+
+export async function updateLeadStatus(
+  leadId: string,
+  status: PlatformLead["status"],
+  actorUserId?: string,
+  opts?: { businessId?: string },
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  const lead = await getLeadById(leadId);
+  if (!lead) throw new Error("Lead not found");
+  if (opts?.businessId && !lead.assignedBusinessIds.includes(opts.businessId)) {
+    throw new Error("Forbidden");
+  }
+  const now = new Date().toISOString();
+  await updateLocalStore((s) => {
+    const row = s.leads.find((l) => l.id === leadId);
+    if (!row) return;
+    row.status = status;
+    row.updatedAt = now;
+    row.audit.push({ at: now, action: `status:${status}`, byUserId: actorUserId });
   });
   await logAudit({
     actorUserId,

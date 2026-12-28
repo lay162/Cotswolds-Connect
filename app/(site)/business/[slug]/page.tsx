@@ -5,9 +5,12 @@ import { SampleBadge } from "@/components/shared/sample-badge";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/link-button";
 import { getBusinessBySlug, listCategories } from "@/lib/repositories";
+import { listPublishedReviewsForBusiness } from "@/lib/repositories/reviews";
+import { ReviewSubmitForm } from "@/components/reviews/review-submit-form";
+import { getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { formatTownLabel } from "@/lib/format/town";
 import { isPubliclyVerified } from "@/lib/platform/business-ownership";
-import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,7 +25,11 @@ export default async function BusinessProfilePage({ params }: Props) {
   const business = await getBusinessBySlug(slug);
   if (!business) notFound();
 
-  const categories = await listCategories();
+  const [categories, reviews, user] = await Promise.all([
+    listCategories(),
+    listPublishedReviewsForBusiness(business.id),
+    getCurrentUser(),
+  ]);
   const catNames = business.categorySlugs
     .map((s) => categories.find((c) => c.slug === s)?.name ?? s)
     .join(", ");
@@ -113,6 +120,30 @@ export default async function BusinessProfilePage({ params }: Props) {
           ))}
         </div>
       )}
+      <section className="mt-12">
+        <h2 className="font-heading text-xl font-semibold">Reviews</h2>
+        {reviews.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No published reviews yet.</p>
+        ) : (
+          <ul className="mt-4 space-y-4">
+            {reviews.map((r) => (
+              <li key={r.id} className="rounded-xl border p-4 text-sm">
+                <p className="font-medium">{r.rating} / 5</p>
+                <p className="mt-2 whitespace-pre-wrap">{r.body}</p>
+                {r.businessResponse && (
+                  <p className="mt-3 border-l-2 pl-3 text-muted-foreground">
+                    Business response: {r.businessResponse}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {localDevAuthEnabled() && user && user.businessId !== business.id && (
+          <ReviewSubmitForm businessId={business.id} />
+        )}
+      </section>
+
       <p className="mt-10">
         <Link href="/business" className="text-sm text-primary hover:underline">
           ← Back to directory

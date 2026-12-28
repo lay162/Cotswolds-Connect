@@ -29,6 +29,10 @@ function linkUserToBusinessInStore(
   user.businessId = businessId;
   user.role = "business_owner";
   business.ownerUserId = userId;
+  business.verified = false;
+  business.verificationStatus = "unverified";
+  business.verificationCheckedAt = undefined;
+  business.verificationCheckedByUserId = undefined;
 }
 
 export async function findSimilarBusinesses(
@@ -47,10 +51,36 @@ export async function findSimilarBusinesses(
   });
 }
 
-export async function listBusinessClaims(): Promise<BusinessClaim[]> {
+/** Full evidence — admin moderation only (never expose via public catalog reads). */
+export async function listBusinessClaimsForAdmin(): Promise<BusinessClaim[]> {
   if (!usesLocalDatabase()) return [];
   return readLocalStore()
     .businessClaims.slice()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** @deprecated Use listBusinessClaimsForAdmin — kept for admin imports */
+export async function listBusinessClaims(): Promise<BusinessClaim[]> {
+  return listBusinessClaimsForAdmin();
+}
+
+export async function listBusinessClaimsForUser(userId: string): Promise<BusinessClaim[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .businessClaims.filter((c) => c.applicantUserId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listBusinessApplicationsForUser(
+  userId: string,
+  email: string,
+): Promise<BusinessApplication[]> {
+  if (!usesLocalDatabase()) return [];
+  const lower = email.toLowerCase();
+  return readLocalStore()
+    .businessApplications.filter(
+      (a) => a.applicantUserId === userId || a.email.toLowerCase() === lower,
+    )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -84,6 +114,7 @@ export async function submitBusinessClaim(input: {
   const openConflict = store.businessClaims.some(
     (c) =>
       c.businessId === input.businessId &&
+      c.applicantUserId !== input.applicantUserId &&
       (c.status === "pending" || c.status === "info_requested"),
   );
   if (openConflict) {
@@ -153,12 +184,29 @@ export async function approveBusinessClaim(
     throw new Error("Claim not in reviewable state");
   }
   await updateLocalStore((s) => {
+    const biz = s.businesses.find((b) => b.id === claim.businessId);
+    if (!biz) throw new Error("Business not found");
+    if (biz.ownerUserId && biz.ownerUserId !== claim.applicantUserId) {
+      throw new Error("Business already has an approved owner");
+    }
     linkUserToBusinessInStore(s, claim.applicantUserId, claim.businessId);
     const c = s.businessClaims.find((x) => x.id === claimId);
     if (c) {
       c.status = "approved";
       c.reviewedAt = new Date().toISOString();
       c.reviewedByUserId = actorUserId;
+    }
+    for (const other of s.businessClaims) {
+      if (
+        other.businessId === claim.businessId &&
+        other.id !== claimId &&
+        (other.status === "pending" || other.status === "info_requested")
+      ) {
+        other.status = "rejected";
+        other.adminMessage = "Another ownership claim was approved for this listing.";
+        other.reviewedAt = new Date().toISOString();
+        other.reviewedByUserId = actorUserId;
+      }
     }
   });
   await logAudit({

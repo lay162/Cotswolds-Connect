@@ -85,6 +85,8 @@ export type PlatformLead = {
   audit: { at: string; action: string; byUserId?: string }[];
 };
 
+export type NewsStatus = "draft" | "pending" | "published" | "rejected";
+
 export type PlatformNews = {
   isSample?: boolean;
   id: string;
@@ -98,6 +100,60 @@ export type PlatformNews = {
   featured: boolean;
   publishedAt: string;
   authorName: string;
+  status: NewsStatus;
+  authorUserId?: string;
+  expiresAt?: string;
+  rejectedReason?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PlatformMessageThread = {
+  id: string;
+  businessId: string;
+  residentUserId: string;
+  leadId?: string;
+  subject: string;
+  status: "open" | "closed";
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PlatformMessage = {
+  id: string;
+  threadId: string;
+  senderUserId: string;
+  body: string;
+  createdAt: string;
+  readAt?: string;
+};
+
+export type NotificationCategory = "lead" | "message" | "moderation" | "system";
+
+export type PlatformNotification = {
+  id: string;
+  userId: string;
+  title: string;
+  body: string;
+  href?: string;
+  category: NotificationCategory;
+  readAt?: string;
+  createdAt: string;
+};
+
+export type PlatformReview = {
+  id: string;
+  businessId: string;
+  authorUserId: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  body: string;
+  status: "pending" | "published" | "rejected" | "reported";
+  businessResponse?: string;
+  businessResponseAt?: string;
+  businessResponseByUserId?: string;
+  rejectedReason?: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type PlatformEvent = {
@@ -337,6 +393,10 @@ export type PlatformStore = {
   businessApplications: BusinessApplication[];
   businessClaims: BusinessClaim[];
   foundingApplications: FoundingApplication[];
+  messageThreads: PlatformMessageThread[];
+  messages: PlatformMessage[];
+  notifications: PlatformNotification[];
+  reviews: PlatformReview[];
   auditLog: AuditLogEntry[];
   foundingSlotsUsed: number;
   foundingWindowEndsAt: string;

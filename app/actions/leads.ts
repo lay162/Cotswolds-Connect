@@ -92,7 +92,12 @@ export async function setLeadStatusAction(
     user.businessId != null &&
     lead.assignedBusinessIds.includes(user.businessId);
   if (!isStaff && !isAssigned) throw new Error("Forbidden");
-  await updateLeadStatus(leadId, status as Parameters<typeof updateLeadStatus>[1], user.id);
+  await updateLeadStatus(
+    leadId,
+    status as Parameters<typeof updateLeadStatus>[1],
+    user.id,
+    user.businessId ? { businessId: user.businessId } : undefined,
+  );
   revalidatePath("/dashboard/leads");
   revalidatePath("/admin");
 }

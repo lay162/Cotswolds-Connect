@@ -17,6 +17,11 @@ export default async function NewsPage() {
       title="Local News"
       description="Trusted Cotswolds stories, parish updates, and business features — published through editorial workflows with contributor roles."
     >
+      <p className="mb-6 text-sm">
+        <Link href="/news/submit" className="text-primary hover:underline">
+          Submit a story for editorial review →
+        </Link>
+      </p>
       {articles.length === 0 ? (
         <EmptyState
           title="No articles yet"

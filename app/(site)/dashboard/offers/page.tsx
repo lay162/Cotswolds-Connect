@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SectionShell } from "@/components/layout/section-shell";
+import { OfferEditForm } from "@/components/offers/offer-edit-form";
 import { OfferSubmitForm } from "@/components/offers/offer-submit-form";
 import { listOffersForBusiness } from "@/lib/repositories/offers";
 import { getBusinessById } from "@/lib/repositories/businesses";
@@ -75,6 +76,9 @@ export default async function DashboardOffersPage() {
                       </p>
                       {o.rejectedReason && (
                         <p className="mt-1 text-destructive">{o.rejectedReason}</p>
+                      )}
+                      {o.status === "pending" && (
+                        <OfferEditForm offer={o} towns={[...cotswoldsTowns]} />
                       )}
                     </li>
                   ))}

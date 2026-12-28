@@ -1,0 +1,58 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { replyToThread, startThread } from "@/lib/repositories/messages";
+import { getCurrentUser } from "@/lib/platform/session";
+import { localDevAuthEnabled } from "@/lib/platform/runtime";
+
+const startSchema = z.object({
+  businessId: z.string().min(1),
+  subject: z.string().trim().min(4).max(160),
+  body: z.string().trim().min(4).max(4000),
+  leadId: z.string().optional(),
+});
+
+export async function startMessageThreadAction(
+  _prev: { ok: boolean; message: string } | null,
+  formData: FormData,
+) {
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Messaging unavailable." };
+  }
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  const parsed = startSchema.safeParse({
+    businessId: formData.get("businessId"),
+    subject: formData.get("subject"),
+    body: formData.get("body"),
+    leadId: formData.get("leadId") || undefined,
+  });
+  if (!parsed.success) return { ok: false, message: "Check message fields." };
+
+  try {
+    await startThread({
+      residentUserId: user.id,
+      ...parsed.data,
+    });
+  } catch (e) {
+    return {
+      ok: false,
+      message: e instanceof Error ? e.message : "Could not start conversation.",
+    };
+  }
+  revalidatePath("/dashboard/messages");
+  return { ok: true, message: "Message sent." };
+}
+
+export async function replyMessageAction(threadId: string, formData: FormData) {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Unauthorized");
+  const body = String(formData.get("body") ?? "").trim();
+  if (body.length < 2) return;
+  await replyToThread(threadId, user.id, body);
+  revalidatePath("/dashboard/messages");
+}

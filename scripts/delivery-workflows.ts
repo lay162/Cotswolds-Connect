@@ -21,6 +21,8 @@ import {
 import { createOffer, setOfferStatus } from "../lib/repositories/offers";
 import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
+import { createNewsSubmission, setNewsStatus } from "../lib/repositories/news";
+import { submitReview, setReviewStatus } from "../lib/repositories/reviews";
 import { upsertTownAdminNotes } from "../lib/repositories/admin";
 
 async function main() {
@@ -132,6 +134,24 @@ const offer = await createOffer(
   },
 );
 await setOfferStatus(offer.id, "approved", "usr-moderator");
+
+const article = await createNewsSubmission({
+  title: "Journey test parish notice",
+  excerpt: "Short summary for automated news workflow testing.",
+  body: "This body has enough characters for the news submission validation rules in journey tests.",
+  category: "Community",
+  authorUserId: "usr-resident",
+  authorName: "Jordan Resident",
+});
+await setNewsStatus(article.id, "published", "usr-mod");
+
+const review = await submitReview({
+  businessId: "biz-lark-coffee",
+  authorUserId: "usr-mod",
+  rating: 4,
+  body: "Journey test review with sufficient detail for moderation rules.",
+});
+await setReviewStatus(review.id, "published", "usr-admin");
 
 const pending = before.businessApplications.find((a) => a.status === "pending");
 if (pending) {

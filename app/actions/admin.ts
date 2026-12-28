@@ -8,6 +8,9 @@ import {
 } from "@/lib/repositories/admin";
 import { setEventStatus } from "@/lib/repositories/events";
 import { setOfferStatus } from "@/lib/repositories/offers";
+import { setNewsStatus } from "@/lib/repositories/news";
+import { reassignLead } from "@/lib/repositories/leads";
+import { setReviewStatus } from "@/lib/repositories/reviews";
 import { updateMembershipPlanPrice } from "@/lib/repositories/membership";
 import {
   approveBusinessClaim,
@@ -120,6 +123,46 @@ export async function markBusinessVerificationPendingAction(businessId: string) 
   const user = await assertAdmin();
   await markBusinessVerificationPending(businessId, user.id);
   revalidatePath("/admin");
+}
+
+export async function publishNewsAction(newsId: string) {
+  const user = await assertModerator();
+  await setNewsStatus(newsId, "published", user.id);
+  revalidatePath("/admin");
+  revalidatePath("/news");
+}
+
+export async function rejectNewsAction(newsId: string) {
+  const user = await assertModerator();
+  await setNewsStatus(newsId, "rejected", user.id, {
+    rejectedReason: "Did not meet editorial guidelines",
+  });
+  revalidatePath("/admin");
+}
+
+export async function approveReviewAction(reviewId: string) {
+  const user = await assertModerator();
+  await setReviewStatus(reviewId, "published", user.id);
+  revalidatePath("/admin");
+}
+
+export async function rejectReviewAction(reviewId: string) {
+  const user = await assertModerator();
+  await setReviewStatus(reviewId, "rejected", user.id, "Review not approved");
+  revalidatePath("/admin");
+}
+
+export async function reassignLeadAction(leadId: string, formData: FormData) {
+  const user = await assertAdmin();
+  const raw = String(formData.get("businessIds") ?? "");
+  const businessIds = raw
+    .split(/[,\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!businessIds.length) return;
+  await reassignLead(leadId, businessIds, user.id);
+  revalidatePath("/admin");
+  revalidatePath("/dashboard/leads");
 }
 
 export async function updatePlanPriceAction(code: string, formData: FormData) {

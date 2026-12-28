@@ -48,6 +48,16 @@ export default async function DashboardLeadsPage() {
               </p>
               <p className="mt-3 whitespace-pre-wrap">{lead.description}</p>
               <LeadStatusForm leadId={lead.id} currentStatus={lead.status} />
+              <details className="mt-3 text-xs text-muted-foreground">
+                <summary>Enquiry history</summary>
+                <ul className="mt-2 space-y-1">
+                  {lead.audit.map((a, i) => (
+                    <li key={i}>
+                      {new Date(a.at).toLocaleString("en-GB")} — {a.action}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           ))}
         </ul>

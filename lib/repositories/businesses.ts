@@ -97,9 +97,8 @@ export async function updateBusinessProfile(
     const idx = s.businesses.findIndex((b) => b.id === businessId);
     if (idx === -1) return;
     const current = s.businesses[idx];
-    if (actor) {
-      assertUserCanEditBusiness(actor, current);
-    }
+    if (!actor) throw new Error("Actor required");
+    assertUserCanEditBusiness(actor, current);
     s.businesses[idx] = { ...current, ...patch };
     updated = s.businesses[idx];
   });

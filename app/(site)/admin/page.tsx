@@ -15,7 +15,8 @@ import {
 import { listAllEvents } from "@/lib/repositories/events";
 import { listLeads } from "@/lib/repositories/leads";
 import { listMembershipPlans } from "@/lib/repositories/membership";
-import { listNews } from "@/lib/repositories/news";
+import { listAllNews, listNewsByStatus } from "@/lib/repositories/news";
+import { listReviewsForModeration } from "@/lib/repositories/reviews";
 import {
   approveBusinessAppAction,
   approveBusinessClaimAction,
@@ -31,6 +32,11 @@ import {
   revokeBusinessVerificationAction,
   updatePlanPriceAction,
   verifyBusinessAction,
+  publishNewsAction,
+  rejectNewsAction,
+  approveReviewAction,
+  rejectReviewAction,
+  reassignLeadAction,
 } from "@/app/actions/admin";
 import { listBusinessClaims } from "@/lib/repositories/ownership";
 import { listAllOffers } from "@/lib/repositories/offers";
@@ -102,11 +108,13 @@ export default async function AdminPage() {
     openReports,
     claims,
     allOffers,
+    pendingNews,
+    moderationReviews,
   ] = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
     listLeads(),
-    listNews(),
+    listAllNews(),
     listAllEvents(),
     listMembershipPlans(),
     listFoundingApplications(),
@@ -117,6 +125,8 @@ export default async function AdminPage() {
     listOpenCommunityReports(),
     listBusinessClaims(),
     listAllOffers(),
+    listNewsByStatus("pending"),
+    listReviewsForModeration(),
   ]);
 
   const catName = (slug: string) =>
@@ -268,26 +278,91 @@ export default async function AdminPage() {
 
       <Section title="Leads" count={leads.length}>
         <Table
-          headers={["Contact", "Service", "Town", "Status", "Assigned"]}
+          headers={["Contact", "Service", "Town", "Status", "Assigned", "Reassign"]}
           rows={leads.map((l) => [
             `${l.contactName} · ${l.contactEmail}`,
             catName(l.serviceCategorySlug),
             formatTownLabel(l.townSlug),
             l.status,
-            String(l.assignedBusinessIds.length),
+            l.assignedBusinessIds.join(", ") || "—",
+            <form key={l.id} action={reassignLeadAction.bind(null, l.id)} className="flex gap-1">
+              <Input
+                name="businessIds"
+                placeholder="biz ids comma-separated"
+                className="h-8 min-w-[12rem]"
+              />
+              <Button type="submit" size="sm" variant="secondary">
+                Save
+              </Button>
+            </form>,
           ])}
         />
       </Section>
 
-      <Section title="News" count={news.length}>
+      <Section title="News moderation" count={pendingNews.length}>
+        {pendingNews.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No pending articles.</p>
+        ) : (
+          <Table
+            headers={["Title", "Author", "Status", "Actions"]}
+            rows={pendingNews.map((n) => [
+              n.title,
+              n.authorName,
+              n.status,
+              <span key={n.id} className="flex gap-2">
+                <form action={publishNewsAction.bind(null, n.id)}>
+                  <Button type="submit" size="sm">
+                    Publish
+                  </Button>
+                </form>
+                <form action={rejectNewsAction.bind(null, n.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>,
+            ])}
+          />
+        )}
+      </Section>
+
+      <Section title="All news" count={news.length}>
         <Table
-          headers={["Title", "Published", "Town"]}
+          headers={["Title", "Status", "Published", "Town"]}
           rows={news.map((n) => [
             n.title,
+            n.status,
             new Date(n.publishedAt).toLocaleDateString("en-GB"),
             n.townSlug ? formatTownLabel(n.townSlug) : "—",
           ])}
         />
+      </Section>
+
+      <Section title="Reviews moderation" count={moderationReviews.length}>
+        {moderationReviews.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No reviews awaiting action.</p>
+        ) : (
+          <Table
+            headers={["Business", "Rating", "Excerpt", "Actions"]}
+            rows={moderationReviews.map((r) => [
+              businesses.find((b) => b.id === r.businessId)?.name ?? r.businessId,
+              String(r.rating),
+              r.body.slice(0, 80),
+              <span key={r.id} className="flex gap-2">
+                <form action={approveReviewAction.bind(null, r.id)}>
+                  <Button type="submit" size="sm">
+                    Publish
+                  </Button>
+                </form>
+                <form action={rejectReviewAction.bind(null, r.id)}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Reject
+                  </Button>
+                </form>
+              </span>,
+            ])}
+          />
+        )}
       </Section>
 
       <Section title="Events (incl. pending)" count={events.length}>

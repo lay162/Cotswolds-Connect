@@ -234,6 +234,9 @@ export function createInitialLocalStore(): PlatformStore {
         featured: true,
         publishedAt: now.toISOString(),
         authorName: "Editorial (Demo)",
+        status: "published",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
       },
       {
         isSample: true,
@@ -247,6 +250,9 @@ export function createInitialLocalStore(): PlatformStore {
         featured: false,
         publishedAt: now.toISOString(),
         authorName: "Editorial (Demo)",
+        status: "published",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
       },
     ],
     events: [
@@ -360,6 +366,10 @@ export function createInitialLocalStore(): PlatformStore {
     ],
     communityReports: [],
     businessClaims: [],
+    messageThreads: [],
+    messages: [],
+    notifications: [],
+    reviews: [],
     businessApplications: [
       {
         id: "bapp-seed-pending",

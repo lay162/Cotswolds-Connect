@@ -38,6 +38,12 @@ export default async function DashboardPage() {
           <Link href="/dashboard/offers" className="text-primary hover:underline">
             Offers
           </Link>
+          <Link href="/dashboard/messages" className="text-primary hover:underline">
+            Messages
+          </Link>
+          <Link href="/dashboard/claims" className="text-primary hover:underline">
+            Claims
+          </Link>
           <Link href="/account" className="text-muted-foreground hover:underline">
             Account
           </Link>

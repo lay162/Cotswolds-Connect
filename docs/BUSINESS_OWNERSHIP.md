@@ -11,6 +11,15 @@
 New join applications (`businessApplications`) create listings on approval.  
 Existing listings use `businessClaims` with evidence and admin review.
 
+## Privacy
+
+Claim **evidence** and application messages are stored only in the local JSON store. They are shown on:
+
+- `/admin` (administrators only, via privileged route gating)
+- `/dashboard/claims` (the submitting account only)
+
+They are **not** included in bundled public catalog reads or directory pages.
+
 ## Fraud & conflicts (local rules)
 
 - One owner per business; conflicting claims rejected while another is open.

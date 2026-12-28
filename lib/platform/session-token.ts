@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export type AppSession = {
   userId: string;
   issuedAt: string;
+  /** Must match the user record or the session is rejected. */
+  sessionEpoch?: number;
 };
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 

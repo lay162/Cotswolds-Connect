@@ -29,14 +29,22 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!session) return null;
   const store = readLocalStore();
   const user = store.users.find((u) => u.id === session.userId);
-  return user ? toSessionUser(user) : null;
+  if (!user) return null;
+  const epoch = user.sessionEpoch ?? 0;
+  const sessionEpoch = session.sessionEpoch ?? 0;
+  if (sessionEpoch !== epoch) return null;
+  return toSessionUser(user);
 }
 
 export async function setSession(userId: string) {
   if (!localDevAuthEnabled()) return;
+  const store = readLocalStore();
+  const user = store.users.find((u) => u.id === userId);
+  const sessionEpoch = user?.sessionEpoch ?? 0;
   const token = issueSessionToken({
     userId,
     issuedAt: new Date().toISOString(),
+    sessionEpoch,
   });
   if (!token) return;
   const jar = await cookies();

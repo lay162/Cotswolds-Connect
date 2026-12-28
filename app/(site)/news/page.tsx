@@ -37,7 +37,13 @@ export default async function NewsPage() {
               >
                 {n.imageUrl && (
                   <div className="relative h-36 w-full bg-muted">
-                    <Image src={n.imageUrl} alt="" fill className="object-cover" sizes="33vw" />
+                    <Image
+                      src={n.imageUrl}
+                      alt={n.title ? `Illustration for ${n.title}` : "News article"}
+                      fill
+                      className="object-cover"
+                      sizes="33vw"
+                    />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col gap-2 p-4">

@@ -37,7 +37,13 @@ export default async function FoodDrinkPage() {
               >
                 {b.coverUrl && (
                   <div className="relative h-36 w-full bg-muted">
-                    <Image src={b.coverUrl} alt="" fill className="object-cover" sizes="33vw" />
+                    <Image
+                      src={b.coverUrl}
+                      alt={`Cover image for ${b.name}`}
+                      fill
+                      className="object-cover"
+                      sizes="33vw"
+                    />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col gap-2 p-4">

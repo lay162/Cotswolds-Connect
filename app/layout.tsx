@@ -13,6 +13,9 @@ const body = Source_Sans_3({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://cotswoldsconnect.example";
+
 export const metadata: Metadata = {
   title: {
     default: "Cotswolds Connect",
@@ -20,7 +23,13 @@ export const metadata: Metadata = {
   },
   description:
     "Local Life. Local Business. Community, directory, events, and services for the Cotswolds.",
-  metadataBase: new URL("https://cotswoldsconnect.example"),
+  metadataBase: new URL(siteUrl),
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Cotswolds Connect",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

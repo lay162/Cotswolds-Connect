@@ -23,7 +23,13 @@ export function ArticleDetail({
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
       {imageUrl && (
         <div className="relative mb-8 aspect-[2/1] overflow-hidden rounded-2xl bg-muted">
-          <Image src={imageUrl} alt="" fill className="object-cover" sizes="800px" />
+          <Image
+            src={imageUrl}
+            alt={`Header image for ${title}`}
+            fill
+            className="object-cover"
+            sizes="800px"
+          />
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">

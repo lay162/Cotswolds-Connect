@@ -10,7 +10,7 @@ export function HeroSearch() {
       <div className="absolute inset-0">
         <Image
           src="/images/seed/hero.jpg"
-          alt=""
+          alt="Cotswolds stone villages and countryside (development placeholder photograph)"
           fill
           priority
           className="object-cover opacity-40 mix-blend-luminosity"

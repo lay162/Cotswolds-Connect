@@ -8,7 +8,7 @@
 | **Change password** (signed in) | Account → Change password; requires current password |
 | **Forgotten password (signed out)** | Request recorded; **no reset link is delivered** |
 
-**After a password change:** the current browser session **remains valid** until sign-out or cookie expiry (session token is bound to user id, not password hash). Plan session rotation or global sign-out when email recovery ships if stricter policy is required.
+**After a password change:** the account’s `sessionEpoch` increments. The browser that changed the password receives a **new session cookie**; all other browsers with older cookies are signed out automatically. Same mechanism will apply after genuine reset when email tokens ship.
 
 ## Dependent on future email infrastructure
 

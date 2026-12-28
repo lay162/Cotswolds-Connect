@@ -49,6 +49,20 @@ test("C2 smoke — roles, queues, approval, validation (desktop)", async ({ page
   await expect(page.getByRole("heading", { name: /Business applications/ })).toContainText("(1)");
 });
 
+test("C4 — join redirect when signed in", async ({ page }) => {
+  await login(page, "resident@demo.cotswoldsconnect.local", "/account");
+  await page.goto("/join");
+  await expect(page).toHaveURL(/\/account\?notice=already-signed-in/);
+  await expect(page.getByRole("status")).toContainText(/already signed in/i);
+});
+
+test("C3 — super admin user directory", async ({ page }) => {
+  await login(page, "admin@demo.cotswoldsconnect.local", "/admin");
+  await page.getByRole("link", { name: "Users" }).click();
+  await expect(page).toHaveURL(/\/admin\/users/);
+  await expect(page.getByRole("heading", { name: "Platform users" })).toBeVisible();
+});
+
 test("C2 smoke — mobile admin layout (read-only)", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, "moderator@demo.cotswoldsconnect.local", "/admin");

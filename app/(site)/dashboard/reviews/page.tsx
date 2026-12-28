@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCurrentUser } from "@/lib/platform/session";
 import { listPublishedReviewsForBusinessOwner } from "@/lib/repositories/reviews";
+import { EmptyState } from "@/components/shared/empty-state";
 
 export const metadata = { title: "Review responses" };
 
@@ -25,7 +26,12 @@ export default async function DashboardReviewsPage() {
       </Link>
       <ul className="mt-8 space-y-6 text-sm">
         {reviews.length === 0 ? (
-          <p className="text-muted-foreground">No published reviews yet.</p>
+          <EmptyState
+            title="No published reviews yet"
+            description="When residents leave reviews on your public profile, you can respond here after moderation."
+            href="/business"
+            actionLabel="View directory"
+          />
         ) : (
           reviews.map((r) => (
             <li key={r.id} className="rounded-xl border p-4">

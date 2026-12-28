@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { validationFailure } from "@/lib/form/zod-feedback";
-import { getCurrentUser } from "@/lib/platform/session";
+import { getCurrentUser, setSession } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { listTowns } from "@/lib/data/catalog";
 import { changeOwnPassword, updateOwnProfile } from "@/lib/repositories/users";
@@ -94,6 +94,7 @@ export async function changePasswordAction(
 
   try {
     await changeOwnPassword(user.id, currentPassword, newPassword);
+    await setSession(user.id);
   } catch (e) {
     return {
       ok: false,
@@ -101,5 +102,9 @@ export async function changePasswordAction(
     };
   }
 
-  return { ok: true, message: "Password updated." };
+  revalidatePath("/account");
+  return {
+    ok: true,
+    message: "Password updated. Other browsers were signed out automatically.",
+  };
 }

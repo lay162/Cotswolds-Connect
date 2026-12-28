@@ -15,6 +15,11 @@ export function getUserById(userId: string): PlatformUser | undefined {
   return readLocalStore().users.find((u) => u.id === userId);
 }
 
+/** Super-admin directory — never exposes password hashes. */
+export function listUsersForAdmin(): Omit<PlatformUser, "passwordHash">[] {
+  return readLocalStore().users.map(({ passwordHash: _p, ...rest }) => rest);
+}
+
 export async function registerResident(input: {
   email: string;
   displayName: string;
@@ -113,6 +118,7 @@ export async function changeOwnPassword(
     const u = s.users.find((x) => x.id === userId);
     if (!u) throw new Error("User not found");
     u.passwordHash = passwordHash;
+    u.sessionEpoch = (u.sessionEpoch ?? 0) + 1;
     u.updatedAt = new Date().toISOString();
   });
   await logAudit({

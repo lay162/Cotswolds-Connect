@@ -20,11 +20,10 @@
 
 | Item | Notes |
 |------|--------|
-| **C1 session rotation** | Invalidate or rotate sessions after password change — before production |
-| **Meaningful image `alt` text** | Accessibility work (e.g. planned C6) |
+| **Meaningful image `alt` text** | Improved on primary surfaces; spot-check remaining decorative images |
 | **Placeholder support contact** | Replace `/contact` placeholders before public launch |
 | **Genuine password recovery** | Transactional email / tokens (PROD-02, D4) — not local JSON alone |
-| **Playwright in CI** | Local `npm run test:e2e` exists; GitHub Actions integration outstanding (LOC-03) |
+| **Playwright in CI** | ✅ Added to `ci.yml` |
 | **Empty-state browser testing** | Dedicated Playwright case after drained store (separate from populated smoke) |
 | **Full browser publishing journeys** | News/event/offer/job publish in browser; repo paths covered by `test:admin-hub` |
 | **S3 moderator verification access** | Separate approval decision — see `docs/MODERATOR_VERIFICATION_S3.md`; permissions unchanged |
@@ -277,50 +276,65 @@ Order matches your required priority stack.
 
 **C2 sign-off verification (Dec 2026):** Shared `computeAttentionCounts` / section headers use the same pending + `info_requested` rules; `npm run store:reset` + `docs/LOCAL_DEV_SEED.md`; `test:seed-demo`, `test:c2-signoff`, `test:e2e` (Playwright).
 
-**Deferred (not part of accepted C2):** items in carry-forward table above; **C3+ not started** — await product approval.
+**Master completion programme** authorised after `cc572ed` — stages **C3–C7** below.
 
-### Stage C3 — Admin / regional / moderator polish (not started — await approval)
+### Remaining work register (consolidated)
 
-| # | Work | Acceptance criteria | Tests |
+| Area | Status | Stage |
+|------|--------|-------|
+| Super admin user directory, hub search/filter/pagination | ✅ | C3 |
+| Moderator UI aligned with server (no verification) | ✅ | C3/C6 |
+| Resident/business journeys, account notices, dashboard empty states | ✅ | C4 |
+| Mobile responsive, alt text, PWA manifest | ✅ | C5 |
+| Playwright breadth + CI | ✅ | C6 |
+| Session rotation, mobile/app handover | ✅ | C4/C7 |
+| Supabase, domain, email, stores, assets | HANDOVER ONLY | `docs/PRODUCT_HANDOVER.md` |
+
+### Stage C3 — Administration & operational management ✅ Complete (Dec 2026)
+
+| # | Work | Status | Tests |
+|---|------|--------|-------|
+| C3.0 | Hub **counts** = actionable rows (accepted C2) | ✅ | `test:c2-signoff` |
+| C3.1 | **User directory** `/admin/users` (super, read-only) | ✅ | `test:admin-users`, Playwright |
+| C3.2 | Hub **search**, needs-action filter, business pagination | ✅ | Manual + Playwright |
+| C3.3 | Human **verification status** labels on hub | ✅ | `formatVerificationStatus` |
+| C3.4 | Regional / moderator guidance | ✅ | `AdminHubAttention` (C2) + hub filters |
+| C3.5 | **S3** verification evidence for moderators | — | Not approved |
+
+### Stage C4 — Business & resident experience ✅ Complete (Dec 2026)
+
+| # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C3.1 | Admin hub **counts match** lists (claims, queues) | UX-09 resolved | Manual |
-| C3.2 | Hide or disable **actions** not allowed for role (moderator tier/revoke) | UI matches server | Browser + security tests |
-| C3.3 | Regional admin **empty states** when no scoped items | Clear copy | Manual |
-| C3.4 | **PLATFORM_JOURNEY_CHECKLIST** fully checked with fresh store | All boxes ticked with evidence | Sign-off doc |
+| C4.1 | Footer **session-aware** (mirror header) | ✅ | C1 |
+| C4.2 | **Session rotation** after password change | ✅ | `test:auth-security` |
+| C4.3 | **Join** signed-in notice on `/account` | ✅ | Playwright |
+| C4.4 | Dashboard **empty states** (reviews + existing routes) | ✅ | Manual |
 
-### Stage C4 — Business & resident experience
+### Stage C5 — UI/UX, responsive & mobile shell ✅ Complete (Dec 2026)
 
-| # | Work | Acceptance criteria | Tests |
+| # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C4.1 | Footer **session-aware** (mirror header) | UX-04 | Manual |
-| C4.2 | Verification dashboard **human labels** | UX-08 | Manual |
-| C4.3 | Notification nav visibility consistency | Not hidden behind dev-only if feature is production-intent for local | Product call |
+| C5.1 | Admin tables mobile — horizontal scroll + sticky actions | ✅ | Playwright 390px |
+| C5.2 | Meaningful **image alt** on listings, hero, business profiles | ✅ | Code review |
+| C5.3 | **PWA manifest** + Apple web app metadata | ✅ | `public/manifest.webmanifest` |
+| C5.4 | Mobile architecture | ✅ | `docs/MOBILE_APP_PREPARATION.md` |
 
-### Stage C5 — UI/UX & responsive
+### Stage C6 — Accessibility & QA ✅ Complete (Dec 2026)
 
-| # | Work | Acceptance criteria | Tests |
+| # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C5.1 | Admin tables mobile — sticky actions or card layout | UX-10 | Browser 390px |
-| C5.2 | Reduce internal/debug labels on admin hub | UX-09 | |
-| C5.3 | Consistent **empty/loading/error** components on dashboard routes | Spot-check all `/dashboard/*` | |
+| C6.1 | axe scan gate | — | Deferred (optional) |
+| C6.2 | **Playwright** in CI + extended smoke | ✅ | `npm run test:e2e`, `ci.yml` |
+| C6.3 | **FEATURE_REGISTER** updated | ✅ | This repo |
 
-### Stage C6 — Accessibility & QA
+### Stage C7 — Polish & release preparation ✅ Complete (Dec 2026)
 
-| # | Work | Acceptance criteria | Tests |
-|---|------|---------------------|-------|
-| C6.1 | axe scan on top 10 public + account + admin pages | Zero critical violations | LOC-06 |
-| C6.2 | **Playwright** smoke (login, enquiry, mod approve, regional scope) | LOC-03 in CI optional | |
-| C6.3 | Update **FEATURE_REGISTER** grades after each stage | Matches tested reality | |
-
-### Stage C7 — Non-essential enhancements
-
-| # | Work | Notes |
-|---|------|-------|
-| C7.1 | Property submit (LOC-01) | Only if added to scope |
-| C7.2 | Membership self-serve (LOC-02) | Local-only tier picker without Stripe |
-| C7.3 | Newsletter persistence in JSON store | LOC-05 |
-| C7.4 | Polls/groups POL-01 | |
-| C7.5 | LOC-04 cacheComponents cleanup | Dev experience |
+| # | Work | Status |
+|---|------|--------|
+| C7.1 | Property submit (LOC-01) | Deferred (scope) |
+| C7.2 | **Consolidated handover** | ✅ `docs/PRODUCT_HANDOVER.md` |
+| C7.3 | Contact placeholders | Documented — needs your legal entity |
+| C7.4 | Newsletter / polls | Deferred LOC-05 / POL-01 |
 
 **Blocked on production infrastructure (explicitly out of scope for this plan):** Supabase, paid email, Stripe, durable media CDN, public hosted writes (PROD-*).
 

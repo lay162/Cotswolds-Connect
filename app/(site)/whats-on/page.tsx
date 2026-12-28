@@ -32,7 +32,13 @@ export default async function WhatsOnPage() {
               >
                 {e.imageUrl && (
                   <div className="relative h-36 w-full bg-muted">
-                    <Image src={e.imageUrl} alt="" fill className="object-cover" sizes="33vw" />
+                    <Image
+                      src={e.imageUrl}
+                      alt={e.title ? `Event image for ${e.title}` : "Community event"}
+                      fill
+                      className="object-cover"
+                      sizes="33vw"
+                    />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col gap-2 p-4">

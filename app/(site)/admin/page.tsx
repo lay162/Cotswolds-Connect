@@ -73,9 +73,34 @@ import {
   computeAttentionCounts,
   foundingNeedsAction,
 } from "@/lib/admin/hub-counts";
+import { formatVerificationStatus } from "@/lib/admin/format-status";
+import { ADMIN_BUSINESS_PAGE_SIZE, matchesHubSearch } from "@/lib/admin/hub-filter";
+import { HubFilters } from "@/components/admin/hub-filters";
 import Link from "next/link";
 
 export const metadata = { title: "Admin" };
+
+type AdminPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function spParam(v: string | string[] | undefined): string {
+  if (Array.isArray(v)) return v[0] ?? "";
+  return v ?? "";
+}
+
+function buildAdminHubHref(opts: {
+  hubQ: string;
+  needsActionOnly: boolean;
+  bizPage: number;
+}): string {
+  const params = new URLSearchParams();
+  if (opts.hubQ) params.set("q", opts.hubQ);
+  if (opts.needsActionOnly) params.set("needsAction", "1");
+  if (opts.bizPage > 1) params.set("bizPage", String(opts.bizPage));
+  const q = params.toString();
+  return q ? `/admin?${q}` : "/admin";
+}
 
 function Table({
   headers,
@@ -118,9 +143,14 @@ function Table({
   );
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: AdminPageProps) {
   const user = await getCurrentUser();
   if (!user) return null;
+
+  const sp = await searchParams;
+  const hubQ = spParam(sp.q).trim();
+  const needsActionOnly = spParam(sp.needsAction) === "1";
+  const bizPage = Math.max(1, Number.parseInt(spParam(sp.bizPage) || "1", 10) || 1);
 
   const raw = await Promise.all([
     listAllBusinesses(),
@@ -177,7 +207,7 @@ export default async function AdminPage() {
     return filterByTownScope(user, post ? [post] : [], (p) => p.townSlug).length > 0;
   });
 
-  const {
+  let {
     businesses,
     applications,
     leads,
@@ -212,7 +242,43 @@ export default async function AdminPage() {
   const catName = (slug: string) =>
     categories.find((c) => c.slug === slug)?.name ?? slug;
 
+  if (hubQ) {
+    businesses = businesses.filter((b) =>
+      matchesHubSearch(hubQ, b.name, b.slug, b.id, b.email),
+    );
+    applications = applications.filter((a) =>
+      matchesHubSearch(hubQ, a.businessName, a.contactName, a.email, a.townSlug),
+    );
+    claims = claims.filter((c) => {
+      const biz = businessesRaw.find((b) => b.id === c.businessId);
+      return matchesHubSearch(
+        hubQ,
+        biz?.name,
+        c.claimantName,
+        c.claimantEmail,
+        c.evidenceSummary,
+      );
+    });
+    founding = founding.filter((f) =>
+      matchesHubSearch(hubQ, f.businessName, f.contactName, f.email, f.townSlug),
+    );
+  }
+  if (needsActionOnly) {
+    applications = applications.filter(applicationNeedsAction);
+    claims = claims.filter(claimNeedsAction);
+    founding = founding.filter(foundingNeedsAction);
+    events = events.filter((e) => e.status === "pending");
+    allOffers = allOffers.filter((o) => o.status === "pending");
+    allJobs = allJobs.filter((j) => j.status === "pending");
+  }
+
   const staffAdmin = canAccessAdmin(user.role);
+  const businessesTotal = businesses.length;
+  const businessesPaged = businesses.slice(
+    (bizPage - 1) * ADMIN_BUSINESS_PAGE_SIZE,
+    bizPage * ADMIN_BUSINESS_PAGE_SIZE,
+  );
+  const bizPageCount = Math.max(1, Math.ceil(businessesTotal / ADMIN_BUSINESS_PAGE_SIZE));
   const attention = computeAttentionCounts({
     claims,
     applications,
@@ -246,13 +312,19 @@ export default async function AdminPage() {
         <SignOutButton />
       </div>
 
+      <HubFilters q={hubQ} needsAction={needsActionOnly} bizPage={bizPage} />
       <AdminHubAttention user={user} counts={attention} />
 
       {staffAdmin && (
-      <Section title="Businesses" count={businesses.length}>
+      <Section title="Businesses" count={businessesTotal}>
+        {businessesTotal > ADMIN_BUSINESS_PAGE_SIZE && (
+          <p className="mb-3 text-xs text-muted-foreground">
+            Page {bizPage} of {bizPageCount} ({businessesTotal} businesses)
+          </p>
+        )}
         <Table
           headers={["Name", "Owner", "Verification", "Actions"]}
-          rows={businesses.map((b) => [
+          rows={businessesPaged.map((b) => [
             <>
               {b.name}
               <span className="block text-xs text-muted-foreground">
@@ -260,7 +332,7 @@ export default async function AdminPage() {
               </span>
             </>,
             b.ownerUserId ? "Assigned" : "Unclaimed",
-            b.verificationStatus,
+            formatVerificationStatus(b.verificationStatus),
             <span key={b.id} className="flex flex-col gap-2 max-w-xs">
               <Link href="/admin/verification" className="text-xs text-primary underline">
                 Verification dashboard
@@ -333,6 +405,26 @@ export default async function AdminPage() {
             </span>,
           ])}
         />
+        {bizPageCount > 1 && (
+          <nav className="mt-4 flex flex-wrap gap-3 text-sm">
+            {bizPage > 1 && (
+              <Link
+                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: bizPage - 1 })}
+                className="text-primary underline"
+              >
+                ← Previous businesses
+              </Link>
+            )}
+            {bizPage < bizPageCount && (
+              <Link
+                href={buildAdminHubHref({ hubQ, needsActionOnly, bizPage: bizPage + 1 })}
+                className="text-primary underline"
+              >
+                Next businesses →
+              </Link>
+            )}
+          </nav>
+        )}
       </Section>
       )}
 

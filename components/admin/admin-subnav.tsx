@@ -14,7 +14,10 @@ export function AdminSubnav({ user }: { user: SessionUser }) {
       ? [{ href: "/admin/verification", label: "Verification" }]
       : []),
     ...(isSuperAdmin(user.role)
-      ? [{ href: "/admin/regions", label: "Regional admins" }]
+      ? [
+          { href: "/admin/users", label: "Users" },
+          { href: "/admin/regions", label: "Regional admins" },
+        ]
       : []),
   ];
   return (

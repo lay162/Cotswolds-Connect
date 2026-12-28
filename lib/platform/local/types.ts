@@ -20,6 +20,8 @@ export type PlatformUser = {
   adminRegionSlugs?: string[];
   createdAt: string;
   updatedAt?: string;
+  /** Incremented on password change to invalidate older session cookies. */
+  sessionEpoch?: number;
 };
 
 export type MembershipCode = "free" | "local" | "growth" | "premium";

@@ -42,7 +42,7 @@ export default async function BusinessProfilePage({ params }: Props) {
         <div className="relative h-48 sm:h-64 overflow-hidden rounded-3xl bg-muted">
           <Image
             src={business.coverUrl}
-            alt=""
+            alt={`Cover photo of ${business.name}`}
             fill
             className="object-cover"
             priority
@@ -126,7 +126,13 @@ export default async function BusinessProfilePage({ params }: Props) {
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {business.galleryUrls.map((url) => (
             <div key={url} className="relative aspect-video overflow-hidden rounded-xl bg-muted">
-              <Image src={url} alt="" fill className="object-cover" sizes="33vw" />
+              <Image
+                src={url}
+                alt={`Gallery photo of ${business.name}`}
+                fill
+                className="object-cover"
+                sizes="33vw"
+              />
             </div>
           ))}
         </div>

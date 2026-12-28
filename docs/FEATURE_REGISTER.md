@@ -23,7 +23,7 @@
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
 | CI pipelines | **A** | build, lint, schemas, journeys, seed-demo, c2-signoff, admin-hub, regional + security, verification |
-| Playwright smoke (local) | **B** | `npm run test:e2e`; **not** in CI yet (LOC-03) |
+| Playwright smoke | **A** | `npm run test:e2e`; included in CI |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
 | Hosted browse-only catalog | **A** | Bundled seed; privileged routes disabled in prod build |
 | JSON schema validation script | **A** | `test:schemas` in CI |
@@ -47,7 +47,7 @@
 | Global search | **A** | `/search`; `test:search` |
 | Join / resident signup | **A** | `users` row + session; journeys |
 | Login (local) | **A** | scrypt + signed cookie |
-| Change password (signed in) | **A** | `/account`; `test:auth-security` |
+| Change password (signed in) | **A** | `/account`; session epoch invalidates other browsers; `test:auth-security` |
 | Forgot password (signed out) | **B** | `/forgot-password` logs request; **no email** until infra |
 | Access denied page | **A** | `/access-denied` for signed-in users without role |
 | Account profile, messages, enquiries, notifications | **A** | |
@@ -55,7 +55,7 @@
 | Newsletter signup | **C** | Audit log only; no mail (**E**) |
 | Site header session state | **A** | Account link when signed in (local dev) |
 | Listing / hero images (local seed) | **A** | `public/images/seed/`; prod: owned media (**E**) |
-| Image `alt` text (accessibility) | **B** | Carry-forward; decorative empty alt on many surfaces |
+| Image `alt` text (accessibility) | **B** | Meaningful alt on listings, hero, profiles; not exhaustive axe pass |
 | Support contact (`/contact`) | **B** | Placeholder details — replace before launch |
 
 ## Businesses
@@ -105,6 +105,8 @@
 | Audit log search UI | **A** | `/admin/audit`; historical `regionSlug` backfill when entity geo is known |
 | Platform analytics | **A** | `/admin/analytics` |
 | Regional admin assignment | **A** | Super: `/admin/regions` |
+| Super admin user directory | **A** | `/admin/users`; hub search/filter; `test:admin-users` |
+| PWA / mobile web shell | **B** | Manifest + docs; Capacitor ids pending |
 
 ## Notifications & email
 
@@ -129,5 +131,9 @@
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`
 - `npm run test:admin-hub`
+- `npm run test:seed-demo`
+- `npm run test:c2-signoff`
+- `npm run test:e2e` (Playwright; CI after build)
+- `npm run test:admin-users`
 - `npm run test:schemas` (CI: “Acquisition schema validation” in `.github/workflows/ci.yml`, before store prepare)
 - `npm run build`

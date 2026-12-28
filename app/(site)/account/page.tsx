@@ -8,12 +8,21 @@ import { formatTownLabel } from "@/lib/format/town";
 import { listInterestTopics, listTowns } from "@/lib/data/catalog";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { AccountNoticeBanner } from "@/components/account/account-notice-banner";
 
 export const metadata = { title: "Your account" };
 
-export default async function AccountPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+function noticeParam(v: string | string[] | undefined): string {
+  if (Array.isArray(v)) return v[0] ?? "";
+  return v ?? "";
+}
+
+export default async function AccountPage({ searchParams }: Props) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/account");
+  const notice = noticeParam((await searchParams).notice);
 
   const [towns, interests] = await Promise.all([listTowns(), listInterestTopics()]);
   const homeTown = towns.find((t) => t.slug === user.homeTownSlug);
@@ -23,6 +32,7 @@ export default async function AccountPage() {
       title="Your account"
       description="Profile, messages, and notifications for your Cotswolds Connect membership."
     >
+      <AccountNoticeBanner code={notice} />
       <nav className="flex flex-wrap gap-4 text-sm border-b pb-4">
         <Link href="/business" className="text-primary hover:underline">
           Business directory

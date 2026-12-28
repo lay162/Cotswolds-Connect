@@ -18,6 +18,7 @@
     "test:admin-hub": "npx --yes tsx scripts/test-admin-hub.ts",
     "test:seed-demo": "npx --yes tsx scripts/test-seed-demo.ts",
     "test:c2-signoff": "npx --yes tsx scripts/test-c2-signoff.ts",
+    "test:admin-users": "npx --yes tsx scripts/test-admin-users.ts",
     "store:reset": "node scripts/ci-prepare-local-store.mjs",
     "test:e2e": "playwright test",
     "build": "next build",

@@ -31,7 +31,13 @@ export default async function PropertyPage() {
               >
                 {p.imageUrl && (
                   <div className="relative h-36 w-full bg-muted">
-                    <Image src={p.imageUrl} alt="" fill className="object-cover" sizes="33vw" />
+                    <Image
+                      src={p.imageUrl}
+                      alt={p.title ? `Property image for ${p.title}` : "Property listing"}
+                      fill
+                      className="object-cover"
+                      sizes="33vw"
+                    />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col gap-2 p-4">

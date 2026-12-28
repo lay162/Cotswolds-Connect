@@ -115,9 +115,15 @@ async function main() {
   for (let i = 0; i < 8; i++) recordLoginFailure(emailLimit);
   assert(!!checkLoginAllowed(emailLimit), "Rate limit engages after failures");
 
+  const epochBefore =
+    readLocalStore().users.find((u) => u.id === resident.id)!.sessionEpoch ?? 0;
   await changeOwnPassword(resident.id, "AuditPassWord99", "AuditPassWord100");
   const reloaded = readLocalStore().users.find((u) => u.id === resident.id)!;
   assert(verifyPassword("AuditPassWord100", reloaded.passwordHash!), "Password change applied");
+  assert(
+    (reloaded.sessionEpoch ?? 0) === epochBefore + 1,
+    "Password change bumps session epoch",
+  );
   assert(!verifyPassword("AuditPassWord99", reloaded.passwordHash!), "Old password invalid");
   try {
     await changeOwnPassword(resident.id, "wrong-old", "AnotherPassWord11");

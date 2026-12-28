@@ -39,6 +39,9 @@ Sign out from **Account** to switch users. `/account`, `/admin`, and `/dashboard
 | `npm run build` | Production build |
 | `npm run test:local` | Local store + lead matching smoke tests |
 | `npm run test:schemas` | Validate JSON schemas |
+| `npm run store:reset` | Restore demonstration queues in `data/local/store.json` |
+| `npm run test:c2-signoff` | C2 attention, regional, moderator checks |
+| `npm run test:e2e` | Playwright browser smoke (starts dev server on port 3851) |
 
 ### Canonical repository & roadmap
 

@@ -16,6 +16,10 @@
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
     "test:admin-hub": "npx --yes tsx scripts/test-admin-hub.ts",
+    "test:seed-demo": "npx --yes tsx scripts/test-seed-demo.ts",
+    "test:c2-signoff": "npx --yes tsx scripts/test-c2-signoff.ts",
+    "store:reset": "node scripts/ci-prepare-local-store.mjs",
+    "test:e2e": "playwright test",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -41,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.51.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "@turf/buffer": "^7.5.1",

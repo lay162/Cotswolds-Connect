@@ -2,20 +2,9 @@ import Link from "next/link";
 import type { SessionUser } from "@/lib/platform/session";
 import { canAccessAdmin } from "@/lib/platform/session";
 import { adminCountyScope } from "@/lib/admin/regions";
+import type { AttentionCounts } from "@/lib/admin/hub-counts";
 
-export type AttentionCounts = {
-  claims: number;
-  applications: number;
-  founding: number;
-  pendingNews: number;
-  moderationReviews: number;
-  pendingEvents: number;
-  pendingOffers: number;
-  pendingJobs: number;
-  pendingReviewResponses: number;
-  openReports: number;
-  pendingPosts: number;
-};
+export type { AttentionCounts };
 
 function totalModeration(c: AttentionCounts): number {
   return (
@@ -72,8 +61,9 @@ export function AdminHubAttention({
       )}
       {nothing ? (
         <p className="rounded-xl border px-4 py-3 text-sm text-muted-foreground">
-          No items need action in your queues right now. Demonstration pending rows appear after a
-          fresh local store reset (`npm run dev` / CI prepare).
+          No items need action in your queues right now. To restore sample demonstration queues after
+          testing, run <code className="text-xs">npm run store:reset</code> (see{" "}
+          <code className="text-xs">docs/LOCAL_DEV_SEED.md</code>).
         </p>
       ) : (
         <div className="rounded-xl border bg-card px-4 py-3 text-sm">

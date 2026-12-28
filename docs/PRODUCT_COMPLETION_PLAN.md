@@ -263,7 +263,9 @@ Order matches your required priority stack.
 | C2.6 | **Join when signed in** — redirect to `/account` | ✅ | Manual |
 | C2.7 | **S3 not implemented** — document required changes only | ✅ | `docs/MODERATOR_VERIFICATION_S3.md` |
 
-**Not in C2:** Playwright CI (LOC-03), moderator verification read access (S3), C3+ polish.
+**C2 sign-off verification (Dec 2026):** Shared `computeAttentionCounts` / section headers use the same pending + `info_requested` rules; `npm run store:reset` + `docs/LOCAL_DEV_SEED.md`; `test:seed-demo`, `test:c2-signoff`, `test:e2e` (Playwright).
+
+**Not in C2:** Playwright in GitHub Actions (optional LOC-03), moderator verification read access (S3), C3+ polish.
 
 ### Stage C3 — Admin / regional / moderator polish (deferred)
 

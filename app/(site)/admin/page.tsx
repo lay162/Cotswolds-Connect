@@ -66,10 +66,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { canAccessAdmin, getCurrentUser, isSuperAdmin } from "@/lib/platform/session";
 import { formatRoleLabel } from "@/lib/admin/role-display";
+import { AdminHubAttention } from "@/components/admin/admin-hub-attention";
 import {
-  AdminHubAttention,
-  type AttentionCounts,
-} from "@/components/admin/admin-hub-attention";
+  applicationNeedsAction,
+  claimNeedsAction,
+  computeAttentionCounts,
+  foundingNeedsAction,
+} from "@/lib/admin/hub-counts";
 import Link from "next/link";
 
 export const metadata = { title: "Admin" };
@@ -210,20 +213,23 @@ export default async function AdminPage() {
     categories.find((c) => c.slug === slug)?.name ?? slug;
 
   const staffAdmin = canAccessAdmin(user.role);
-  const attention: AttentionCounts = {
-    claims: claims.filter((c) => c.status === "pending" || c.status === "info_requested").length,
-    applications: applications.filter((a) => a.status === "pending" || a.status === "info_requested")
-      .length,
-    founding: founding.filter((f) => f.status === "pending" || f.status === "invited").length,
-    pendingNews: pendingNews.length,
-    moderationReviews: moderationReviews.length,
-    pendingEvents: events.filter((e) => e.status === "pending").length,
-    pendingOffers: allOffers.filter((o) => o.status === "pending").length,
-    pendingJobs: allJobs.filter((j) => j.status === "pending").length,
-    pendingReviewResponses: pendingReviewResponses.length,
-    openReports: openReports.length,
-    pendingPosts: pendingPosts.length,
-  };
+  const attention = computeAttentionCounts({
+    claims,
+    applications,
+    founding,
+    pendingNews,
+    moderationReviews,
+    events,
+    allOffers,
+    allJobs,
+    pendingReviewResponses,
+    openReports,
+    pendingPosts,
+  });
+  const applicationsNeedingAction = applications.filter(applicationNeedsAction).length;
+  const foundingNeedingAction = founding.filter(foundingNeedsAction).length;
+  const claimsNeedingAction = claims.filter(claimNeedsAction).length;
+  const pendingEventsCount = events.filter((e) => e.status === "pending").length;
 
   return (
     <SectionShell
@@ -334,7 +340,7 @@ export default async function AdminPage() {
       <Section
         id="claims"
         title="Ownership claims"
-        count={claims.filter((c) => c.status === "pending" || c.status === "info_requested").length}
+        count={claimsNeedingAction}
       >
         {claims.length === 0 ? (
           <p className="text-sm text-muted-foreground">No claims yet.</p>
@@ -385,10 +391,16 @@ export default async function AdminPage() {
       )}
 
       {staffAdmin && (
-      <Section id="applications" title="Business applications" count={applications.length}>
+      <Section id="applications" title="Business applications" count={applicationsNeedingAction}>
         {applications.length === 0 ? (
           <p className="text-sm text-muted-foreground">No applications yet.</p>
         ) : (
+          <>
+          {applications.length > applicationsNeedingAction && (
+            <p className="mb-3 text-xs text-muted-foreground">
+              Showing {applications.length} total — {applicationsNeedingAction} need action.
+            </p>
+          )}
           <Table
             headers={["Business", "Contact", "Status", "Actions"]}
             rows={applications.map((a) => [
@@ -424,6 +436,7 @@ export default async function AdminPage() {
               ),
             ])}
           />
+          </>
         )}
       </Section>
       )}
@@ -519,7 +532,7 @@ export default async function AdminPage() {
         )}
       </Section>
 
-      <Section title="Events (incl. pending)" count={events.length}>
+      <Section title="Events (incl. pending)" count={pendingEventsCount}>
         <Table
           headers={["Title", "When", "Status", "Actions"]}
           rows={events.map((e) => [
@@ -641,7 +654,7 @@ export default async function AdminPage() {
       </Section>
 
       {staffAdmin && (
-      <Section id="founding" title="Founding applications" count={founding.length}>
+      <Section id="founding" title="Founding applications" count={foundingNeedingAction}>
         <p className="mb-4 text-sm text-muted-foreground">
           Programme slots:{" "}
           <strong>

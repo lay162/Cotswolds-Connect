@@ -264,6 +264,7 @@ export async function acceptFoundingApplication(
       body: `${app.businessName} — an administrator accepted your founding application.`,
       href: "/for-businesses/recruit",
       category: "moderation",
+      preferenceKey: "founding",
     });
   }
 
@@ -313,6 +314,7 @@ export async function rejectFoundingApplication(
         `${app.businessName} — your founding application was not accepted at this time.`,
       href: "/for-businesses/recruit",
       category: "moderation",
+      preferenceKey: "founding",
     });
   }
 

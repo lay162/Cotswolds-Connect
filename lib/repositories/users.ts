@@ -1,5 +1,5 @@
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
-import type { PlatformUser } from "@/lib/platform/local/types";
+import type { NotificationPreferences, PlatformUser } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { hashPassword } from "@/lib/security/password";
 import { toSessionUser, type SessionUser } from "@/lib/security/public-user";
@@ -88,4 +88,25 @@ export async function updateOwnProfile(
     entityId: userId,
   });
   return updated;
+}
+
+export async function updateNotificationPreferences(
+  userId: string,
+  viewerUserId: string,
+  preferences: NotificationPreferences,
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  if (userId !== viewerUserId) throw new Error("Forbidden");
+  await updateLocalStore((s) => {
+    const u = s.users.find((x) => x.id === userId);
+    if (!u) throw new Error("User not found");
+    u.notificationPreferences = { ...u.notificationPreferences, ...preferences };
+    u.updatedAt = new Date().toISOString();
+  });
+  await logAudit({
+    actorUserId: viewerUserId,
+    action: "notification_preferences_updated",
+    entity: "user",
+    entityId: userId,
+  });
 }

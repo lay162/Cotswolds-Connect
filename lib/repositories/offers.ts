@@ -20,7 +20,7 @@ export async function listOffers(limit?: number): Promise<PlatformOffer[]> {
   const catalog = readPublicCatalog();
   if (!catalog) return [];
   const rows = catalog.offers
-    .filter((o) => o.status === "approved")
+    .filter((o) => o.status === "approved" && (usesLocalDatabase() ? !isExpired(o) : true))
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
   return limit ? rows.slice(0, limit) : rows;
 }
@@ -31,6 +31,7 @@ export async function getOfferBySlug(slug: string): Promise<PlatformOffer | null
   const offer = catalog.offers.find((o) => o.slug === slug);
   if (!offer) return null;
   if (offer.status !== "approved") return null;
+  if (usesLocalDatabase() && isExpired(offer)) return null;
   return withExpiryStatus(offer);
 }
 

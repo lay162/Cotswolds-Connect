@@ -2,6 +2,7 @@ import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local
 import { matchBusinessesForLeadFromStore } from "@/lib/platform/local/lead-matching";
 import type { PlatformLead } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
+import { createNotification } from "@/lib/repositories/notifications";
 
 export {
   matchBusinessesForLead,
@@ -179,4 +180,14 @@ export async function updateLeadStatus(
     entityId: leadId,
     detail: status,
   });
+  if (lead.residentUserId) {
+    await createNotification({
+      userId: lead.residentUserId,
+      title: "Enquiry update",
+      body: `Your service enquiry status is now: ${status.replace("_", " ")}.`,
+      href: "/account/enquiries",
+      category: "lead",
+      preferenceKey: "enquiry_updates",
+    });
+  }
 }

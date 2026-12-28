@@ -16,7 +16,9 @@ function publicEvents(catalog: NonNullable<ReturnType<typeof readPublicCatalog>>
 export async function listEvents(limit?: number): Promise<PlatformEvent[]> {
   const catalog = readPublicCatalog();
   if (!catalog) return [];
-  const rows = publicEvents(catalog).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const rows = publicEvents(catalog)
+    .filter((e) => (usesLocalDatabase() ? !isEventExpired(e) : true))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   return limit ? rows.slice(0, limit) : rows;
 }
 
@@ -41,7 +43,10 @@ export async function getEventById(id: string): Promise<PlatformEvent | null> {
 export async function getEventBySlug(slug: string): Promise<PlatformEvent | null> {
   const catalog = readPublicCatalog();
   if (!catalog) return null;
-  return publicEvents(catalog).find((e) => e.slug === slug) ?? null;
+  const event = publicEvents(catalog).find((e) => e.slug === slug);
+  if (!event) return null;
+  if (usesLocalDatabase() && isEventExpired(event)) return null;
+  return event;
 }
 
 export async function listEventsForBusiness(businessId: string): Promise<PlatformEvent[]> {

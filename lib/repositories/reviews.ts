@@ -3,6 +3,7 @@ import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local
 import type { PlatformReview } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { userOwnsBusiness } from "@/lib/platform/business-ownership";
+import { createNotification } from "@/lib/repositories/notifications";
 
 export async function listPublishedReviewsForBusiness(
   businessId: string,
@@ -157,4 +158,19 @@ export async function setReviewResponseStatus(
     entity: "review",
     entityId: reviewId,
   });
+  const review = readLocalStore().reviews.find((r) => r.id === reviewId);
+  const recipient = review?.businessResponseByUserId;
+  if (recipient) {
+    await createNotification({
+      userId: recipient,
+      title: status === "published" ? "Review response published" : "Review response declined",
+      body:
+        status === "published"
+          ? "Your reply is now visible on your business profile."
+          : "Your reply was not published. You may submit a revised response.",
+      href: "/dashboard/reviews",
+      category: "moderation",
+      preferenceKey: "review_moderation",
+    });
+  }
 }

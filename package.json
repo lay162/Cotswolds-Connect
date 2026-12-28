@@ -9,6 +9,8 @@
     "test:ownership-security": "npx --yes tsx scripts/test-ownership-security.ts",
     "test:auth-security": "NODE_ENV=development npx --yes tsx scripts/test-auth-security.ts",
     "test:founding-integrity": "npx --yes tsx scripts/test-founding-integrity.ts",
+    "test:search": "npx --yes tsx scripts/test-search.ts",
+    "test:notification-preferences": "npx --yes tsx scripts/test-notification-preferences.ts",
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
     "build": "next build",

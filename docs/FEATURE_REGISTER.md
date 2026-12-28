@@ -2,7 +2,8 @@
 
 **Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
 **Platform audit:** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md`  
-**Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`
+**Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`  
+**Manual QA journeys:** `docs/PLATFORM_JOURNEY_CHECKLIST.md`
 
 **Status codes:** `A` Fully local + tested · `B` Partial · `C` UI/demo/seed · `D` Not started · `E` External/infra
 
@@ -13,7 +14,7 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
-| CI pipelines | **A** | build, lint, journeys, verification audit |
+| CI pipelines | **A** | build, lint, journeys, search, notification prefs, verification audit |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
 | Hosted browse-only catalog | **A** | Bundled seed; no writes |
 | Supabase / production auth | **E** | Spec only |
@@ -33,7 +34,7 @@
 |---------|------|-------|
 | Directory, towns, content browse | **A/C** | Sample businesses labelled |
 | Service enquiries (leads) | **A** | `test:local`, journeys |
-| Global search | **B** | No jobs/offers/property |
+| Global search | **A** | `/search`; grouped categories; `test:search` |
 | Join / resident signup | **A** | Creates `users` row + session; `test:journeys` |
 | Login (local) | **A** | scrypt password + signed cookie |
 | Account profile edit | **A** | Residents: `/account` |
@@ -87,8 +88,8 @@
 
 | Feature | Code | Notes |
 |---------|------|-------|
-| In-app notifications | **B** | |
-| Email / prefs | **E/D** | |
+| In-app notifications | **A** | Read/unread; category prefs on `/account/notifications` |
+| Email / SMS | **D** | Not in local JSON stage |
 
 ---
 
@@ -98,6 +99,8 @@
 - `npm run test:journeys`
 - `npm run test:auth-security`
 - `npm run test:founding-integrity`
+- `npm run test:search`
+- `npm run test:notification-preferences`
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`

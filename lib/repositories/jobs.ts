@@ -3,6 +3,7 @@ import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local
 import type { PlatformJob, PlatformUser } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { assertUserCanEditBusiness } from "@/lib/repositories/ownership";
+import { createNotification } from "@/lib/repositories/notifications";
 
 function isClosed(job: PlatformJob): boolean {
   return new Date(job.closesAt).getTime() < Date.now();
@@ -155,6 +156,20 @@ export async function setJobStatus(
     entity: "job",
     entityId: jobId,
   });
+  const job = readLocalStore().jobs.find((j) => j.id === jobId);
+  const ownerId = job?.businessId
+    ? readLocalStore().businesses.find((b) => b.id === job.businessId)?.ownerUserId
+    : undefined;
+  if (ownerId && (status === "approved" || status === "rejected")) {
+    await createNotification({
+      userId: ownerId,
+      title: status === "approved" ? "Job approved" : "Job not approved",
+      body: job?.title ?? "Your vacancy",
+      href: "/dashboard/jobs",
+      category: "moderation",
+      preferenceKey: "job_updates",
+    });
+  }
 }
 
 export async function removeJob(

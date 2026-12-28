@@ -128,16 +128,27 @@ export async function setBusinessMembershipCode(
   const plans = readLocalStore().membershipPlans.map((p) => p.code);
   if (!plans.includes(membershipCode)) throw new Error("Invalid membership tier");
 
+  const before = readLocalStore().businesses.find((b) => b.id === businessId);
+  if (!before) throw new Error("Business not found");
+
   await updateLocalStore((s) => {
     const biz = s.businesses.find((b) => b.id === businessId);
     if (!biz) throw new Error("Business not found");
     biz.membershipCode = membershipCode;
+    if (before.foundingMember) {
+      biz.foundingMember = true;
+      biz.foundingAcceptedAt = before.foundingAcceptedAt;
+      biz.foundingPriceProtectedUntil = before.foundingPriceProtectedUntil;
+      biz.foundingApplicationId = before.foundingApplicationId;
+    }
   });
   await logAudit({
     actorUserId,
     action: "business_membership_assigned",
     entity: "business",
     entityId: businessId,
-    detail: membershipCode,
+    detail: before.foundingMember
+      ? `${membershipCode};founding_price_protection_retained`
+      : membershipCode,
   });
 }

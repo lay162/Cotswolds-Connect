@@ -83,6 +83,7 @@ export async function startThread(input: {
     body: input.subject,
     href: messageInboxHrefForUserId(biz.ownerUserId),
     category: "message",
+    preferenceKey: "messages",
   });
   await logAudit({
     actorUserId: input.residentUserId,
@@ -130,6 +131,7 @@ export async function replyToThread(
       body: thread.subject,
       href: `${messageInboxHrefForUserId(recipient)}?thread=${threadId}`,
       category: "message",
+      preferenceKey: "messages",
     });
   }
 }

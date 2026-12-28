@@ -15,6 +15,7 @@ export type PlatformUser = {
   businessId?: string;
   /** scrypt hash — never store plaintext passwords */
   passwordHash?: string;
+  notificationPreferences?: NotificationPreferences;
   createdAt: string;
   updatedAt?: string;
 };
@@ -141,6 +142,17 @@ export type PlatformMessage = {
 };
 
 export type NotificationCategory = "lead" | "message" | "moderation" | "system";
+
+/** In-app notification opt-in keys (all default to enabled). */
+export type NotificationPreferenceKey =
+  | "messages"
+  | "enquiry_updates"
+  | "job_updates"
+  | "review_moderation"
+  | "founding"
+  | "community";
+
+export type NotificationPreferences = Partial<Record<NotificationPreferenceKey, boolean>>;
 
 export type PlatformNotification = {
   id: string;

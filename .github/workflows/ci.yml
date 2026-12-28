@@ -48,6 +48,12 @@ jobs:
       - name: Founding integrity tests
         run: npm run test:founding-integrity
 
+      - name: Global search tests
+        run: npm run test:search
+
+      - name: Notification preference tests
+        run: npm run test:notification-preferences
+
       - name: Verification scheme tests
         run: npm run test:verification-scheme
 

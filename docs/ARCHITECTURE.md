@@ -4,7 +4,10 @@
 **Launch region:** Cotswolds (extensible to UK counties).
 
 **Product:** Commercial community marketplace — see `docs/PRODUCT_STRATEGY.md`.  
-**Schema:** `docs/DATABASE.md` + `supabase/migrations/`.  
+**Canonical repo:** `docs/CANONICAL_REPO.md` (GitHub `lay162/Cotswolds-Connect` only).  
+**Active roadmap:** `docs/DEVELOPMENT_ROADMAP.md` (Phases 0–5; Supabase not connected yet).  
+**Data layer today:** `lib/repositories/*` → local JSON in dev, bundled seed on hosted browse, Supabase adapters when env is set — `lib/platform/data-access/README.md`.  
+**Schema:** `docs/DATABASE.md`, `docs/PHASE1_DATABASE_SPEC.md`, `supabase/migrations/` (review-only until you approve a project).  
 **Decisions:** `docs/DECISIONS.md`.
 
 ## 1. Repository assessment

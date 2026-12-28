@@ -1,7 +1,10 @@
 # Feature register
 
 **Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
-**Final audit (local JSON):** `docs/FINAL_PLATFORM_AUDIT.md` (28 Dec 2026)  
+**Final audit (local JSON):** `docs/FINAL_PLATFORM_AUDIT.md` (comprehensive, 28 Dec 2026, baseline **`b49b839`**)  
+**Baseline reconciliation:** `docs/AUDIT_BASELINE_RECONCILIATION.md` — agreed before infra design  
+**Outstanding defects:** `docs/OUTSTANDING_DEFECTS.md`  
+**Local JSON backup:** `docs/LOCAL_JSON_BACKUP.md`  
 **Prior audit (historical):** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` (pre–P3; may be stale)  
 **Prioritised roadmap:** `docs/PLATFORM_ROADMAP_PRIORITISED.md`  
 **Manual QA journeys:** `docs/PLATFORM_JOURNEY_CHECKLIST.md`
@@ -15,10 +18,10 @@
 | Feature | Code | Notes |
 |---------|------|-------|
 | Geography (370 settlements) | **A** | CI `audit:geography` |
-| CI pipelines | **A** | build, lint, journeys, search, notifications, regional + security, verification |
+| CI pipelines | **A** | build, lint, schemas, journeys, search, notifications, regional + security, verification |
 | Local JSON store + repositories | **A** | `usesLocalDatabase()` |
 | Hosted browse-only catalog | **A** | Bundled seed; privileged routes disabled in prod build |
-| JSON schema validation script | **B** | `test:schemas` — not yet in CI |
+| JSON schema validation script | **A** | `test:schemas` in CI |
 | Supabase / production auth | **E** | Spec + SQL only |
 | Stripe / payments | **E** | |
 
@@ -42,7 +45,8 @@
 | Account profile, messages, enquiries, notifications | **A** | |
 | Reviews submit/read | **A** | |
 | Newsletter signup | **C** | Audit log only; no mail (**E**) |
-| Remote listing images (Unsplash) | **B** | May fail if CDN resolves private IP (SSR) |
+| Site header session state | **A** | Account link when signed in (local dev) |
+| Remote listing images (Unsplash) | **B** | Dev: direct URLs; prod: use owned media (**E**) |
 
 ## Businesses
 

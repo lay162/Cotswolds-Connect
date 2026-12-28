@@ -1,7 +1,7 @@
 # Outstanding defects & limitations register
 
-**Last updated:** 28 December 2026 (comprehensive audit on `main`).  
-**Related:** `docs/FINAL_PLATFORM_AUDIT.md`, `docs/FEATURE_REGISTER.md`.
+**Last updated:** 28 December 2026 (baseline reconciliation after audit **`b49b839`**).  
+**Related:** `docs/FINAL_PLATFORM_AUDIT.md`, `docs/FEATURE_REGISTER.md`, `docs/AUDIT_BASELINE_RECONCILIATION.md`, `docs/LOCAL_JSON_BACKUP.md`.
 
 Prioritised for **local JSON completion** vs **production launch**. Status: **Open** | **Mitigated** | **Accepted** | **Closed**.
 
@@ -40,7 +40,7 @@ Prioritised for **local JSON completion** vs **production launch**. Status: **Op
 | POL-02 | `/places` hub mostly static cards | **Accepted** | **C** |
 | POL-03 | Decorative `alt=""` on listing images | **Open** | **B** a11y |
 | POL-04 | Seed/sample volume vs production content | **Accepted** | Labelled `isSample` |
-| POL-05 | `store.json` backup / recovery runbook | **Open** | Manual copy |
+| POL-05 | `store.json` backup / recovery runbook | **Closed (documented)** | `docs/LOCAL_JSON_BACKUP.md` |
 
 ---
 
@@ -53,7 +53,7 @@ Prioritised for **local JSON completion** vs **production launch**. Status: **Op
 | FIX-03 | Flaky last-character session tamper test | **Closed** | Payload tamper assertion |
 | FIX-04 | Legacy audit missing `regionSlug` | **Mitigated** | `3da5638` backfill |
 | FIX-05 | Dev listing images via optimizer SSRF | **Mitigated** | `images.unoptimized` in development |
-| FIX-06 | `test:schemas` not in CI | **Closed** | Added to workflow |
+| FIX-06 | `test:schemas` not in CI | **Closed** | `.github/workflows/ci.yml` step “Acquisition schema validation” — see reconciliation §1 |
 | FIX-07 | CI lint error (`prefer-const`) | **Closed** | `97f6db8` |
 
 ---

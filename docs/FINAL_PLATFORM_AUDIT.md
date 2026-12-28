@@ -1,17 +1,37 @@
-# Final platform audit — local JSON stage
+# Final platform audit — local JSON stage (comprehensive)
 
-**Date:** 28 December 2026  
-**Baseline commits audited:** `700ec49`, `b882689` (P3); audit fixes on `main` after this document.  
-**Auditor approach:** Full automated regression suite, CI review, code inspection, dev-server smoke test (desktop + mobile widths). No new features, no external services connected.  
-**Verification scheme:** frozen — audit only (`docs/VERIFICATION_FREEZE.md`).
+**Audit date:** 28 December 2026 (reopened full pass)  
+**Audit baseline commit:** `b49b839` (accepted for production infrastructure planning)  
+**Documentation reconciliation:** `docs/AUDIT_BASELINE_RECONCILIATION.md` (post-`b49b839`, on `main`)  
+**Milestones accepted:** P0–P3 including `700ec49`, `b882689`, P3 follow-up `3da5638`  
+**Verification:** **FROZEN** — audit only (`docs/VERIFICATION_FREEZE.md`)  
+**Defect register:** `docs/OUTSTANDING_DEFECTS.md`
+
+### Method
+
+| Layer | What we did |
+|-------|-------------|
+| Automated | Full CI-equivalent suite + `audit:geography` (370 settlements) + production `build` |
+| Code | Repository permissions, `readPublicCatalog`, regional scope guards, single `logAudit` path |
+| Browser | Headless Chrome smoke: public routes (1280px + 390px), resident/regional auth journeys, admin sub-routes |
+| Docs cross-check | Compared claims to runnable journeys — not feature-register-only |
+
+No Supabase, Stripe, deploy, or verification scheme changes.
+
+---
 
 ## Executive summary
 
-Cotswolds Connect is **functionally complete as a local JSON application** for the scope delivered through P0–P3: residents, businesses, founding programme, messaging, notifications, jobs/offers/events/news/property **reading**, community, reviews, global search, regional admin, audit log, and analytics all work under `npm run dev` with persistence in `data/local/store.json`.
+Cotswolds Connect **meets the agreed local JSON product scope** (P0–P3): end-to-end journeys work under `npm run dev` with `data/local/store.json`, with strong automated regression and verified browser smoke on primary flows.
 
-The product is **not** production-complete: hosted builds without `ALLOW_LOCAL_DATABASE` remain **browse-only**; Supabase auth, email/SMS, Stripe, property submission, membership self-serve, and several marketing integrations are explicitly **out of scope** for this stage.
+**Passing tests alone does not mean production readiness.** Public production still needs database auth, email, payments (if commercial), durable media, property workflow (if retained), and operational runbooks.
 
-**Recommendation:** Proceed to **production infrastructure planning** (database, auth, email, payments, hosting runbooks) while treating this repo as the **canonical behaviour reference** for migration. Do not point public production traffic at local JSON.
+| Question | Answer |
+|----------|--------|
+| Local JSON stage complete? | **Yes** for defined scope |
+| Safe to plan production infrastructure? | **Yes** — use this repo as behaviour reference |
+| Safe for public production on JSON file? | **No** |
+| Safe to claim “production-ready”? | **No** |
 
 ---
 
@@ -19,317 +39,209 @@ The product is **not** production-complete: hosted builds without `ALLOW_LOCAL_D
 
 | Code | Meaning |
 |------|---------|
-| **A** | Fully implemented; core journey works locally; covered by automated tests and/or verified smoke |
-| **B** | Implemented but needs more test, polish, or environment-specific validation |
-| **C** | Demonstration / seed / thin slice (works but not a full product workflow) |
+| **A** | Journey works locally; tested (automated and/or browser) |
+| **B** | Works with gaps, polish, or environment caveats |
+| **C** | Demo/seed/thin slice |
 | **D** | Not implemented |
-| **E** | Requires external infrastructure (Supabase, Stripe, email, blob storage, etc.) |
+| **E** | External infrastructure required |
 
 ---
 
-## 1. Public pages and navigation — **A** (images **B**)
+## 1. Public pages and navigation — **A**
 
-| Check | Result |
-|-------|--------|
-| Primary nav (`lib/navigation.ts`) matches live routes | **A** — 14 destinations + legal footer |
-| Town hubs ×370 (`audit:geography`) | **A** — 370 unique slugs |
-| Redirects `/businesses` → `/business`, `/events` → `/whats-on` | **A** |
-| Dev smoke (home, search, business, community, property, join, login) | **A** — no 404s or blank shells |
-| Remote images (`next/image` + Unsplash seed URLs) | **B** — Optimizer returns 400 when upstream hostname resolves to **private IPs** (Next 16 SSRF guard in this cloud environment). Config allowlist is correct; use self-hosted or storage CDN in production |
-
-**Defect fixed during audit:** Nested `<a>` on homepage featured businesses (hydration error) — `components/home/home-sections.tsx`.
+- **Nav:** 14 `primaryNav` entries + legal footer; redirects `/businesses`, `/sign-in` → `/login`.
+- **370 towns:** `npm run audit:geography` — 370 settlements, unique slugs; sample hub `/cotswolds/stow-on-the-wold` **PASS** (browser).
+- **Smoke:** Home, search, business, community, jobs, offers, events, news, property, places, food-drink, for-businesses — **200**, no blank shells.
+- **Images:** **B** — `next/image` + Unsplash blocked when server optimizer SSRF-guards resolve CDN to private IPs; **mitigated in dev** via `images.unoptimized` in development. Production must use owned/storage URLs (**E** partial).
 
 ---
 
-## 2. Resident registration, login, account, enquiries — **A**
+## 2. Residents: registration, login, account, enquiries — **A**
 
-| Journey | Result |
-|---------|--------|
-| `/join` → scrypt hash + `users` row | **A** — `test:journeys`, `test:auth-security` |
-| `/login` session cookie + middleware on `/account` | **A** |
-| Profile edit `/account` | **A** |
-| Service enquiry `/services/request` + matching | **A** — `test:local`, journeys |
-| `/account/enquiries` resident-only | **A** — ownership tests |
-| Newsletter form | **C** — persists **audit log only**; no list storage (**E** for real email) |
+- **Browser:** Login `resident@demo…` → `/account`; messages, enquiries, notifications sub-routes load.
+- **Automated:** `test:journeys`, `test:auth-security` (HMAC session, scrypt, rate limit, profile isolation).
+- **Newsletter:** **C** — audit log only (**E** for mail provider).
 
 ---
 
-## 3. Business registration, claiming, ownership, dashboards — **A**
+## 3. Businesses: apply, claim, dashboard — **A**
 
-| Journey | Result |
-|---------|--------|
-| Apply / founding recruit forms | **A** |
-| Claim + approve/reject | **A** — `test:ownership-security` |
-| Dashboard profile, leads, offers, events, jobs, messages, reviews, verification intake | **A** — journeys |
-| Cross-user profile edit blocked | **A** |
-| Membership self-serve upgrade | **D** — admin assign tier only |
+- **Automated:** `test:journeys`, `test:ownership-security` — claim, profile guard, no legacy verify bypass.
+- **Dashboard** routes exist; middleware enforces session in dev.
+- **Membership self-serve:** **D**.
 
 ---
 
 ## 4. Business verification (frozen) — **A**
 
-| Check | Result |
-|-------|--------|
-| Scheme engine + badges separate from legacy `verified` | **A** — `test:verification-scheme` |
-| Public catalog strips cases, evidence, hashes | **A** — `test:verification-audit` (23/23) |
-| Admin grant/revoke via dashboard only | **A** |
-| No scheme changes in this audit | **OK** |
+- **23/23** `test:verification-audit`; scheme tests pass.
+- Public catalog strips cases, hashes, founding applications.
+- No scheme code changes in this audit.
 
 ---
 
 ## 5. Founding programme — **A**
 
-| Check | Result |
-|-------|--------|
-| Apply, accept/reject, 50 slots, 90-day window | **A** — `test:founding-integrity` |
-| Price protection retained on membership tier change | **A** — `test:search`, founding tests |
-| Badge + business record consistency | **A** |
-| Regional admin scoped on founding decisions | **A** — `test:regional-admin` |
+- `test:founding-integrity` — slots, window, price protection, badge consistency.
+- Regional scope on admin founding actions.
 
 ---
 
 ## 6. Messaging and notifications — **A**
 
-| Check | Result |
-|-------|--------|
-| Resident message business + threads | **A** — journeys |
-| Business reply in dashboard | **A** |
-| In-app notifications + prefs + mark read | **A** — `test:notification-preferences` |
-| Email / SMS | **D** / **E** |
+- Journeys cover threads + replies; `test:notification-preferences`.
+- `/account/notifications` prefs + mark read (browser **PASS**).
+- Email/SMS **D/E**.
 
 ---
 
-## 7. Jobs, offers, events, news, property — **B** (property submit **D**)
+## 7. Jobs, offers, events, news, property — **B**
 
-| Area | Result |
-|------|--------|
-| Public list/detail + moderation | **A** — jobs/offers/events/news |
-| Business submit + admin/moderator approve | **A** |
-| Expired offers / closed jobs hidden from search & listings (local) | **A** — `test:search` |
-| Property browse + search | **C** — **seed listings only** |
-| Property business submit | **D** |
-| Much seed content labelled `isSample` | **C** — intentional demo |
+- Submit, moderate, list, detail — **A** for jobs/offers/events/news (journeys + repos).
+- **Property submit:** **D**; browse/search **C** (seed).
+- Expired/closed excluded from search locally — `test:search`.
+- Much content **C** (`isSample`).
 
 ---
 
 ## 8. Community — **A**
 
-| Check | Result |
-|-------|--------|
-| Posts, comments, reactions, reports, moderation | **A** — journeys + admin actions |
-| Regional scope on moderate/resolve | **A** — scope guards |
-| Polls / groups | **D** |
+- Posts, comments, reactions, reports, moderation — journeys + admin actions.
+- Regional guards on moderate/resolve.
 
 ---
 
-## 9. Reviews and business responses — **A**
+## 9. Reviews and responses — **A**
 
-| Check | Result |
-|-------|--------|
-| Submit + moderation + published read | **A** |
-| Owner response + moderator publish | **A** — journeys |
-| Regional scope | **A** |
+- Submit, moderate, owner response publish — journeys.
 
 ---
 
-## 10. Global search and public filtering — **A**
+## 10. Global search and filtering — **A**
 
-| Check | Result |
-|-------|--------|
-| Grouped categories incl. jobs, offers, property | **A** — `test:search` |
-| Pending / expired / closed excluded locally | **A** |
-| Fuzzy / prefix match | **A** |
+- Grouped categories; fuzzy/prefix; active-only — `test:search`.
+- Browser: `/search?q=plumb` → results **PASS**.
 
 ---
 
-## 11. Regional administrator permissions — **A**
+## 11. Regional administrators — **A**
 
-| Check | Result |
-|-------|--------|
-| County `adminRegionSlugs` + super assignment UI | **A** |
-| Hub lists + mutations scoped | **A** |
-| Cannot self-assign; regional cannot call assign API | **A** — `test:regional-admin` |
-| Public users unaffected | **A** |
+- County regions; assignment super-only; hub/audit/analytics scoped.
+- `test:regional-admin`, `test:regional-security`.
+- **Browser:** Riley Regional → `/admin`, `/admin/audit`, `/admin/analytics` **PASS**; `/admin/regions` → redirect **PASS** (super only).
 
 ---
 
 ## 12. Super admin and moderator — **A** / **B**
 
-| Role | Result |
-|------|--------|
-| `super_admin` national access | **A** |
-| `regional_admin` county scope + moderation | **A** |
-| `moderator` national moderation (not county-scoped) | **B** — by design; differs from regional_admin |
-| Plan price edit | **A** — super only |
+- Super: national admin, regions UI, plan prices.
+- Moderator: **national** moderation (`canModerate`) — **B** (intentional; differs from regional_admin).
 
 ---
 
-## 13. Audit log and sanitisation — **A** / **B**
+## 13. Audit log and sanitisation — **A**
 
-| Check | Result |
-|-------|--------|
-| `/admin/audit` search/filter | **A** |
-| Append-only; single `logAudit` path with redaction | **A** |
-| Regional filter on `regionSlug` | **A** — backfill when entity geography is known (`audit-region-backfill`); national rows unchanged |
-| Membership change before/after snapshots | **A** — tier assign |
+- `/admin/audit` search; append-only; redaction in `logAudit`.
+- Historical `regionSlug` backfill when entity geo known (`3da5638`).
+- Forged `regionSlug` query ignored — `test:regional-security`.
 
 ---
 
-## 14. Analytics and regional scoping — **A**
+## 14. Analytics — **A**
 
-| Check | Result |
-|-------|--------|
-| `/admin/analytics` from live store | **A** — `test:regional-admin` |
-| Date range filters | **A** |
-| No PII in aggregates | **A** |
+- `/admin/analytics` from live store; regional scoping; browser **PASS** for regional user.
+- Forged region keys do not widen scope — tested.
 
 ---
 
-## 15. Geography (370 settlements) — **A**
+## 15. Geography — **A**
 
-| Check | Result |
-|-------|--------|
-| `npm run audit:geography` | **A** — 370 settlements, unique slugs |
-| County / district model + admin regions | **A** |
-| UK expansion via `ADMIN_REGIONS` + bundled settlements | **A** |
+- 370 settlements; counties/districts; `ADMIN_REGIONS` for UK expansion without rebuild.
 
 ---
 
-## 16. Mobile, tablet, desktop — **B**
+## 16. Responsive UX — **B**
 
-| Check | Result |
-|-------|--------|
-| Responsive layout, mobile nav sheet | **A** — smoke at 390px / 1280px |
-| No horizontal overflow on tested pages | **A** |
-| Formal responsive / visual regression suite | **D** |
-| Remote images in cards | **B** — see §1 |
+- **Browser:** 390px — no horizontal overflow; mobile menu **PASS**.
+- **Fixed this audit:** Header showed “Sign in” while logged in — now reflects session (`SiteHeaderWithSession`).
+- No visual regression CI.
 
 ---
 
-## 17. Authentication, session, access control — **A**
+## 17. Auth, sessions, access control — **A**
 
-| Check | Result |
-|-------|--------|
-| scrypt passwords, httpOnly cookie | **A** — `test:auth-security` |
-| Middleware on `/account`, `/dashboard`, `/admin` | **A** |
-| Hosted prod without local DB → privileged routes redirect | **A** — by design |
-| Server action origin checks (mutations) | **A** |
-| Supabase production auth | **E** |
+- Middleware on privileged prefixes; hosted build redirects without local DB.
+- Session tamper test hardened (payload + sig mismatch).
+- Server-action origin checks on mutations.
 
 ---
 
 ## 18. Local JSON integrity — **B**
 
-| Check | Result |
-|-------|--------|
-| Repository pattern + `usesLocalDatabase()` | **A** |
-| `readPublicCatalog()` sanitisation | **A** |
-| No JSON schema test in CI | **B** — `test:schemas` exists but not in workflow |
-| Backup / recovery runbook | **D** — manual `store.json` copy |
+- Repository layer + migrations in `readLocalStore` / backfill.
+- `test:schemas` in CI (this audit).
+- No automated backup/restore test.
 
 ---
 
 ## 19. Errors, empty states, navigation — **B**
 
-| Check | Result |
-|-------|--------|
-| `EmptyState` on several list pages | **A** |
-| `notFound()` on missing slugs | **A** |
-| Dev-only Next warnings (`Date.now`, `searchParams` + cache components) | **B** — no user-facing break in smoke |
-| Places hub | **C** — static cards pointing at `/places` |
+- `notFound()` on bad slugs; `EmptyState` on several lists.
+- `/places` static **C** cards.
+- Dev-only Next cache warnings — **B**.
 
 ---
 
 ## 20. Accessibility and performance — **B**
 
-| Check | Result |
-|-------|--------|
-| Semantic landmarks, `sr-only` menu label | **B** — spot check; no axe CI |
-| Some decorative images `alt=""` | **B** |
-| Production build ~1497 static/ppr pages | **A** — `npm run build` |
-| No Lighthouse / Core Web Vitals gate | **D** |
+- Landmarks, sr-only menu label — spot check **B**.
+- Build ~1497 routes — **A** for static generation; no Lighthouse gate.
 
 ---
 
-## Duplication and consistency review
+## Duplication and consistency
 
-| Topic | Finding |
-|-------|---------|
-| Audit logging | **Single** `logAudit` in `store.ts` (sanitise + region) — no duplicate writers |
-| Admin RBAC | `session.ts` role helpers + `lib/admin/access.ts` scope — intentional split |
-| Geography sources | Bundled `COTSWOLDS_LOCATIONS` for sync checks; async `listTowns()` for Supabase-ready reads — document when wiring **E** |
-| Stale doc | `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` predates P1–P3 — superseded by this file + `FEATURE_REGISTER.md` |
-
----
-
-## Automated test & CI summary (28 Dec 2026)
-
-All run locally after audit prep:
-
-| Command | Result |
-|---------|--------|
-| `audit:geography` | PASS (370) |
-| `lint` | PASS (0 errors; warnings only) |
-| `test:local`, `test:journeys`, `test:auth-security`, `test:ownership-security` | PASS |
-| `test:founding-integrity`, `test:search`, `test:notification-preferences`, `test:regional-admin` | PASS |
-| `test:verification-audit`, `test:verification-scheme` | PASS |
-| `npm run build` | PASS |
-
-**CI gap:** `npm run test:schemas` not in `.github/workflows/ci.yml`.
+| Area | Finding |
+|------|---------|
+| Audit | Single `logAudit` path |
+| Regional RBAC | `session.ts` roles + `lib/admin/access` + `scope-guard` |
+| Geography | Bundled `COTSWOLDS_LOCATIONS` for sync; async `listTowns()` for future Supabase |
+| Permissions | Regional scope always from store lookups — not URL params |
 
 ---
 
-## Prioritised outstanding defects & limitations
+## CI / test matrix (this audit)
 
-### P0 (before public production)
-
-1. **Persistence & auth (E):** Supabase (or equivalent) + session strategy for multi-instance hosting.
-2. **Email / notifications (E):** Transactional email for enquiries, auth, moderation (in-app alone is insufficient for production).
-3. **Payments (E):** Stripe + membership billing if commercial tiers go live.
-4. **Media (E/B):** Host business images on durable storage; avoid third-party hotlinks blocked by SSRF/CDN policy.
-5. **Hosted write path:** Production today is browse-only unless `ALLOW_LOCAL_DATABASE=true` — not a public launch mode.
-
-### P1 (local-stage hardening)
-
-1. Add **`test:schemas`** to CI.
-2. ~~**Legacy audit rows** without `regionSlug`~~ — addressed via reliable backfill (national/store rows remain without region).
-3. **Property listing workflow** — submit/moderate (currently **D**).
-4. **Browser E2E** (Playwright) for critical journeys — smoke was manual/subagent.
-5. Resolve **cacheComponents** dev warnings on `/` and `/search` (quality, not functional blockers).
-
-### P2 (product gaps)
-
-1. Membership self-serve (**D**).
-2. Community polls/groups (**D**).
-3. Newsletter subscriber store + consent export (**E**).
-4. Accessibility audit (axe) + keyboard pass on admin tables.
+All **PASS:** `audit:geography`, `lint` (0 errors), `test:schemas`, `test:local`, `test:journeys`, `test:auth-security`, `test:ownership-security`, `test:founding-integrity`, `test:search`, `test:notification-preferences`, `test:regional-admin`, `test:regional-security`, `test:verification-audit`, `test:verification-scheme`, `npm run build`.
 
 ---
 
-## Local-stage complete vs production requirements
+## Defect fixes during reopened audit
 
-| Dimension | Local JSON stage | Production infrastructure stage |
-|-----------|------------------|----------------------------------|
-| Data | `store.json` + seed | PostgreSQL + RLS + migrations |
-| Auth | Demo + local sign-up | Supabase Auth, MFA roadmap |
-| Privileged routes | Dev only | Role claims in JWT + server checks |
-| Email/SMS | None | Resend/Postmark + templates |
-| Payments | None | Stripe Billing |
-| Files | URLs / metadata | Storage + signed URLs |
-| Search | In-process JSON | FTS or dedicated engine at scale |
-| Audit | In-file array (cap 2000) | Append-only DB + retention policy |
-| SLAs / monitoring | None | Observability + alerts |
+| Fix | Impact |
+|-----|--------|
+| Header session-aware links | UX / trust when signed in |
+| Session tamper test (payload) | Stable security regression |
+| `images.unoptimized` in dev | Listing images in local dev |
+| `test:schemas` in CI | Schema drift guard |
+| See `docs/OUTSTANDING_DEFECTS.md` | Full register |
+
+---
+
+## Local completion vs production readiness
+
+| Dimension | Local JSON | Production |
+|-----------|------------|------------|
+| Data | `store.json` | PostgreSQL + RLS |
+| Auth | Demo + local signup | Hosted IdP |
+| Writes on Vercel-like host | Disabled by default | Required |
+| Email / payments | Absent | Required for launch positioning |
+| Media | Hotlink/seed | Storage + CDN |
+| Audit | In-file cap 2000 | Durable store + retention |
+| E2E browser CI | Manual/smoke | Recommended |
 
 ---
 
 ## Honest readiness statement
 
-**Yes — for its defined local JSON stage:** the platform implements the agreed P0–P3 capabilities with strong automated regression coverage and coherent regional admin, audit, and analytics.
-
-**No — for public production launch:** you still need external infrastructure, media strategy, property workflows (if retained), email, and operational runbooks. Planning that migration is the correct next step; this codebase is a suitable **functional specification and test harness**, not the production runtime as-is.
-
----
-
-## Audit follow-up commits
-
-Minor defect fixes committed with this audit (lint CI error, homepage nested links, README already on `b882689`). See git history on `main` after merge.
+**You should move forward with production infrastructure planning.** The local application implements the agreed milestones with verified journeys and regression tests. **You should not** launch public production on the JSON file or treat green CI as launch approval — address **P0** items in `docs/OUTSTANDING_DEFECTS.md` and migrate behaviour to hosted data services with a clear media and email strategy.

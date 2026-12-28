@@ -13,7 +13,7 @@
 ## Release process (single codebase)
 
 1. Merge work to **`main`** on GitHub `lay162/Cotswolds-Connect`.
-2. Confirm **CI passes** (build, lint, geography audit, local workflow tests).
+2. Confirm **CI passes** (geography, lint, `test:schemas`, prepared local store, full test matrix, build — see `.github/workflows/ci.yml`).
 3. Tag optional: `git tag release-YYYY-MM-DD` for rollback reference.
 4. **Republish** on Grok Build from the synced copy (`scripts/sync-publish-copy.sh` into Origin publish repo, then publish in Cursor) — only after explicit approval to update the live preview.
 

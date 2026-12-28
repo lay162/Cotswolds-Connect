@@ -48,7 +48,7 @@ Sign out from **Account** to switch users. `/account`, `/admin`, and `/dashboard
 
 ### CI
 
-GitHub Actions runs build, lint, geography audit, and local workflow tests on every push to `main` and `cursor/**` branches.
+GitHub Actions on `main` and `cursor/**`: geography audit, lint, `test:schemas`, seeded local store, workflow/security/regional/verification tests, and production build (see `.github/workflows/ci.yml`).
 
 ### Supabase (later — not required now)
 

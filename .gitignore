@@ -19,3 +19,7 @@ next-env.d.ts
 
 # local dev database (seed regenerates on first run)
 data/local/store.json
+
+# playwright
+test-results/
+playwright-report/

@@ -50,6 +50,10 @@ Residents and businesses use **one account** and one JSON store (local) / one Su
 
 In-app notification preferences work locally. **Push** requires production services (not implemented). Document user-visible copy accordingly.
 
+## App Store and Google Play
+
+See **`docs/APP_STORE_READINESS.md`** for a checklist of what is prepared in-repo versus what you must supply (developer accounts, production HTTPS, Capacitor native projects, store screenshots, and compliance forms). **Store submission remains paused** until you approve each step.
+
 ## Testing without developer accounts
 
 - PWA install from mobile Safari / Chrome against your preview host

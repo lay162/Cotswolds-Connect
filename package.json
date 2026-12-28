@@ -24,6 +24,7 @@
     "test:e2e:c3": "playwright test tests/e2e/c3-",
     "test:e2e:c4": "playwright test tests/e2e/c4-resident-business.spec.ts tests/e2e/c4-targeted-completion.spec.ts",
     "test:e2e:c5": "playwright test tests/e2e/c5-",
+    "icons:generate": "node scripts/generate-pwa-icons.mjs",
     "test:seed-pagination": "npx --yes tsx scripts/test-seed-pagination.ts",
     "build": "next build",
     "start": "next start",
@@ -60,6 +61,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "^0.34.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

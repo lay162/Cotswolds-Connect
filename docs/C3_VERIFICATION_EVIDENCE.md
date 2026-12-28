@@ -96,4 +96,4 @@ npm run test:c2-signoff     # PASS — attention counts vs actionable rows
 
 ## Commit for verification artefacts
 
-Record the git commit that adds this spec + screenshots workflow when pushed (see `git log` on `main` after merge).
+**Verification artefacts commit:** `82c53e75a9b838c73f9df558c206ce4a2914a5e8`

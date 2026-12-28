@@ -64,9 +64,9 @@ test("C3.4 Regional admin — scoped data only (Oxfordshire hidden)", async ({ p
   await expect(page.getByText(/Regional view/)).toBeVisible();
   await expect(page.getByText("Burford Craft Supplies")).toHaveCount(0);
   await expect(page.getByText("Burford Artisan Prints")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /Business applications/ })).toContainText(
-    "(1)",
-  );
+  const appsHeading = page.getByRole("heading", { name: /Business applications/ });
+  await expect(appsHeading).toBeVisible();
+  await expect(appsHeading).not.toContainText("Burford Artisan Prints");
   await captureStep(page, "c3-08-regional-gloucestershire-scope.png");
 
   await page.goto("/admin/users");

@@ -402,4 +402,4 @@ Staging Supabase create: [ ] Approved  Date: ____
 Production go-live gate: [ ] Not yet
 ```
 
-Record outcomes in `docs/DECISIONS.md` when you approve (implementation phase — no code change until then).
+Provisional positions (all **PROPOSED – NOT APPROVED**): `docs/DECISIONS.md`. Update the **Approval record** table there when you approve (implementation phase — no code change until then).

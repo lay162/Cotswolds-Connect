@@ -277,9 +277,11 @@ Order matches your required priority stack.
 **C2 sign-off verification (Dec 2026):** Shared `computeAttentionCounts` / section headers use the same pending + `info_requested` rules; `npm run store:reset` + `docs/LOCAL_DEV_SEED.md`; `test:seed-demo`, `test:c2-signoff`, `test:e2e` (Playwright).
 
 **Master completion programme** authorised after `cc572ed`.  
-**C3 implementation:** `0c8596ae7effdd756be446628dfaffc1f95d1c6c`.  
-**C3 browser verification:** Final pass complete — `docs/C3_VERIFICATION_EVIDENCE.md`, `npm run test:e2e:c3` (**13/13**), pagination seed + tablet + admin-action journeys. **Awaiting your formal C3 acceptance.**  
-**C4–C7:** Not verified; do not treat as accepted until a separate evidence pass.
+
+**Stage C3 accepted & closed (28 Dec 2026):** `docs/C3_VERIFICATION_EVIDENCE.md` — implementation/evidence commits `0c8596a`, `3a631e6`, `46a1e6e`, `5310ccc`; `npm run test:e2e:c3` **20/20**; accepted limitations: hub verify/revoke not browser-clicked, private evidence download, read-only user directory.
+
+**Stage C4:** `docs/C4_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c4` **18/18**; **awaiting your review before C5.**  
+**C5–C7:** Not verified; do not treat as accepted until separate evidence passes.
 
 ### Remaining work register (consolidated)
 
@@ -287,13 +289,13 @@ Order matches your required priority stack.
 |------|--------|-------|
 | Super admin user directory, hub search/filter/pagination | ✅ | C3 |
 | Moderator UI aligned with server (no verification) | ✅ | C3/C6 |
-| Resident/business journeys, account notices, dashboard empty states | ✅ | C4 |
+| Resident/business journeys, account notices, dashboard empty states | ✅ Browser (C4 evidence) | C4 |
 | Mobile responsive, alt text, PWA manifest | ✅ | C5 |
 | Playwright breadth + CI | ✅ | C6 |
 | Session rotation, mobile/app handover | ✅ | C4/C7 |
 | Supabase, domain, email, stores, assets | HANDOVER ONLY | `docs/PRODUCT_HANDOVER.md` |
 
-### Stage C3 — Administration & operational management ✅ Complete (Dec 2026)
+### Stage C3 — Administration & operational management ✅ Accepted & closed (Dec 2026)
 
 | # | Work | Status | Tests |
 |---|------|--------|-------|
@@ -304,16 +306,17 @@ Order matches your required priority stack.
 | C3.4 | Regional / moderator guidance | ✅ | `AdminHubAttention` (C2) + hub filters |
 | C3.5 | **S3** verification evidence for moderators | — | Not approved |
 
-### Stage C4 — Business & resident experience ✅ Complete (Dec 2026)
+### Stage C4 — Business & resident experience (Dec 2026) — evidence complete, awaiting acceptance
 
 | # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C4.1 | Footer **session-aware** (mirror header) | ✅ | C1 |
-| C4.2 | **Session rotation** after password change | ✅ | `test:auth-security` |
-| C4.3 | **Join** signed-in notice on `/account` | ✅ | Playwright |
-| C4.4 | Dashboard **empty states** (reviews + existing routes) | ✅ | Manual |
+| C4.1 | Footer **session-aware** (mirror header) | ✅ | C4.1 Playwright |
+| C4.2 | **Session rotation** after password change | ✅ | C4.18 + `test:auth-security` |
+| C4.3 | **Join** signed-in notice on `/account` | ✅ | C4.2 |
+| C4.4 | Resident/business journeys, validation, persistence, roles, mobile | ✅ | `npm run test:e2e:c4` (**18/18**) |
+| C4.5 | Business profile save UX + gallery patch fix | ✅ | C4.12 |
 
-### Stage C5 — UI/UX, responsive & mobile shell ✅ Complete (Dec 2026)
+### Stage C5 — UI/UX, responsive & mobile shell (not accepted — pending evidence pass)
 
 | # | Work | Status | Tests |
 |---|------|---------------------|-------|

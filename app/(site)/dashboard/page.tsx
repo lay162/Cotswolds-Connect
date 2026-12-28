@@ -15,18 +15,33 @@ import { Badge } from "@/components/ui/badge";
 
 export const metadata = { title: "Business dashboard" };
 
-export default async function DashboardPage() {
+type DashboardPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function spParam(v: string | string[] | undefined): string {
+  if (Array.isArray(v)) return v[0] ?? "";
+  return v ?? "";
+}
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const user = await getCurrentUser();
   const business = user?.businessId
     ? await getBusinessById(user.businessId)
     : null;
   const categories = await listCategories();
+  const profileSaved = spParam((await searchParams).profileSaved) === "1";
 
   return (
     <SectionShell
       title="Business dashboard"
       description="Manage your public profile and review enquiries from local residents."
     >
+      {profileSaved && (
+        <p role="status" className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+          Profile saved. Changes are visible on your public listing.
+        </p>
+      )}
       <div className="mb-6 flex flex-wrap justify-between gap-4">
         <div className="flex flex-wrap gap-4 text-sm">
           <Link href="/dashboard/leads" className="text-primary hover:underline">

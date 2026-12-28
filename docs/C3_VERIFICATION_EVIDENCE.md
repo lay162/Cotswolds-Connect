@@ -2,8 +2,8 @@
 
 **Date:** 28 December 2026  
 **Standard:** Real browser journeys; screenshots from the running app.  
-**Status:** **Targeted verification-admin + membership-pricing pass complete — awaiting your formal C3 acceptance.**  
-**C4–C7:** Not started (per instruction).
+**Status:** **Formally accepted and closed (28 Dec 2026).** Do not reopen C3 or change accepted behaviour without a new approval.  
+**C4+:** Proceed under the C3–C7 programme separately.
 
 ## Implementation commits
 
@@ -13,6 +13,9 @@
 | `82c53e7` / `cb82071` | Initial C3 Playwright + evidence doc |
 | `3a631e65b1ff97754747f8e064aa73e8fff38c16` | Pagination seed, final pass tests, `PLAYWRIGHT_E2E` store read, tablet + admin actions |
 | `46a1e6e504367264923f8c1af9e27ac4ef0de4a0` | Verification-admin scope enforcement, plan-price UI feedback, Oxfordshire sample case, `c3-verification-pricing.spec.ts` |
+| `5310cccbebae05f7bd762c79cbe0654131ee64f0` | Evidence doc commit hash line |
+
+**Formal acceptance (record):** `0c8596a` (C3 features), `3a631e6` (pagination/final pass), `46a1e6e` + `5310ccc` (verification/pricing targeted pass). **Playwright:** `npm run test:e2e:c3` — **20/20 passed** (28 Dec 2026).
 
 ## Playwright — commands and results
 
@@ -124,13 +127,13 @@ Regenerate: `npm run test:e2e:c3` (overwrites PNGs).
 | `/admin/analytics` | regional allowed |
 | `/access-denied` | unauthorised URLs (`verification_admin`, `verification_scope`, …) |
 
-## Honest remaining gaps
+## Accepted limitations (intentional — retained at closure)
 
 | Item | Status |
 |------|--------|
-| **User directory role edits** | Read-only by design — no browser mutation |
-| **Hub “Verify business” / “Revoke verification”** scheme buttons | Present on hub; not clicked in this Playwright pass (override exercised on `/admin/verification` instead) |
-| **Private evidence file download** | No public download URL in local dev; moderators cannot reach verification admin (C3.5, C3-V5). Super sees redacted document counts only on dashboard. |
+| **User directory role edits** | **Read-only by design** — super search/filter only; no in-app role mutation |
+| **Hub “Verify business” / “Revoke verification”** | Separate hub scheme buttons — **not browser-clicked** in C3 Playwright (check-level override exercised on `/admin/verification` instead) |
+| **Private evidence file download** | **No browser download journey** in local dev; moderators denied verification admin (C3.5, C3-V5); super sees redacted document metadata only |
 | **axe / Lighthouse** | Not run |
 | **iPhone vs Android** | Phone 390px + tablet 768px only |
 | **Native Capacitor binaries** | Not in C3 scope |
@@ -138,4 +141,4 @@ Regenerate: `npm run test:e2e:c3` (overwrites PNGs).
 
 ## Product completion plan
 
-C3 features are **implemented and browser-verified** to the scope above. **Formal C3 acceptance** is yours after reviewing screenshots and this document. **Do not treat C4–C7 as accepted.**
+**Stage C3 is formally accepted and closed.** Evidence commits and **20/20** Playwright are recorded above. C4–C7 proceed only with their own evidence passes.

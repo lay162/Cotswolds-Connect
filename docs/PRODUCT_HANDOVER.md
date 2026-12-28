@@ -28,7 +28,7 @@
 
 | Stage | Summary | Commit |
 |-------|---------|--------|
-| **C3–C7** | Full local product-completion programme (see commit message body) | `0c8596a843c1b2e8f0e5d4c3b2a1908e7f6d5c4b` |
+| **C3–C7** | Full local product-completion programme (see commit message body) | `0c8596ae7effdd756be446628dfaffc1f95d1c6c` |
 
 **C1/C2 unchanged:** `7946d22` / `31563b7`; C2 `a3f25c1` / `241422a` / `eebd849` / docs `cc572ed`.
 

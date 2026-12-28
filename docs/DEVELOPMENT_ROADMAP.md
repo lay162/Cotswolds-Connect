@@ -47,7 +47,7 @@ Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/
 | Lead status updates | ✅ (UI added) | 🔒 | 🔒 |
 | Community posts + mod | ✅ | 🔒 | 🔒 |
 | Comments | ✅ create (local) | 🔒 | spec |
-| Reactions | ⬜ UI | ⬜ | spec |
+| Reactions / reports | ✅ (local) | browse-only | spec |
 | News / events / offers / jobs / property | 🟡 list/detail | empty | 🔒 |
 | Admin / moderator | ✅ | disabled (security) | 🔒 |
 | Founding programme (50 / 90d) | 🟡 | 🔒 | SQL exists |

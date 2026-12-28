@@ -157,4 +157,10 @@ With this reconciliation committed on `main`:
 5. **Launch essentials** are **PROD-01, 02, 04, 05** plus **conditional PROD-03 / LOC-02**; remaining LOC/POL items are optional or infra-bound unless explicitly added to launch scope.  
 6. **Business Verification Scheme** stays frozen — no scheme changes in this reconciliation.
 
-**Next step (approved):** Production infrastructure design against `docs/PHASE1_DATABASE_SPEC.md` and `docs/ARCHITECTURE.md`, without connecting services until explicitly approved.
+**Next step (approved):** Production infrastructure design — see:
+
+- `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`
+- `docs/PRODUCTION_MIGRATION_PLAN.md`
+- `docs/PRODUCTION_SECURITY_REQUIREMENTS.md`
+
+No service connection until implementation stages are explicitly approved.

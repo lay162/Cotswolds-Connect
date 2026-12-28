@@ -3,6 +3,7 @@
 **Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
 **Final audit (local JSON):** `docs/FINAL_PLATFORM_AUDIT.md` (comprehensive, 28 Dec 2026, baseline **`b49b839`**)  
 **Baseline reconciliation:** `docs/AUDIT_BASELINE_RECONCILIATION.md` — agreed before infra design  
+**Phase 1 (design only):** `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, `docs/PRODUCTION_MIGRATION_PLAN.md`, `docs/PRODUCTION_SECURITY_REQUIREMENTS.md`  
 **Outstanding defects:** `docs/OUTSTANDING_DEFECTS.md`  
 **Local JSON backup:** `docs/LOCAL_JSON_BACKUP.md`  
 **Prior audit (historical):** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` (pre–P3; may be stale)  
@@ -114,5 +115,5 @@
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`
-- `npm run test:schemas` (manual / add to CI)
+- `npm run test:schemas` (CI: “Acquisition schema validation” in `.github/workflows/ci.yml`, before store prepare)
 - `npm run build`

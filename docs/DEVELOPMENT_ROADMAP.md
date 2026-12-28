@@ -25,15 +25,19 @@ Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/
 
 ---
 
-## Phase 1 — Architecture & schema (no live DB)
+## Phase 1 — Production infrastructure design (no live DB)
 
 | Task | Status |
 |------|--------|
 | Data access conventions | ✅ `lib/platform/data-access/README.md` |
 | Local → SQL migration map | ✅ `docs/LOCAL_JSON_MIGRATION.md` |
 | Full schema + RLS specification | ✅ `docs/PHASE1_DATABASE_SPEC.md` |
-| SQL migration file for review | ✅ `supabase/migrations/20260128120000_phase1_platform_extension.sql` |
-| Run migrations on Supabase | ⬜ **Waiting for your approval + account** |
+| SQL migration files for review | ✅ `supabase/migrations/` |
+| Production architecture proposal | ✅ `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md` |
+| Production migration plan | ✅ `docs/PRODUCTION_MIGRATION_PLAN.md` |
+| Production security requirements | ✅ `docs/PRODUCTION_SECURITY_REQUIREMENTS.md` |
+| Gap migration (verification, RLS complete, audit merge) | ⬜ **After design approval** |
+| Run migrations on Supabase | ⬜ **Waiting for explicit connect approval** |
 
 ---
 

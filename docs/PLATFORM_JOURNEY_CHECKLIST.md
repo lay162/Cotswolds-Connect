@@ -6,7 +6,7 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 
 - [ ] Browse `/business`, town hubs (`/cotswolds/[slug]`), news, events, jobs, offers, property
 - [ ] **Search** (`/search`) — keywords, settlement, category, content type, sort; confirm pending/expired content absent
-- [ ] Register `/join`, login `/login`, edit profile `/account`
+- [ ] Register `/join` (signed-in users redirect to `/account`), login `/login`, edit profile `/account`
 - [ ] **Change password** on `/account` (local dev)
 - [ ] **Forgot password** `/forgot-password` — confirms email not connected; reset request audited
 - [ ] Signed-in user without admin role → `/admin` shows **access denied** (not login)
@@ -31,7 +31,8 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 
 ## Administrators
 
-- [ ] Admin hub — applications, claims, leads, moderation queues (regional admins see only assigned counties)
+- [ ] Admin hub — **Needs attention** summary; applications, claims, founding, moderation queues (regional admins see only assigned counties; Oxfordshire demo row hidden from Gloucestershire regional)
+- [ ] Fresh seed — pending claim, founding, news, event, offer, job, review, community post/report, verification human-assist case
 - [ ] **Audit log** (`/admin/audit`) — search/filter; read-only; no sensitive fields
 - [ ] **Analytics** (`/admin/analytics`) — scoped counts and date range
 - [ ] **Regional assignments** (`/admin/regions`, super only) — cannot self-edit permissions
@@ -42,8 +43,10 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 
 ## Moderators
 
+- [ ] Hub shows moderation queues only (no business tier / founding / verification nav link)
 - [ ] Approve/reject community, news, events, offers, reviews
 - [ ] Publish or reject business review responses
+- [ ] `/admin/verification` still **access denied** until separate S3 approval (`docs/MODERATOR_VERIFICATION_S3.md`)
 
 ## Permissions & privacy
 
@@ -63,5 +66,6 @@ npm run test:founding-integrity
 npm run test:auth-security
 npm run test:ownership-security
 npm run test:verification-audit
+npm run test:admin-hub
 npm run build
 ```

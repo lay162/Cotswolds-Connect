@@ -85,7 +85,10 @@
 
 | Feature | Code | Notes |
 |---------|------|-------|
-| Admin + moderation hub | **A** | Regional-filtered lists |
+| Admin + moderation hub | **A** | Attention summary; demo pending queues; `test:admin-hub` |
+| Form field validation copy | **A** | Zod field messages on key journeys |
+| Join redirect when signed in | **A** | `/join` → `/account` |
+| Moderator verification documents | **B** | S3 not approved; hub nav fixed |
 | Verification dashboard | **A** | Frozen |
 | Lead reassignment | **A** | |
 | Membership tier assign | **A** | |
@@ -119,5 +122,6 @@
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`
+- `npm run test:admin-hub`
 - `npm run test:schemas` (CI: “Acquisition schema validation” in `.github/workflows/ci.yml`, before store prepare)
 - `npm run build`

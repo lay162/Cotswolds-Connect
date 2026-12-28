@@ -6,6 +6,19 @@
 **Baselines:** `b49b839` audit, `fedccb4` reconciliation, `a719f0b` provisional `DECISIONS.md` (not approved).  
 **Verification:** Frozen — `docs/VERIFICATION_FREEZE.md`.
 
+**Stage C1 accepted:** `7946d22` (implementation), `31563b7` (password-recovery documentation clarification).
+
+**Carry-forward (pre-production / later stages):**
+
+| Item | When |
+|------|------|
+| Session invalidation or rotation after password change | Before production |
+| Meaningful image `alt` text | Accessibility stage (C6) |
+| Replace placeholder support contact on `/contact` | Before public launch |
+| Email-dependent password recovery | Production requirement (PROD-02 / D4) |
+
+**Stage C2:** Complete — see §8.2 below (commit hash in delivery report).
+
 ---
 
 ## 1. Current platform completion assessment
@@ -236,18 +249,23 @@ Order matches your required priority stack.
 | C1.4 | **Bundled seed images** under `public/images/seed/` | ✅ | Browser |
 | C1.5 | **`/access-denied`** for authenticated unauthorised access | ✅ | Browser |
 
-**Remaining after C1:** unauthenticated reset still **requires future email** (PROD-02 / D4); moderator verification UI still **denied** (await S3 approval — C2.1).
+**Remaining after C1:** unauthenticated reset still **requires future email** (PROD-02 / D4); moderator **verification document** access unchanged (**S3** separate — see `docs/MODERATOR_VERIFICATION_S3.md`).
 
-### Stage C2 — Missing essential features
+### Stage C2 — Admin / regional / moderator operational ✅ Complete (Dec 2026)
 
-| # | Work | Acceptance criteria | Tests |
-|---|------|---------------------|-------|
-| C2.1 | **Moderator verification access** — align route guards + UI with national read policy (provisional S3) OR document intentional restriction | Moderator journey in checklist passes | Browser + `test:verification-audit` |
-| C2.2 | **Server action validation messages** — map Zod errors to fields (services, community, reviews, messages) | User sees which field failed | Manual journeys |
-| C2.3 | Exercise **admin moderation** with seed pending rows OR test fixtures | Browser can approve one news/event/review in QA | Extend seed or test-only endpoint |
-| C2.4 | **Join when logged in** — redirect to account or explain | No duplicate signup confusion | Manual |
+| # | Work | Status | Tests |
+|---|------|--------|-------|
+| C2.1 | **Demo queues in seed** — claims, founding, moderation, verification human-assist (sample-labelled) | ✅ | `test:admin-hub`, browser |
+| C2.2 | **Field-level validation** — Zod → per-field messages (services, community, reviews, messages, acquisition, jobs, offers, events, news) | ✅ | Manual + actions |
+| C2.3 | **Admin hub UX** — attention summary, role copy, moderator-only vs staff sections, verification nav hidden for moderators | ✅ | Browser |
+| C2.4 | **Regional scope** — Oxfordshire vs Gloucestershire demo rows; hub filtering unchanged | ✅ | `test:admin-hub`, `test:regional-security` |
+| C2.5 | **End-to-end admin workflows** — approve/reject/publish paths + audit | ✅ | `test:admin-hub`, `test:journeys` |
+| C2.6 | **Join when signed in** — redirect to `/account` | ✅ | Manual |
+| C2.7 | **S3 not implemented** — document required changes only | ✅ | `docs/MODERATOR_VERIFICATION_S3.md` |
 
-### Stage C3 — Admin / regional / moderator operational completeness
+**Not in C2:** Playwright CI (LOC-03), moderator verification read access (S3), C3+ polish.
+
+### Stage C3 — Admin / regional / moderator polish (deferred)
 
 | # | Work | Acceptance criteria | Tests |
 |---|------|---------------------|-------|

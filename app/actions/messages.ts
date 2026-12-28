@@ -11,6 +11,7 @@ import {
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const startSchema = z.object({
   businessId: z.string().min(1),
@@ -20,7 +21,7 @@ const startSchema = z.object({
 });
 
 export async function startMessageThreadAction(
-  _prev: { ok: boolean; message: string } | null,
+  _prev: { ok: boolean; message: string; fieldErrors?: Record<string, string[]> } | null,
   formData: FormData,
 ) {
   await assertSafeServerActionOrigin();
@@ -39,7 +40,9 @@ export async function startMessageThreadAction(
     body: formData.get("body"),
     leadId: formData.get("leadId") || undefined,
   });
-  if (!parsed.success) return { ok: false, message: "Check message fields." };
+  if (!parsed.success) {
+    return validationFailure(parsed.error, "Check message fields.");
+  }
 
   let thread;
   try {

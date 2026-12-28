@@ -2,6 +2,8 @@ import { ResidentSignupForm } from "@/components/acquisition/resident-signup-for
 import { listInterestTopics, listTowns } from "@/lib/data/catalog";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getCurrentUser } from "@/lib/platform/session";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Join the community",
@@ -10,6 +12,11 @@ export const metadata = {
 };
 
 export default async function JoinPage() {
+  const user = await getCurrentUser();
+  if (user) {
+    redirect("/account?notice=already-signed-in");
+  }
+
   const [towns, interests] = await Promise.all([
     listTowns(),
     listInterestTopics(),

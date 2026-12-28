@@ -21,6 +21,7 @@ import {
   residentSignupSchema,
 } from "@/lib/validations/acquisition";
 import { CONSENT_VERSION } from "@/lib/data/consent";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 export type ActionResult =
   | { ok: true; message: string }
@@ -52,7 +53,7 @@ export async function submitBusinessInterest(
   });
 
   if (!parsed.success) {
-    return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
+    return validationFailure(parsed.error);
   }
 
   if (usesLocalDatabase()) {
@@ -113,7 +114,7 @@ export async function submitCallbackRequest(
   });
 
   if (!parsed.success) {
-    return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
+    return validationFailure(parsed.error);
   }
 
   if (usesLocalDatabase()) {
@@ -160,7 +161,7 @@ export async function submitFoundingApplication(
   });
 
   if (!parsed.success) {
-    return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
+    return validationFailure(parsed.error);
   }
 
   if (usesLocalDatabase()) {
@@ -231,7 +232,7 @@ export async function submitResidentSignup(
   });
 
   if (!parsed.success) {
-    return fail("Check the form fields.", parsed.error.flatten().fieldErrors);
+    return validationFailure(parsed.error);
   }
 
   if (usesLocalDatabase()) {

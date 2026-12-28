@@ -18,7 +18,10 @@ Until then:
 
 1. User submits email on **`/forgot-password`**.
 2. Server logs a `password_reset_requested` audit event (no account enumeration in the UI message).
-3. User sees a message that email delivery is **not configured** and is directed to **contact support** or sign in if they still know their password.
+3. User sees the **same success message** whether or not the email is registered (no end-user account enumeration).
+4. User is directed to **`/contact`** or sign-in / change-password while authenticated.
+
+**Staff-only:** `audit_log` rows for `password_reset_requested` may include `detail: account_found | no_account` for support — not shown on the public form.
 
 When email is approved, the same flow will mint a hashed token, send `/reset-password?token=…` via email, and complete reset without changing verification or role rules.
 

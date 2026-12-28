@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SessionUser } from "@/lib/platform/session";
-import { canAccessAnalytics, isSuperAdmin } from "@/lib/platform/session";
+import { canAccessAdmin, canAccessAnalytics, isSuperAdmin } from "@/lib/platform/session";
 
 export function AdminSubnav({ user }: { user: SessionUser }) {
   const links = [
@@ -10,7 +10,9 @@ export function AdminSubnav({ user }: { user: SessionUser }) {
       ? [{ href: "/admin/analytics", label: "Analytics" }]
       : []),
     { href: "/admin/geography", label: "Geography" },
-    { href: "/admin/verification", label: "Verification" },
+    ...(canAccessAdmin(user.role)
+      ? [{ href: "/admin/verification", label: "Verification" }]
+      : []),
     ...(isSuperAdmin(user.role)
       ? [{ href: "/admin/regions", label: "Regional admins" }]
       : []),

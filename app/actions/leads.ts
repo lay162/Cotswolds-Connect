@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { validationFailure } from "@/lib/form/zod-feedback";
 import { createLead, getLeadById, updateLeadStatus } from "@/lib/repositories/leads";
 import {
   canAccessAdmin,
@@ -44,11 +45,7 @@ export async function submitServiceRequest(
   });
 
   if (!parsed.success) {
-    return {
-      ok: false,
-      message: "Check the form fields.",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
+    return validationFailure(parsed.error);
   }
 
   if (!usesLocalDatabase()) {

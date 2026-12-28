@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ActionStatus } from "@/components/forms/action-status";
 
 export function CommunityPostForm({
   towns,
@@ -63,14 +64,7 @@ export function CommunityPostForm({
         <Label htmlFor="body">Message</Label>
         <Textarea id="body" name="body" rows={8} required minLength={20} />
       </div>
-      {state && (
-        <p
-          className={`text-sm ${state.ok ? "text-green-700" : "text-destructive"}`}
-          role="status"
-        >
-          {state.message}
-        </p>
-      )}
+      <ActionStatus state={state} />
       <Button type="submit" disabled={pending}>
         Submit for moderation
       </Button>

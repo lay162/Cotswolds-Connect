@@ -7,6 +7,7 @@ import { createJob, removeJob, updateJob } from "@/lib/repositories/jobs";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { assertSafeServerActionOrigin } from "@/lib/security/server-action-origin";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const jobSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -21,7 +22,7 @@ const jobSchema = z.object({
 
 export type JobActionResult =
   | { ok: true; message: string }
-  | { ok: false; message: string };
+  | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
 
 export async function submitJobAction(
   _prev: JobActionResult | null,
@@ -44,7 +45,9 @@ export async function submitJobAction(
     applyEmail: formData.get("applyEmail") || "",
     applyUrl: formData.get("applyUrl") || "",
   });
-  if (!parsed.success) return { ok: false, message: "Check all job fields." };
+  if (!parsed.success) {
+    return validationFailure(parsed.error, "Check all job fields.");
+  }
 
   try {
     await createJob(

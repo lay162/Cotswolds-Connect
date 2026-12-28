@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createEvent, getEventById, updateEvent } from "@/lib/repositories/events";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const eventSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -17,7 +18,7 @@ const eventSchema = z.object({
 
 export type EventActionResult =
   | { ok: true; message: string }
-  | { ok: false; message: string };
+  | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
 
 export async function submitEventAction(
   _prev: EventActionResult | null,
@@ -37,7 +38,7 @@ export async function submitEventAction(
     startsAt: formData.get("startsAt"),
   });
   if (!parsed.success) {
-    return { ok: false, message: "Check all event fields." };
+    return validationFailure(parsed.error, "Check all event fields.");
   }
 
   await createEvent({

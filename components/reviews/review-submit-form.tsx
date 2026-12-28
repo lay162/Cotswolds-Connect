@@ -5,6 +5,7 @@ import { submitReviewAction } from "@/app/actions/reviews";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ActionStatus } from "@/components/forms/action-status";
 
 export function ReviewSubmitForm({ businessId }: { businessId: string }) {
   const [state, action, pending] = useActionState(submitReviewAction, null);
@@ -36,9 +37,7 @@ export function ReviewSubmitForm({ businessId }: { businessId: string }) {
         <Label htmlFor="body">Your experience</Label>
         <Textarea id="body" name="body" required minLength={20} rows={4} />
       </div>
-      {state?.message && (
-        <p className={state.ok ? "text-primary" : "text-destructive"}>{state.message}</p>
-      )}
+      <ActionStatus state={state} />
       <Button type="submit" size="sm" disabled={pending}>
         Submit review
       </Button>

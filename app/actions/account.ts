@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { validationFailure } from "@/lib/form/zod-feedback";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { listTowns } from "@/lib/data/catalog";
@@ -37,11 +38,7 @@ export async function updateAccountProfileAction(
     interestSlugs,
   });
   if (!parsed.success) {
-    return {
-      ok: false,
-      message: "Check the form fields.",
-      fieldErrors: parsed.error.flatten().fieldErrors,
-    };
+    return validationFailure(parsed.error);
   }
 
   let homeTownSlug: string | undefined = user.homeTownSlug;

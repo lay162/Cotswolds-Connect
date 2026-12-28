@@ -64,7 +64,12 @@ import {
 } from "@/lib/repositories/community";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getCurrentUser } from "@/lib/platform/session";
+import { canAccessAdmin, getCurrentUser, isSuperAdmin } from "@/lib/platform/session";
+import { formatRoleLabel } from "@/lib/admin/role-display";
+import {
+  AdminHubAttention,
+  type AttentionCounts,
+} from "@/components/admin/admin-hub-attention";
 import Link from "next/link";
 
 export const metadata = { title: "Admin" };
@@ -81,8 +86,11 @@ function Table({
       <table className="w-full text-left text-sm">
         <thead className="border-b bg-muted/50">
           <tr>
-            {headers.map((h) => (
-              <th key={h} className="px-3 py-2 font-medium">
+            {headers.map((h, idx) => (
+              <th
+                key={h}
+                className={`px-3 py-2 font-medium ${idx === headers.length - 1 ? "sticky right-0 z-10 bg-muted/50" : ""}`}
+              >
                 {h}
               </th>
             ))}
@@ -92,7 +100,10 @@ function Table({
           {rows.map((row, i) => (
             <tr key={i} className="border-b last:border-0">
               {row.map((cell, j) => (
-                <td key={j} className="px-3 py-2 align-top">
+                <td
+                  key={j}
+                  className={`px-3 py-2 align-top ${j === row.length - 1 ? "sticky right-0 z-10 bg-background shadow-[-6px_0_10px_-8px_rgba(0,0,0,0.35)]" : ""}`}
+                >
                   {cell}
                 </td>
               ))}
@@ -198,10 +209,26 @@ export default async function AdminPage() {
   const catName = (slug: string) =>
     categories.find((c) => c.slug === slug)?.name ?? slug;
 
+  const staffAdmin = canAccessAdmin(user.role);
+  const attention: AttentionCounts = {
+    claims: claims.filter((c) => c.status === "pending" || c.status === "info_requested").length,
+    applications: applications.filter((a) => a.status === "pending" || a.status === "info_requested")
+      .length,
+    founding: founding.filter((f) => f.status === "pending" || f.status === "invited").length,
+    pendingNews: pendingNews.length,
+    moderationReviews: moderationReviews.length,
+    pendingEvents: events.filter((e) => e.status === "pending").length,
+    pendingOffers: allOffers.filter((o) => o.status === "pending").length,
+    pendingJobs: allJobs.filter((j) => j.status === "pending").length,
+    pendingReviewResponses: pendingReviewResponses.length,
+    openReports: openReports.length,
+    pendingPosts: pendingPosts.length,
+  };
+
   return (
     <SectionShell
       title="Administration"
-      description={`Signed in as ${user?.displayName} (${user?.role}). Manage members, moderation, and platform configuration.`}
+      description={`Signed in as ${user.displayName} — ${formatRoleLabel(user.role)}. Manage moderation queues and platform configuration within your permissions.`}
     >
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-3">
@@ -213,6 +240,9 @@ export default async function AdminPage() {
         <SignOutButton />
       </div>
 
+      <AdminHubAttention user={user} counts={attention} />
+
+      {staffAdmin && (
       <Section title="Businesses" count={businesses.length}>
         <Table
           headers={["Name", "Owner", "Verification", "Actions"]}
@@ -223,7 +253,7 @@ export default async function AdminPage() {
                 {formatTownLabel(b.primaryTownSlug)} · {b.membershipCode}
               </span>
             </>,
-            b.ownerUserId ?? "—",
+            b.ownerUserId ? "Assigned" : "Unclaimed",
             b.verificationStatus,
             <span key={b.id} className="flex flex-col gap-2 max-w-xs">
               <Link href="/admin/verification" className="text-xs text-primary underline">
@@ -298,8 +328,11 @@ export default async function AdminPage() {
           ])}
         />
       </Section>
+      )}
 
+      {staffAdmin && (
       <Section
+        id="claims"
         title="Ownership claims"
         count={claims.filter((c) => c.status === "pending" || c.status === "info_requested").length}
       >
@@ -349,8 +382,10 @@ export default async function AdminPage() {
           />
         )}
       </Section>
+      )}
 
-      <Section title="Business applications" count={applications.length}>
+      {staffAdmin && (
+      <Section id="applications" title="Business applications" count={applications.length}>
         {applications.length === 0 ? (
           <p className="text-sm text-muted-foreground">No applications yet.</p>
         ) : (
@@ -391,7 +426,9 @@ export default async function AdminPage() {
           />
         )}
       </Section>
+      )}
 
+      {staffAdmin && (
       <Section title="Leads" count={leads.length}>
         <Table
           headers={["Contact", "Service", "Town", "Status", "Assigned", "Reassign"]}
@@ -414,6 +451,7 @@ export default async function AdminPage() {
           ])}
         />
       </Section>
+      )}
 
       <Section title="News moderation" count={pendingNews.length}>
         {pendingNews.length === 0 ? (
@@ -512,6 +550,9 @@ export default async function AdminPage() {
         title="Offers (moderation)"
         count={allOffers.filter((o) => o.status === "pending").length}
       >
+        {allOffers.filter((o) => o.status === "pending").length === 0 ? (
+          <p className="text-sm text-muted-foreground">No pending offers.</p>
+        ) : (
         <Table
           headers={["Title", "Business", "Expires", "Status", "Actions"]}
           rows={allOffers
@@ -535,9 +576,13 @@ export default async function AdminPage() {
               </span>,
             ])}
         />
+        )}
       </Section>
 
       <Section title="Job vacancies (moderation)" count={allJobs.filter((j) => j.status === "pending").length}>
+        {allJobs.filter((j) => j.status === "pending").length === 0 ? (
+          <p className="text-sm text-muted-foreground">No pending job listings.</p>
+        ) : (
         <Table
           headers={["Title", "Employer", "Closes", "Status", "Actions"]}
           rows={allJobs
@@ -566,9 +611,13 @@ export default async function AdminPage() {
               ),
             ])}
         />
+        )}
       </Section>
 
       <Section title="Review responses (moderation)" count={pendingReviewResponses.length}>
+        {pendingReviewResponses.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No review responses awaiting publish.</p>
+        ) : (
         <Table
           headers={["Rating", "Response", "Actions"]}
           rows={pendingReviewResponses.map((r) => [
@@ -588,9 +637,11 @@ export default async function AdminPage() {
             </span>,
           ])}
         />
+        )}
       </Section>
 
-      <Section title="Founding applications" count={founding.length}>
+      {staffAdmin && (
+      <Section id="founding" title="Founding applications" count={founding.length}>
         <p className="mb-4 text-sm text-muted-foreground">
           Programme slots:{" "}
           <strong>
@@ -632,7 +683,9 @@ export default async function AdminPage() {
           ])}
         />
       </Section>
+      )}
 
+      {staffAdmin && isSuperAdmin(user.role) && (
       <Section title="Membership plans" count={plans.length}>
         <div className="space-y-4">
           {plans.map((p) => (
@@ -664,6 +717,7 @@ export default async function AdminPage() {
           ))}
         </div>
       </Section>
+      )}
 
       <Section title="Community reports" count={openReports.length}>
         {openReports.length === 0 ? (
@@ -744,16 +798,18 @@ export default async function AdminPage() {
 }
 
 function Section({
+  id,
   title,
   count,
   children,
 }: {
+  id?: string;
   title: string;
   count?: number;
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-12">
+    <section id={id} className="mt-12 scroll-mt-20">
       <h2 className="font-heading text-xl font-semibold">
         {title}
         {count !== undefined && (

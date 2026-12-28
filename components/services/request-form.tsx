@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LEAD_CONSENT_VERSION } from "@/lib/data/consent";
 import Link from "next/link";
+import { ActionStatus } from "@/components/forms/action-status";
 
 export function ServiceRequestForm({
   categories,
@@ -26,14 +27,7 @@ export function ServiceRequestForm({
   return (
     <form action={action} className="mt-8 max-w-xl space-y-4 rounded-2xl border bg-card p-6">
       <input type="hidden" name="consentVersion" value={LEAD_CONSENT_VERSION} />
-      {state && (
-        <p
-          className={`text-sm ${state.ok ? "text-primary" : "text-destructive"}`}
-          role="status"
-        >
-          {state.message}
-        </p>
-      )}
+      <ActionStatus state={state} />
       <div className="space-y-2">
         <Label htmlFor="serviceCategorySlug">Service type</Label>
         <select

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createOffer, updateOffer } from "@/lib/repositories/offers";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const offerSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -17,7 +18,7 @@ const offerSchema = z.object({
 
 export type OfferActionResult =
   | { ok: true; message: string }
-  | { ok: false; message: string };
+  | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
 
 export async function submitOfferAction(
   _prev: OfferActionResult | null,
@@ -37,7 +38,7 @@ export async function submitOfferAction(
     redemptionHint: formData.get("redemptionHint"),
   });
   if (!parsed.success) {
-    return { ok: false, message: "Check all offer fields." };
+    return validationFailure(parsed.error, "Check all offer fields.");
   }
 
   try {

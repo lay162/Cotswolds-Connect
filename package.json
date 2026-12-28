@@ -15,6 +15,7 @@
     "test:regional-security": "npx --yes tsx scripts/test-regional-security.ts",
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
+    "test:admin-hub": "npx --yes tsx scripts/test-admin-hub.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

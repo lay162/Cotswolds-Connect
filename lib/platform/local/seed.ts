@@ -199,6 +199,28 @@ export function createInitialLocalStore(): PlatformStore {
         isSample: true,
         createdAt: now.toISOString(),
       },
+      {
+        id: "biz-burford-demo",
+        slug: "burford-craft-supplies-demo",
+        name: "Burford Craft Supplies (Demo)",
+        tagline: "Sample Oxfordshire listing — unclaimed",
+        description:
+          "Demonstration retail profile in Oxfordshire for regional admin scope and ownership claim tests.",
+        categorySlugs: ["retail"],
+        primaryTownSlug: "burford",
+        serviceTownSlugs: ["burford", "witney"],
+        countySlug: "oxfordshire",
+        coverUrl: IMG.market,
+        galleryUrls: [],
+        membershipCode: "free",
+        verified: false,
+        verificationStatus: "unverified",
+        featured: false,
+        status: "approved",
+        isSample: true,
+        email: "burford@demo.cotswoldsconnect.local",
+        createdAt: now.toISOString(),
+      },
     ],
     leads: [
       {
@@ -262,6 +284,23 @@ export function createInitialLocalStore(): PlatformStore {
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       },
+      {
+        isSample: true,
+        id: "news-pending",
+        slug: "moreton-events-roundup-pending",
+        title: "Moreton-in-Marsh events roundup (awaiting publish)",
+        excerpt: "Demo submission awaiting moderator publish.",
+        body: "This **sample article** exercises the news moderation queue in local development only.",
+        category: "Events",
+        townSlug: "moreton-in-marsh",
+        imageUrl: IMG.market,
+        featured: false,
+        authorName: "Contributor (Demo)",
+        status: "pending",
+        publishedAt: now.toISOString(),
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
     ],
     events: [
       {
@@ -309,6 +348,22 @@ export function createInitialLocalStore(): PlatformStore {
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       },
+      {
+        isSample: true,
+        id: "off-pending",
+        slug: "plumbing-winter-check-pending",
+        title: "Winter boiler check — 10% off (pending)",
+        description: "Demo offer awaiting moderator approval.",
+        businessId: "biz-cotswold-plumbing",
+        townSlug: "stow-on-the-wold",
+        expiresAt: new Date(now.getTime() + 86400000 * 45).toISOString(),
+        redemptionHint: "Quote WINTER-DEMO when booking.",
+        featured: false,
+        sponsored: false,
+        status: "pending",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
     ],
     jobs: [
       {
@@ -325,6 +380,22 @@ export function createInitialLocalStore(): PlatformStore {
         applyEmail: "careers@demo.cotswoldsconnect.local",
         closesAt: new Date(now.getTime() + 86400000 * 21).toISOString(),
         status: "approved",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
+      {
+        id: "job-pending",
+        slug: "front-of-house-larks-pending",
+        title: "Front of house (pending approval)",
+        employer: "The Lark's Coffee House",
+        businessId: "biz-lark-coffee",
+        townSlug: "bourton-on-the-water",
+        employmentType: "Part-time",
+        description: "Demonstration vacancy for the jobs moderation queue.",
+        salaryHint: "£11/hr (demo)",
+        applyEmail: "jobs@demo.cotswoldsconnect.local",
+        closesAt: new Date(now.getTime() + 86400000 * 28).toISOString(),
+        status: "pending",
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       },
@@ -345,6 +416,32 @@ export function createInitialLocalStore(): PlatformStore {
         status: "approved",
       },
     ],
+    reviews: [
+      {
+        id: "rev-pending",
+        businessId: "biz-burford-demo",
+        authorUserId: "usr-resident",
+        rating: 4,
+        body: "Demo review awaiting moderation — friendly staff and good coffee in Bourton.",
+        status: "pending",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
+      {
+        id: "rev-response-pending",
+        businessId: "biz-cotswold-plumbing",
+        authorUserId: "usr-mod",
+        rating: 5,
+        body: "Published demo review with a business response awaiting moderator publish.",
+        status: "published",
+        businessResponse: "Thank you — glad we could help with your boiler service (demo reply).",
+        businessResponseAt: now.toISOString(),
+        businessResponseByUserId: "usr-business",
+        businessResponseStatus: "pending",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
+    ],
     communityPosts: [
       {
         isSample: true,
@@ -357,6 +454,18 @@ export function createInitialLocalStore(): PlatformStore {
         createdAt: now.toISOString(),
         status: "approved",
         reactions: 3,
+      },
+      {
+        isSample: true,
+        id: "post-pending",
+        category: "notices",
+        title: "Neighbourhood litter pick this Saturday (demo)",
+        body: "Sample community post awaiting moderator approval before it appears on the community feed.",
+        authorUserId: "usr-resident",
+        townSlug: "moreton-in-marsh",
+        createdAt: now.toISOString(),
+        status: "pending",
+        reactions: 0,
       },
     ],
     comments: [
@@ -374,12 +483,37 @@ export function createInitialLocalStore(): PlatformStore {
       { postId: "post-1", userId: "usr-business", createdAt: now.toISOString() },
       { postId: "post-1", userId: "usr-mod", createdAt: now.toISOString() },
     ],
-    communityReports: [],
-    businessClaims: [],
+    communityReports: [
+      {
+        id: "crep-open",
+        targetType: "post",
+        targetId: "post-1",
+        reporterUserId: "usr-mod",
+        reason: "spam",
+        detail: "Demo report — exercise dismiss or remove in admin.",
+        status: "open",
+        createdAt: now.toISOString(),
+      },
+    ],
+    businessClaims: [
+      {
+        id: "claim-pending-burford",
+        businessId: "biz-burford-demo",
+        applicantUserId: "usr-resident",
+        claimantName: "Jordan Resident",
+        claimantEmail: "resident@demo.cotswoldsconnect.local",
+        role: "owner",
+        businessStructure: "sole_trader",
+        evidenceSummary:
+          "Demo claim — sample proof text only. Not a real ownership dispute.",
+        evidenceUrls: [],
+        status: "pending",
+        createdAt: now.toISOString(),
+      },
+    ],
     messageThreads: [],
     messages: [],
     notifications: [],
-    reviews: [],
     verificationCases: [
       {
         id: "vcase-seed-plumbing",
@@ -422,6 +556,82 @@ export function createInitialLocalStore(): PlatformStore {
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),
       },
+      {
+        id: "vcase-seed-larks-review",
+        businessId: "biz-lark-coffee",
+        applicantUserId: "usr-business",
+        structure: "limited_company",
+        companyNumber: "87654321",
+        tradingName: "The Lark's Coffee House",
+        applicantLegalName: "Café Demo Ltd",
+        applicantEmail: "cafe@demo.cotswoldsconnect.local",
+        primaryCategorySlug: "food",
+        checks: createEmptyChecks().map((c) => {
+          if (c.checkId === "insurance") {
+            return {
+              ...c,
+              outcome: "admin_review_required" as const,
+              confidence: 0.6,
+              reason: "Seed case — insurance document needs administrator review",
+              lastRunAt: now.toISOString(),
+              history: [
+                {
+                  at: now.toISOString(),
+                  outcome: "admin_review_required" as const,
+                  note: "Seed",
+                  actorUserId: "usr-admin",
+                },
+              ],
+            };
+          }
+          if (
+            [
+              "business_existence",
+              "legal_registration",
+              "applicant_identity",
+              "representative_authority",
+            ].includes(c.checkId)
+          ) {
+            return {
+              ...c,
+              outcome: "auto_verified" as const,
+              confidence: 0.9,
+              decidedByUserId: "usr-admin",
+              reason: "Demonstration seed",
+              lastRunAt: now.toISOString(),
+              history: [
+                {
+                  at: now.toISOString(),
+                  outcome: "auto_verified" as const,
+                  note: "Seed",
+                  actorUserId: "usr-admin",
+                },
+              ],
+            };
+          }
+          return c;
+        }),
+        documents: [
+          {
+            id: "vdoc-seed-insurance",
+            caseId: "vcase-seed-larks-review",
+            documentType: "insurance_certificate",
+            storageRef: "local-dev/demo/vdoc-seed-insurance",
+            redactedSummary: "Sample insurance metadata only — no file stored.",
+            extractedFields: {
+              cover_end: new Date(now.getTime() + 86400000 * 200).toISOString(),
+            },
+            contentHash: "seed-demo-hash",
+            processingConfidence: 0.85,
+            flags: ["demo"],
+            uploadedAt: now.toISOString(),
+            uploadedByUserId: "usr-business",
+          },
+        ],
+        appeals: [],
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      },
     ],
     businessApplications: [
       {
@@ -436,8 +646,30 @@ export function createInitialLocalStore(): PlatformStore {
         status: "pending",
         createdAt: now.toISOString(),
       },
+      {
+        id: "bapp-seed-pending-oxon",
+        businessName: "Burford Artisan Prints",
+        contactName: "Casey Oxford",
+        email: "casey@example.cotswoldsconnect.local",
+        townSlug: "burford",
+        categorySlug: "retail",
+        message: "Oxfordshire demo application — outside Gloucestershire regional scope.",
+        wantsFounding: false,
+        status: "pending",
+        createdAt: now.toISOString(),
+      },
     ],
-    foundingApplications: [],
+    foundingApplications: [
+      {
+        id: "found-pending",
+        businessName: "Cotswold Plumbing & Heating",
+        contactName: "Sam Plumber",
+        email: "business@demo.cotswoldsconnect.local",
+        townSlug: "stow-on-the-wold",
+        status: "pending",
+        createdAt: now.toISOString(),
+      },
+    ],
     auditLog: [
       {
         id: "aud-1",

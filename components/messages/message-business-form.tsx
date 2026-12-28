@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ActionStatus } from "@/components/forms/action-status";
 
-const initial: { ok: boolean; message: string } | null = null;
+const initial: { ok: boolean; message: string; fieldErrors?: Record<string, string[]> } | null =
+  null;
 
 export function MessageBusinessForm({
   businessId,
@@ -28,11 +30,7 @@ export function MessageBusinessForm({
         </p>
       </div>
       <input type="hidden" name="businessId" value={businessId} />
-      {state && !state.ok && (
-        <p className="text-sm text-destructive" role="alert">
-          {state.message}
-        </p>
-      )}
+      <ActionStatus state={state} />
       <div className="space-y-2">
         <Label htmlFor="message-subject">Subject</Label>
         <Input

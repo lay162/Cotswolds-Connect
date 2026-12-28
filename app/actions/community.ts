@@ -18,6 +18,7 @@ import {
 } from "@/lib/admin/scope-guard";
 import { canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const postSchema = z.object({
   title: z.string().trim().min(4).max(160),
@@ -38,7 +39,7 @@ const postSchema = z.object({
 
 export type CommunityPostResult =
   | { ok: true; message: string }
-  | { ok: false; message: string };
+  | { ok: false; message: string; fieldErrors?: Record<string, string[]> };
 
 export async function submitCommunityPostAction(
   _prev: CommunityPostResult | null,
@@ -57,7 +58,7 @@ export async function submitCommunityPostAction(
     category: formData.get("category"),
   });
   if (!parsed.success) {
-    return { ok: false, message: "Check title, category, and message length." };
+    return validationFailure(parsed.error, "Check title, category, and message length.");
   }
 
   await createCommunityPost({

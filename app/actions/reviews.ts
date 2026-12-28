@@ -6,6 +6,7 @@ import { z } from "zod";
 import { respondToReview, submitReview } from "@/lib/repositories/reviews";
 import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
+import { validationFailure } from "@/lib/form/zod-feedback";
 
 const reviewSchema = z.object({
   businessId: z.string().min(1),
@@ -28,7 +29,9 @@ export async function submitReviewAction(
     rating: formData.get("rating"),
     body: formData.get("body"),
   });
-  if (!parsed.success) return { ok: false, message: "Check rating and review text." };
+  if (!parsed.success) {
+    return validationFailure(parsed.error, "Check rating and review text.");
+  }
 
   try {
     await submitReview({

@@ -6,8 +6,12 @@ import { z } from "zod";
 import {
   createCommunityComment,
   createCommunityPost,
+  createCommunityReport,
+  resolveCommunityReport,
   setCommunityPostStatus,
+  toggleCommunityPostReaction,
 } from "@/lib/repositories/community";
+import type { CommunityReportReason } from "@/lib/platform/local/types";
 import { canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
@@ -120,4 +124,75 @@ export async function submitCommunityCommentAction(
   revalidatePath(`/community/${postId}`);
   revalidatePath("/community");
   return { ok: true, message: "Comment posted." };
+}
+
+export async function toggleCommunityReactionAction(postId: string) {
+  if (!localDevAuthEnabled()) return;
+  const user = await getCurrentUser();
+  if (!user) return;
+  await toggleCommunityPostReaction(postId, user.id);
+  revalidatePath(`/community/${postId}`);
+  revalidatePath("/community");
+}
+
+const reportSchema = z.object({
+  reason: z.enum(["spam", "harassment", "misinformation", "inappropriate", "other"]),
+  detail: z.string().trim().max(500).optional(),
+});
+
+export type CommunityReportResult =
+  | { ok: true; message: string }
+  | { ok: false; message: string };
+
+export async function submitCommunityReportAction(
+  targetType: "post" | "comment",
+  targetId: string,
+  _prev: CommunityReportResult | null,
+  formData: FormData,
+): Promise<CommunityReportResult> {
+  if (!localDevAuthEnabled()) {
+    return { ok: false, message: "Reporting is not available in this environment yet." };
+  }
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Sign in to report content." };
+
+  const parsed = reportSchema.safeParse({
+    reason: formData.get("reason"),
+    detail: formData.get("detail") || undefined,
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "Choose a valid reason." };
+  }
+
+  try {
+    await createCommunityReport({
+      targetType,
+      targetId,
+      reporterUserId: user.id,
+      reason: parsed.data.reason as CommunityReportReason,
+      detail: parsed.data.detail,
+    });
+  } catch {
+    return { ok: false, message: "Could not submit report — content may already be hidden." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/community");
+  if (targetType === "post") revalidatePath(`/community/${targetId}`);
+  return {
+    ok: true,
+    message: "Thank you — moderators will review this report.",
+  };
+}
+
+export async function resolveCommunityReportAction(
+  reportId: string,
+  resolution: "content_removed" | "no_action",
+) {
+  if (!localDevAuthEnabled()) throw new Error("Forbidden");
+  const user = await getCurrentUser();
+  if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  await resolveCommunityReport(reportId, resolution, user.id);
+  revalidatePath("/admin");
+  revalidatePath("/community");
 }

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "test:local": "node scripts/test-local-workflows.mjs",
+    "test:journeys": "npx --yes tsx scripts/delivery-workflows.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

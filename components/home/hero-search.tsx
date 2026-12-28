@@ -30,7 +30,7 @@ export function HeroSearch() {
           one premium platform for the Cotswolds.
         </p>
         <form
-          action="/business"
+          action="/search"
           method="get"
           className="mt-8 max-w-2xl rounded-2xl bg-background/95 p-3 shadow-xl ring-1 ring-black/5 backdrop-blur"
           aria-label="Search businesses and services"

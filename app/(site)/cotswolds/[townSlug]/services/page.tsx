@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { LinkButton } from "@/components/ui/link-button";
-import { TownEmptyState } from "@/components/towns/empty-state";
+import { ServiceRequestForm } from "@/components/services/request-form";
 import { TownSectionShell } from "@/components/towns/town-section-shell";
 import { getTownBySlug } from "@/lib/data/catalog";
+import { listCategories } from "@/lib/repositories";
+import { cotswoldsTowns } from "@/lib/navigation";
 import { indexableTownStaticParams } from "@/lib/seo/static-town-params";
 import { robotsForSection } from "@/lib/seo/location-pages";
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Local services in ${town.name}`,
     description: `Request building, plumbing, cleaning, and maintenance quotes in ${town.name}.`,
     alternates: { canonical: `/cotswolds/${town.slug}/services` },
-    robots: robotsForSection(false),
+    robots: robotsForSection(true),
   };
 }
 
@@ -31,20 +33,25 @@ export default async function TownServicesPage({ params }: Props) {
   const town = await getTownBySlug(townSlug);
   if (!town) notFound();
 
+  const categories = await listCategories();
+
   return (
     <TownSectionShell
       town={town}
       activeSuffix="/services"
       title={`Local services in ${town.name}`}
-      description="Service requests will match verified businesses by category and coverage — with consent records and no synthetic leads."
+      description="Submit an enquiry and we will share it with eligible member businesses covering this settlement — with consent records and audit trails."
     >
-      <TownEmptyState
-        title="Enquiry workflow — Stage 3"
-        description="Residents will request quotes here once the lead system is live. Until then, browse recruitment for businesses covering this town."
+      <ServiceRequestForm
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+        towns={[...cotswoldsTowns]}
+        defaultTownSlug={town.slug}
       />
-      <LinkButton href="/services" className="mt-6" variant="outline">
-        Platform services overview
-      </LinkButton>
+      <p className="mt-8 text-sm text-muted-foreground">
+        <Link href="/services" className="text-primary hover:underline">
+          Platform-wide services overview →
+        </Link>
+      </p>
     </TownSectionShell>
   );
 }

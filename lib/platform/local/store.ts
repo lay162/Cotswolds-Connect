@@ -24,6 +24,8 @@ export function readLocalStore(): PlatformStore {
   }
   const raw = JSON.parse(readFileSync(STORE_PATH, "utf8")) as PlatformStore;
   if (!raw.townOverrides) raw.townOverrides = {};
+  if (!raw.communityPostReactions) raw.communityPostReactions = [];
+  if (!raw.communityReports) raw.communityReports = [];
   memoryStore = raw;
   return structuredClone(raw);
 }

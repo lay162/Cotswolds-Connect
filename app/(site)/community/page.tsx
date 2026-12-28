@@ -47,7 +47,8 @@ export default async function CommunityPage() {
                     {p.townSlug ? formatTownLabel(p.townSlug) : "Cotswolds"}
                   </Badge>
                   <Badge variant="outline">{p.category.replace("-", " ")}</Badge>
-                  <span className="text-xs text-muted-foreground ml-auto">
+                  <span className="text-xs text-muted-foreground">
+                    {p.reactions > 0 ? `${p.reactions} reactions · ` : ""}
                     {new Date(p.createdAt).toLocaleDateString("en-GB")}
                   </span>
                 </div>

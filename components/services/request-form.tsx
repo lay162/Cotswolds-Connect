@@ -12,9 +12,11 @@ import Link from "next/link";
 export function ServiceRequestForm({
   categories,
   towns,
+  defaultTownSlug,
 }: {
   categories: { slug: string; name: string }[];
   towns: { slug: string; name: string }[];
+  defaultTownSlug?: string;
 }) {
   const [state, action, pending] = useActionState<LeadActionResult | null, FormData>(
     submitServiceRequest,
@@ -58,11 +60,13 @@ export function ServiceRequestForm({
           name="townSlug"
           required
           className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-          defaultValue=""
+          defaultValue={defaultTownSlug ?? ""}
         >
-          <option value="" disabled>
-            Select location
-          </option>
+          {!defaultTownSlug && (
+            <option value="" disabled>
+              Select location
+            </option>
+          )}
           {towns.map((t) => (
             <option key={t.slug} value={t.slug}>
               {t.name}

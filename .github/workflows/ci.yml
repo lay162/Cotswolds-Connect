@@ -36,5 +36,8 @@ jobs:
       - name: Local workflow tests
         run: npm run test:local
 
+      - name: Journey workflow tests
+        run: npm run test:journeys
+
       - name: Production build
         run: npm run build

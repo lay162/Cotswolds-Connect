@@ -190,6 +190,33 @@ export type PlatformComment = {
   status: "approved" | "reported";
 };
 
+export type CommunityReportReason =
+  | "spam"
+  | "harassment"
+  | "misinformation"
+  | "inappropriate"
+  | "other";
+
+export type CommunityReport = {
+  id: string;
+  targetType: "post" | "comment";
+  targetId: string;
+  reporterUserId: string;
+  reason: CommunityReportReason;
+  detail?: string;
+  status: "open" | "resolved" | "dismissed";
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedByUserId?: string;
+  resolution?: "content_removed" | "no_action";
+};
+
+export type CommunityPostReaction = {
+  postId: string;
+  userId: string;
+  createdAt: string;
+};
+
 export type MembershipPlan = {
   code: MembershipCode;
   name: string;
@@ -256,6 +283,8 @@ export type PlatformStore = {
   properties: PlatformProperty[];
   communityPosts: PlatformCommunityPost[];
   comments: PlatformComment[];
+  communityPostReactions: CommunityPostReaction[];
+  communityReports: CommunityReport[];
   businessApplications: BusinessApplication[];
   foundingApplications: FoundingApplication[];
   auditLog: AuditLogEntry[];

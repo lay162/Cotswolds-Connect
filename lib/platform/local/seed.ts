@@ -344,6 +344,12 @@ export function createInitialLocalStore(): PlatformStore {
         status: "approved",
       },
     ],
+    communityPostReactions: [
+      { postId: "post-1", userId: "usr-resident", createdAt: now.toISOString() },
+      { postId: "post-1", userId: "usr-business", createdAt: now.toISOString() },
+      { postId: "post-1", userId: "usr-mod", createdAt: now.toISOString() },
+    ],
+    communityReports: [],
     businessApplications: [
       {
         id: "bapp-seed-pending",

@@ -25,8 +25,12 @@ import {
 import {
   approveCommunityPostAction,
   rejectCommunityPostAction,
+  resolveCommunityReportAction,
 } from "@/app/actions/community";
-import { listPendingCommunityPosts } from "@/lib/repositories/community";
+import {
+  listOpenCommunityReports,
+  listPendingCommunityPosts,
+} from "@/lib/repositories/community";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCurrentUser } from "@/lib/platform/session";
@@ -83,6 +87,7 @@ export default async function AdminPage() {
     geoCount,
     categories,
     pendingPosts,
+    openReports,
   ] = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
@@ -95,6 +100,7 @@ export default async function AdminPage() {
     geographySettlementCount(),
     listCategories(),
     listPendingCommunityPosts(),
+    listOpenCommunityReports(),
   ]);
 
   const catName = (slug: string) =>
@@ -236,6 +242,33 @@ export default async function AdminPage() {
             </form>
           ))}
         </div>
+      </Section>
+
+      <Section title="Community reports" count={openReports.length}>
+        {openReports.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No open reports.</p>
+        ) : (
+          <Table
+            headers={["Target", "Reason", "When", "Actions"]}
+            rows={openReports.map((r) => [
+              `${r.targetType} ${r.targetId}`,
+              r.reason,
+              new Date(r.createdAt).toLocaleString("en-GB"),
+              <span key={r.id} className="flex flex-wrap gap-2">
+                <form action={resolveCommunityReportAction.bind(null, r.id, "content_removed")}>
+                  <Button type="submit" size="sm" variant="destructive">
+                    Remove content
+                  </Button>
+                </form>
+                <form action={resolveCommunityReportAction.bind(null, r.id, "no_action")}>
+                  <Button type="submit" size="sm" variant="outline">
+                    Dismiss
+                  </Button>
+                </form>
+              </span>,
+            ])}
+          />
+        )}
       </Section>
 
       <Section title="Community moderation" count={pendingPosts.length}>

@@ -2,8 +2,16 @@
  * End-to-end local store workflow smoke test (run: npx tsx scripts/delivery-workflows.ts)
  */
 import { readLocalStore } from "../lib/platform/local/store";
-import { createLead } from "../lib/repositories/leads";
-import { createCommunityPost, setCommunityPostStatus } from "../lib/repositories/community";
+import { createLead, updateLeadStatus } from "../lib/repositories/leads";
+import {
+  createCommunityComment,
+  createCommunityPost,
+  createCommunityReport,
+  listOpenCommunityReports,
+  resolveCommunityReport,
+  setCommunityPostStatus,
+  toggleCommunityPostReaction,
+} from "../lib/repositories/community";
 import { approveBusinessApplication } from "../lib/repositories/admin";
 import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
@@ -25,6 +33,9 @@ const lead = await createLead({
 if (!lead.assignedBusinessIds.includes("biz-cotswold-plumbing")) {
   throw new Error("Lead not assigned to Cotswold Plumbing");
 }
+await updateLeadStatus(lead.id, "contacted", "usr-business");
+const leadAfter = readLocalStore().leads.find((l) => l.id === lead.id);
+if (leadAfter?.status !== "contacted") throw new Error("Lead status not updated");
 
 await updateBusinessProfile("biz-cotswold-plumbing", {
   tagline: "Updated tagline (delivery test)",
@@ -38,6 +49,36 @@ const post = await createCommunityPost({
   townSlug: "stow-on-the-wold",
 });
 await setCommunityPostStatus(post.id, "approved", "usr-moderator");
+
+const comment = await createCommunityComment({
+  postId: post.id,
+  authorUserId: "usr-resident",
+  body: "Journey test comment with enough length.",
+});
+if (!comment.id) throw new Error("Comment not created");
+
+const reaction = await toggleCommunityPostReaction(post.id, "usr-mod");
+if (reaction.count < 1) throw new Error("Reaction count not updated");
+
+const reportPost = await createCommunityPost({
+  authorUserId: "usr-resident",
+  title: "Journey test post to report",
+  body: "Content that will be reported in the automated journey test.",
+  category: "general",
+});
+await setCommunityPostStatus(reportPost.id, "approved", "usr-moderator");
+await createCommunityReport({
+  targetType: "post",
+  targetId: reportPost.id,
+  reporterUserId: "usr-mod",
+  reason: "spam",
+});
+const openReports = await listOpenCommunityReports();
+if (!openReports.some((r) => r.targetId === reportPost.id)) {
+  throw new Error("Report not listed as open");
+}
+const toResolve = openReports.find((r) => r.targetId === reportPost.id)!;
+await resolveCommunityReport(toResolve.id, "content_removed", "usr-admin");
 
 const evt = await createEvent({
   title: "Delivery test coffee morning",

@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommunityCommentForm } from "@/components/community/comment-form";
+import { CommunityReactionButton } from "@/components/community/reaction-button";
+import { CommunityReportForm } from "@/components/community/report-form";
 import { SampleBadge } from "@/components/shared/sample-badge";
+import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { Badge } from "@/components/ui/badge";
 import {
   getCommunityPost,
+  getCommunityPostReactionState,
   getUserDisplayName,
   listCommentsForPost,
 } from "@/lib/repositories";
@@ -24,6 +28,8 @@ export default async function CommunityPostPage({ params }: Props) {
   const post = await getCommunityPost(id);
   if (!post) notFound();
 
+  const user = await getCurrentUser();
+  const reaction = await getCommunityPostReactionState(post.id, user?.id);
   const comments = await listCommentsForPost(post.id);
   const authorName = await getUserDisplayName(post.authorUserId);
   const commentAuthors = await Promise.all(
@@ -53,6 +59,18 @@ export default async function CommunityPostPage({ params }: Props) {
       </p>
       <div className="mt-8 whitespace-pre-wrap text-base leading-relaxed">{post.body}</div>
 
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <CommunityReactionButton
+          postId={post.id}
+          initialCount={reaction.count}
+          initialReacted={reaction.reacted}
+          canReact={localDevAuthEnabled() && Boolean(user)}
+        />
+      </div>
+      {localDevAuthEnabled() && user && (
+        <CommunityReportForm targetType="post" targetId={post.id} />
+      )}
+
       <section className="mt-12">
         <h2 className="font-heading text-xl font-semibold">
           Comments {comments.length > 0 ? `(${comments.length})` : ""}
@@ -72,6 +90,9 @@ export default async function CommunityPostPage({ params }: Props) {
                   })}
                 </p>
                 <p className="mt-3 whitespace-pre-wrap leading-relaxed">{c.body}</p>
+                {localDevAuthEnabled() && user && (
+                  <CommunityReportForm targetType="comment" targetId={c.id} />
+                )}
               </li>
             ))}
           </ul>

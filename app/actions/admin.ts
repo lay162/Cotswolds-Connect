@@ -14,6 +14,12 @@ import { setNewsStatus } from "@/lib/repositories/news";
 import { reassignLead } from "@/lib/repositories/leads";
 import { setReviewStatus } from "@/lib/repositories/reviews";
 import { updateMembershipPlanPrice } from "@/lib/repositories/membership";
+import { setBusinessMembershipCode } from "@/lib/repositories/businesses";
+import { setJobStatus } from "@/lib/repositories/jobs";
+import {
+  listReviewsWithPendingResponses,
+  setReviewResponseStatus,
+} from "@/lib/repositories/reviews";
 import {
   approveBusinessClaim,
   rejectBusinessClaim,
@@ -201,6 +207,49 @@ export async function acceptFoundingApplicationAction(applicationId: string) {
   await acceptFoundingApplication(applicationId, user.id);
   revalidatePath("/admin");
   revalidatePath("/for-businesses/recruit");
+}
+
+export async function approveJobAction(jobId: string) {
+  const user = await assertModerator();
+  await setJobStatus(jobId, "approved", user.id);
+  revalidatePath("/admin");
+  revalidatePath("/jobs");
+}
+
+export async function rejectJobAction(jobId: string, formData: FormData) {
+  const user = await assertModerator();
+  const reason = String(formData.get("reason") ?? "").trim() || "Not approved";
+  await setJobStatus(jobId, "rejected", user.id, reason);
+  revalidatePath("/admin");
+  revalidatePath("/jobs");
+}
+
+export async function removeJobAdminAction(jobId: string) {
+  const user = await assertModerator();
+  await setJobStatus(jobId, "rejected", user.id, "Removed by administrator");
+  revalidatePath("/admin");
+  revalidatePath("/jobs");
+}
+
+export async function publishReviewResponseAction(reviewId: string) {
+  const user = await assertModerator();
+  await setReviewResponseStatus(reviewId, "published", user.id);
+  revalidatePath("/admin");
+  revalidatePath("/business");
+}
+
+export async function rejectReviewResponseAction(reviewId: string) {
+  const user = await assertModerator();
+  await setReviewResponseStatus(reviewId, "rejected", user.id);
+  revalidatePath("/admin");
+}
+
+export async function assignBusinessMembershipAction(businessId: string, formData: FormData) {
+  const user = await assertAdmin();
+  const code = String(formData.get("membershipCode") ?? "").trim();
+  if (!code) return;
+  await setBusinessMembershipCode(businessId, code as MembershipCode, user.id);
+  revalidatePath("/admin");
 }
 
 export async function rejectFoundingApplicationAction(

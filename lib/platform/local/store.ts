@@ -43,6 +43,16 @@ export function readLocalStore(): PlatformStore {
     if (!n.createdAt) n.createdAt = n.publishedAt ?? raw.updatedAt;
     if (!n.updatedAt) n.updatedAt = n.createdAt;
   }
+  if (!raw.foundingWindowStartsAt && raw.foundingWindowEndsAt) {
+    const end = new Date(raw.foundingWindowEndsAt);
+    end.setUTCDate(end.getUTCDate() - 90);
+    raw.foundingWindowStartsAt = end.toISOString();
+  }
+  for (const j of raw.jobs ?? []) {
+    if (!j.createdAt) j.createdAt = raw.updatedAt ?? new Date(0).toISOString();
+    if (!j.updatedAt) j.updatedAt = j.createdAt;
+    if ((j as { status?: string }).status === undefined) j.status = "approved";
+  }
   if (!raw.messageThreads) raw.messageThreads = [];
   if (!raw.messages) raw.messages = [];
   if (!raw.notifications) raw.notifications = [];

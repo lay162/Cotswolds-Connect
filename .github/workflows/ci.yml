@@ -45,6 +45,9 @@ jobs:
       - name: Auth security tests
         run: npm run test:auth-security
 
+      - name: Founding integrity tests
+        run: npm run test:founding-integrity
+
       - name: Verification scheme tests
         run: npm run test:verification-scheme
 

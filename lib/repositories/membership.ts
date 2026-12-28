@@ -1,4 +1,9 @@
 import { FOUNDING_PROGRAMME_MAX_SLOTS } from "@/lib/founding/constants";
+import {
+  countAcceptedFoundingApplications,
+  foundingWindowBounds,
+  isFoundingRecruitmentOpen,
+} from "@/lib/founding/programme";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { MembershipPlan } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
@@ -34,13 +39,18 @@ export async function getFoundingStats() {
     return {
       slotsUsed: 0,
       slotsMax: FOUNDING_PROGRAMME_MAX_SLOTS,
+      windowStartsAt: "1970-01-01T00:00:00.000Z",
       windowEndsAt: "1970-01-01T00:00:00.000Z",
+      recruitmentOpen: false,
     };
   }
   const s = readLocalStore();
+  const bounds = foundingWindowBounds(s);
   return {
-    slotsUsed: s.foundingSlotsUsed,
+    slotsUsed: countAcceptedFoundingApplications(s),
     slotsMax: FOUNDING_PROGRAMME_MAX_SLOTS,
-    windowEndsAt: s.foundingWindowEndsAt,
+    windowStartsAt: bounds.startsAt,
+    windowEndsAt: bounds.endsAt,
+    recruitmentOpen: isFoundingRecruitmentOpen(s),
   };
 }

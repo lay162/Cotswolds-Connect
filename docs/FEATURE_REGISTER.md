@@ -39,7 +39,7 @@
 | Account profile edit | **A** | Residents: `/account` |
 | Message business UI | **A** | `/business/[slug]`; resident inbox `/account/messages` |
 | Account messages | **A** | Resident threads + replies |
-| My enquiries | **D** | |
+| My enquiries | **A** | `/account/enquiries`; owner-only |
 | Reviews submit/read | **A** | |
 
 ## Businesses
@@ -51,16 +51,17 @@
 | Offers & events | **A** | |
 | News submit (owner/contrib) | **A** | |
 | Messaging replies | **A** | Dashboard + account inboxes |
-| Review responses UI | **B** | Repo only |
-| Jobs / property submit | **D** | Read seed only |
-| Membership self-serve | **D** | |
+| Review responses UI | **A** | `/dashboard/reviews`; moderated |
+| Jobs submit / moderate | **A** | `/dashboard/jobs`; admin approve |
+| Property submit | **D** | Read seed only |
+| Membership self-serve | **D** | Admin assign tier only |
 
 ## Founding
 
 | Feature | Code | Notes |
 |---------|------|-------|
 | Apply form | **A** | |
-| Admin decision + slots | **D** | List UI only |
+| Admin decision + slots | **A** | `test:founding-integrity` |
 
 ## Community
 
@@ -76,7 +77,10 @@
 | Admin + moderation hub | **A** | |
 | Verification dashboard | **A** | Frozen |
 | Lead reassignment | **A** | |
-| Founding workflow | **A** | Admin accept/reject; 50-slot cap; `test:journeys` |
+| Membership tier assign | **A** | Admin business table |
+| Job moderation | **A** | |
+| Review response moderation | **A** | |
+| Founding workflow | **A** | 50 cap, 90-day window, 12-mo protection |
 | Regional admin UI | **D** | |
 
 ## Notifications & email
@@ -93,6 +97,7 @@
 - `npm run test:local`
 - `npm run test:journeys`
 - `npm run test:auth-security`
+- `npm run test:founding-integrity`
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`

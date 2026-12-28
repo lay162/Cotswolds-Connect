@@ -11,6 +11,13 @@ export async function listPublishedReviewsForBusiness(
   if (!catalog) return [];
   return catalog.reviews
     .filter((r) => r.businessId === businessId && r.status === "published")
+    .map((r) => ({
+      ...r,
+      businessResponse:
+        r.businessResponseStatus === "pending" || r.businessResponseStatus === "rejected"
+          ? undefined
+          : r.businessResponse,
+    }))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
@@ -100,11 +107,53 @@ export async function respondToReview(
     r.businessResponse = response.trim();
     r.businessResponseAt = now;
     r.businessResponseByUserId = actor.id;
+    r.businessResponseStatus = "pending";
     r.updatedAt = now;
   });
   await logAudit({
     actorUserId: actor.id,
-    action: "review_response",
+    action: "review_response_submitted",
+    entity: "review",
+    entityId: reviewId,
+  });
+}
+
+export async function listPublishedReviewsForBusinessOwner(
+  businessId: string,
+): Promise<PlatformReview[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .reviews.filter((r) => r.businessId === businessId && r.status === "published")
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listReviewsWithPendingResponses(): Promise<PlatformReview[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore().reviews.filter(
+    (r) => r.businessResponseStatus === "pending" && r.businessResponse,
+  );
+}
+
+export async function setReviewResponseStatus(
+  reviewId: string,
+  status: "published" | "rejected",
+  actorUserId?: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) return;
+  await updateLocalStore((s) => {
+    const r = s.reviews.find((x) => x.id === reviewId);
+    if (!r) return;
+    r.businessResponseStatus = status;
+    r.updatedAt = new Date().toISOString();
+    if (status === "rejected") {
+      r.businessResponse = undefined;
+      r.businessResponseAt = undefined;
+      r.businessResponseByUserId = undefined;
+    }
+  });
+  await logAudit({
+    actorUserId,
+    action: `review_response_${status}`,
     entity: "review",
     entityId: reviewId,
   });

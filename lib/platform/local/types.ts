@@ -62,6 +62,11 @@ export type PlatformBusiness = {
   status: "approved" | "pending" | "suspended";
   social?: { facebook?: string; instagram?: string };
   createdAt: string;
+  /** Founding programme — retained for display and price protection window */
+  foundingMember?: boolean;
+  foundingAcceptedAt?: string;
+  foundingPriceProtectedUntil?: string;
+  foundingApplicationId?: string;
 };
 
 export type LeadStatus =
@@ -158,6 +163,7 @@ export type PlatformReview = {
   businessResponse?: string;
   businessResponseAt?: string;
   businessResponseByUserId?: string;
+  businessResponseStatus?: "pending" | "published" | "rejected";
   rejectedReason?: string;
   createdAt: string;
   updatedAt: string;
@@ -215,7 +221,10 @@ export type PlatformJob = {
   applyUrl?: string;
   applyEmail?: string;
   closesAt: string;
-  status: "approved" | "pending";
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+  updatedAt: string;
+  rejectedReason?: string;
 };
 
 export type PlatformProperty = {
@@ -371,6 +380,12 @@ export type FoundingApplication = {
   townSlug: string;
   status: "pending" | "invited" | "accepted" | "rejected";
   createdAt: string;
+  reviewedAt?: string;
+  reviewedByUserId?: string;
+  acceptedAt?: string;
+  /** Twelve months of founding price protection from acceptance */
+  priceProtectedUntil?: string;
+  linkedBusinessId?: string;
 };
 
 export type AuditLogEntry = {
@@ -418,5 +433,6 @@ export type PlatformStore = {
   verificationCases: import("@/lib/verification/types").BusinessVerificationCase[];
   auditLog: AuditLogEntry[];
   foundingSlotsUsed: number;
+  foundingWindowStartsAt?: string;
   foundingWindowEndsAt: string;
 };

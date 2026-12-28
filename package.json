@@ -8,6 +8,7 @@
     "test:journeys": "npx --yes tsx scripts/delivery-workflows.ts",
     "test:ownership-security": "npx --yes tsx scripts/test-ownership-security.ts",
     "test:auth-security": "NODE_ENV=development npx --yes tsx scripts/test-auth-security.ts",
+    "test:founding-integrity": "npx --yes tsx scripts/test-founding-integrity.ts",
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
     "build": "next build",

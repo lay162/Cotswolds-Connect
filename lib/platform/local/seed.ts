@@ -22,13 +22,14 @@ const IMG = {
 export function createInitialLocalStore(): PlatformStore {
   const now = new Date();
   const windowEnd = new Date(now);
-  windowEnd.setDate(windowEnd.getDate() + 90);
+  windowEnd.setUTCDate(windowEnd.getUTCDate() + 90);
 
   return {
     version: 1,
     updatedAt: now.toISOString(),
     townOverrides: {},
-    foundingSlotsUsed: 12,
+    foundingSlotsUsed: 0,
+    foundingWindowStartsAt: now.toISOString(),
     foundingWindowEndsAt: windowEnd.toISOString(),
     users: [
       {
@@ -325,6 +326,8 @@ export function createInitialLocalStore(): PlatformStore {
         applyEmail: "careers@demo.cotswoldsconnect.local",
         closesAt: new Date(now.getTime() + 86400000 * 21).toISOString(),
         status: "approved",
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
       },
     ],
     properties: [

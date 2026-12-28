@@ -29,6 +29,22 @@ export async function getLeadForBusiness(
   return lead;
 }
 
+export async function listLeadsForResident(residentUserId: string): Promise<PlatformLead[]> {
+  if (!usesLocalDatabase()) return [];
+  return readLocalStore()
+    .leads.filter((l) => l.residentUserId === residentUserId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function getLeadForResident(
+  leadId: string,
+  residentUserId: string,
+): Promise<PlatformLead | null> {
+  const lead = await getLeadById(leadId);
+  if (!lead || lead.residentUserId !== residentUserId) return null;
+  return lead;
+}
+
 export async function listLeadsForBusiness(
   businessId: string,
 ): Promise<PlatformLead[]> {

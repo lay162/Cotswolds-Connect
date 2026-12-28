@@ -2,7 +2,21 @@
  * End-to-end local store workflow smoke test (run: npx tsx scripts/delivery-workflows.ts)
  */
 import { readLocalStore, resetLocalStore } from "../lib/platform/local/store";
-import { createLead, updateLeadStatus } from "../lib/repositories/leads";
+import {
+  createLead,
+  getLeadForResident,
+  listLeadsForResident,
+  updateLeadStatus,
+} from "../lib/repositories/leads";
+import { createJob, setJobStatus } from "../lib/repositories/jobs";
+import {
+  listPublishedReviewsForBusiness,
+  respondToReview,
+  setReviewResponseStatus,
+  setReviewStatus,
+  submitReview,
+} from "../lib/repositories/reviews";
+import { setBusinessMembershipCode, updateBusinessProfile } from "../lib/repositories/businesses";
 import {
   createCommunityComment,
   createCommunityPost,
@@ -22,10 +36,8 @@ import {
   startOrUpdateVerificationIntake,
 } from "../lib/repositories/verification";
 import { createOffer, setOfferStatus } from "../lib/repositories/offers";
-import { updateBusinessProfile } from "../lib/repositories/businesses";
 import { createEvent, setEventStatus } from "../lib/repositories/events";
 import { createNewsSubmission, setNewsStatus } from "../lib/repositories/news";
-import { submitReview, setReviewStatus } from "../lib/repositories/reviews";
 import {
   addFoundingApplication,
   acceptFoundingApplication,
@@ -54,7 +66,20 @@ const lead = await createLead({
   contactEmail: "test@example.local",
   sharedDistribution: true,
   consentVersion: "1",
+  residentUserId: "usr-resident",
 });
+const residentLeads = await listLeadsForResident("usr-resident");
+if (!residentLeads.some((l) => l.id === lead.id)) {
+  throw new Error("Resident enquiry history missing new lead");
+}
+if (!(await getLeadForResident(lead.id, "usr-admin"))) {
+  /* admin cannot read resident lead */
+} else {
+  throw new Error("Admin should not access resident lead");
+}
+if (!(await getLeadForResident(lead.id, "usr-resident"))) {
+  throw new Error("Resident should access own lead");
+}
 if (!lead.assignedBusinessIds.includes("biz-cotswold-plumbing")) {
   throw new Error("Lead not assigned to Cotswold Plumbing");
 }
@@ -277,6 +302,45 @@ try {
   throw new Error("Moderator should not access private thread");
 } catch (e) {
   if (!(e instanceof Error) || !e.message.includes("Forbidden")) throw e;
+}
+
+const job = await createJob(
+  {
+    businessId: "biz-cotswold-plumbing",
+    title: "Journey test vacancy",
+    employmentType: "Part-time",
+    description: "Journey test job listing with enough characters for validation.",
+    townSlug: "stow-on-the-wold",
+    closesAt: new Date(Date.now() + 86400000 * 14).toISOString(),
+    applyEmail: "jobs@demo.cotswoldsconnect.local",
+  },
+  { id: "usr-business", businessId: "biz-cotswold-plumbing", role: "business_owner" },
+);
+await setJobStatus(job.id, "approved", "usr-admin");
+const publicJobs = await import("../lib/repositories/jobs").then((m) => m.listJobs());
+if (!publicJobs.some((j) => j.id === job.id)) throw new Error("Approved job not public");
+
+await setBusinessMembershipCode("biz-cotswold-plumbing", "premium", "usr-admin");
+if (readLocalStore().businesses.find((b) => b.id === "biz-cotswold-plumbing")?.membershipCode !== "premium") {
+  throw new Error("Membership tier not assigned");
+}
+
+const journeyReview = await submitReview({
+  businessId: "biz-cotswold-plumbing",
+  authorUserId: "usr-resident",
+  rating: 5,
+  body: "Journey test review with enough characters for moderation.",
+});
+await setReviewStatus(journeyReview.id, "published", "usr-mod");
+await respondToReview(
+  journeyReview.id,
+  { id: "usr-business", businessId: "biz-cotswold-plumbing", role: "business_owner" },
+  "Thank you for your feedback — journey test response.",
+);
+await setReviewResponseStatus(journeyReview.id, "published", "usr-mod");
+const published = await listPublishedReviewsForBusiness("biz-cotswold-plumbing");
+if (!published.find((r) => r.id === journeyReview.id)?.businessResponse) {
+  throw new Error("Review response not published");
 }
 
 const slotsBefore = (await getFoundingStats()).slotsUsed;

@@ -3,6 +3,7 @@ import { readLocalStore } from "@/lib/platform/local/store";
 import type { PlatformStore } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { toSessionUser } from "@/lib/security/public-user";
 
 /** Strip sensitive verification / claim evidence from catalog views */
 export function sanitizeForPublicCatalog(store: PlatformStore): PlatformStore {
@@ -20,6 +21,8 @@ export function sanitizeForPublicCatalog(store: PlatformStore): PlatformStore {
       evidenceSummary: a.evidenceSummary ? "[redacted]" : undefined,
       evidenceUrls: [],
     })),
+    users: store.users.map((u) => toSessionUser(u)),
+    foundingApplications: [],
   };
 }
 

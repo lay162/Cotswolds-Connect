@@ -53,4 +53,6 @@ export async function businessReviewResponseAction(reviewId: string, formData: F
   await respondToReview(reviewId, user, response);
   revalidatePath(`/business`);
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/reviews");
+  revalidatePath("/admin");
 }

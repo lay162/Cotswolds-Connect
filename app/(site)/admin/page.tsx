@@ -39,7 +39,14 @@ import {
   reassignLeadAction,
   acceptFoundingApplicationAction,
   rejectFoundingApplicationAction,
+  approveJobAction,
+  rejectJobAction,
+  publishReviewResponseAction,
+  rejectReviewResponseAction,
+  assignBusinessMembershipAction,
 } from "@/app/actions/admin";
+import { listAllJobs } from "@/lib/repositories/jobs";
+import { listReviewsWithPendingResponses } from "@/lib/repositories/reviews";
 import { listBusinessClaims } from "@/lib/repositories/ownership";
 import { listAllOffers } from "@/lib/repositories/offers";
 import {
@@ -113,6 +120,8 @@ export default async function AdminPage() {
     allOffers,
     pendingNews,
     moderationReviews,
+    allJobs,
+    pendingReviewResponses,
   ] = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
@@ -131,6 +140,8 @@ export default async function AdminPage() {
     listAllOffers(),
     listNewsByStatus("pending"),
     listReviewsForModeration(),
+    listAllJobs(),
+    listReviewsWithPendingResponses(),
   ]);
 
   const catName = (slug: string) =>
@@ -182,6 +193,33 @@ export default async function AdminPage() {
                     Approve via scheme
                   </Button>
                 </form>
+              )}
+              <form
+                action={assignBusinessMembershipAction.bind(null, b.id)}
+                className="flex flex-wrap items-center gap-2"
+              >
+                <select
+                  name="membershipCode"
+                  defaultValue={b.membershipCode}
+                  className="h-8 rounded-md border px-2 text-xs"
+                >
+                  {plans.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+                <Button type="submit" size="sm" variant="outline">
+                  Set tier
+                </Button>
+              </form>
+              {b.foundingMember && (
+                <p className="text-xs text-muted-foreground">
+                  Founding until{" "}
+                  {b.foundingPriceProtectedUntil
+                    ? new Date(b.foundingPriceProtectedUntil).toLocaleDateString("en-GB")
+                    : "—"}
+                </p>
               )}
               {b.ownerUserId && (
                 <form action={markBusinessVerificationPendingAction.bind(null, b.id)}>
@@ -450,14 +488,69 @@ export default async function AdminPage() {
         />
       </Section>
 
+      <Section title="Job vacancies (moderation)" count={allJobs.filter((j) => j.status === "pending").length}>
+        <Table
+          headers={["Title", "Employer", "Closes", "Status", "Actions"]}
+          rows={allJobs
+            .filter((j) => j.status === "pending" || j.status === "approved")
+            .slice(0, 20)
+            .map((j) => [
+              j.title,
+              j.employer,
+              new Date(j.closesAt).toLocaleDateString("en-GB"),
+              j.status,
+              j.status === "pending" ? (
+                <span key={j.id} className="flex flex-wrap gap-2">
+                  <form action={approveJobAction.bind(null, j.id)}>
+                    <Button type="submit" size="sm">
+                      Approve
+                    </Button>
+                  </form>
+                  <form action={rejectJobAction.bind(null, j.id)}>
+                    <Button type="submit" size="sm" variant="outline">
+                      Reject
+                    </Button>
+                  </form>
+                </span>
+              ) : (
+                "—"
+              ),
+            ])}
+        />
+      </Section>
+
+      <Section title="Review responses (moderation)" count={pendingReviewResponses.length}>
+        <Table
+          headers={["Rating", "Response", "Actions"]}
+          rows={pendingReviewResponses.map((r) => [
+            `${r.rating}/5`,
+            r.businessResponse ?? "—",
+            <span key={r.id} className="flex gap-2">
+              <form action={publishReviewResponseAction.bind(null, r.id)}>
+                <Button type="submit" size="sm">
+                  Publish
+                </Button>
+              </form>
+              <form action={rejectReviewResponseAction.bind(null, r.id)}>
+                <Button type="submit" size="sm" variant="outline">
+                  Reject
+                </Button>
+              </form>
+            </span>,
+          ])}
+        />
+      </Section>
+
       <Section title="Founding applications" count={founding.length}>
         <p className="mb-4 text-sm text-muted-foreground">
           Programme slots:{" "}
           <strong>
             {foundingStats.slotsUsed} / {foundingStats.slotsMax}
           </strong>{" "}
-          · Window ends{" "}
-          {new Date(foundingStats.windowEndsAt).toLocaleDateString("en-GB")}
+          · Window{" "}
+          {foundingStats.recruitmentOpen ? "open" : "closed"} (
+          {new Date(foundingStats.windowStartsAt ?? foundingStats.windowEndsAt).toLocaleDateString("en-GB")}{" "}
+          – {new Date(foundingStats.windowEndsAt).toLocaleDateString("en-GB")})
         </p>
         <Table
           headers={["Business", "Town", "Email", "Status", "Actions"]}

@@ -11,6 +11,7 @@ import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { formatTownLabel } from "@/lib/format/town";
 import { VerificationBadges } from "@/components/verification/verification-badges";
+import { FoundingMemberBadge } from "@/components/shared/founding-member-badge";
 import { MessageBusinessForm } from "@/components/messages/message-business-form";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -55,6 +56,9 @@ export default async function BusinessProfilePage({ params }: Props) {
             <h1 className="font-heading text-3xl font-semibold md:text-4xl">{business.name}</h1>
             {business.isSample && <SampleBadge />}
             <VerificationBadges business={business} />
+            {business.foundingMember && (
+              <FoundingMemberBadge priceProtectedUntil={business.foundingPriceProtectedUntil} />
+            )}
             <Link
               href="/trust/verification"
               className="text-xs text-muted-foreground underline"

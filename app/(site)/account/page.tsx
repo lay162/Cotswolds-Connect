@@ -35,6 +35,9 @@ export default async function AccountPage() {
         <Link href="/account/messages" className="text-muted-foreground hover:underline">
           Messages
         </Link>
+        <Link href="/account/enquiries" className="text-muted-foreground hover:underline">
+          Enquiries
+        </Link>
         {localDevAuthEnabled() && (
           <Link href="/account/notifications" className="text-muted-foreground hover:underline">
             Notifications

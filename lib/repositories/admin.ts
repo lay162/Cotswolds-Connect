@@ -10,7 +10,14 @@ import {
   findSimilarBusinesses,
   linkApplicantToNewBusiness,
 } from "@/lib/repositories/ownership";
-import { FOUNDING_PROGRAMME_MAX_SLOTS } from "@/lib/founding/constants";
+import {
+  addCalendarMonths,
+  applyFoundingStatusToBusiness,
+  assertFoundingAcceptAllowed,
+  resolveFoundingBusinessId,
+  syncFoundingSlotsUsed,
+} from "@/lib/founding/programme";
+import { FOUNDING_PRICE_PROTECTION_MONTHS } from "@/lib/founding/constants";
 import { createNotification } from "@/lib/repositories/notifications";
 
 export async function listBusinessApplications(): Promise<BusinessApplication[]> {
@@ -217,32 +224,35 @@ export async function acceptFoundingApplication(
   const store = readLocalStore();
   const app = store.foundingApplications.find((a) => a.id === applicationId);
   if (!app) throw new Error("Application not found");
-  if (app.status === "accepted" || app.status === "rejected") {
-    throw new Error("Application is already decided");
-  }
   if (app.status !== "pending" && app.status !== "invited") {
     throw new Error("Application is not awaiting acceptance");
   }
-  if (new Date() > new Date(store.foundingWindowEndsAt)) {
-    throw new Error("The founding recruitment window has closed");
-  }
-  if (store.foundingSlotsUsed >= FOUNDING_PROGRAMME_MAX_SLOTS) {
-    throw new Error("All founding programme slots are allocated");
-  }
+  assertFoundingAcceptAllowed(store, app);
 
+  const acceptedAt = new Date().toISOString();
+  const priceProtectedUntil = addCalendarMonths(acceptedAt, FOUNDING_PRICE_PROTECTION_MONTHS);
+  const linkedBusinessId = resolveFoundingBusinessId(store, app);
+
+  let accepted = false;
   await updateLocalStore((s) => {
     const target = s.foundingApplications.find((a) => a.id === applicationId);
     if (!target) return;
-    if (target.status === "accepted" || target.status === "rejected") return;
-    if (s.foundingSlotsUsed >= FOUNDING_PROGRAMME_MAX_SLOTS) return;
+    assertFoundingAcceptAllowed(s, target);
     target.status = "accepted";
-    s.foundingSlotsUsed += 1;
+    target.acceptedAt = acceptedAt;
+    target.priceProtectedUntil = priceProtectedUntil;
+    target.reviewedAt = acceptedAt;
+    target.reviewedByUserId = actorUserId;
+    if (linkedBusinessId) {
+      target.linkedBusinessId = linkedBusinessId;
+      const biz = s.businesses.find((b) => b.id === linkedBusinessId);
+      if (biz) applyFoundingStatusToBusiness(biz, target, acceptedAt);
+    }
+    syncFoundingSlotsUsed(s);
+    accepted = true;
   });
 
-  const refreshed = readLocalStore().foundingApplications.find((a) => a.id === applicationId);
-  if (refreshed?.status !== "accepted") {
-    throw new Error("Could not accept application");
-  }
+  if (!accepted) throw new Error("Could not accept application");
 
   const applicant = store.users.find(
     (u) => u.email.toLowerCase() === app.email.trim().toLowerCase(),
@@ -262,6 +272,9 @@ export async function acceptFoundingApplication(
     action: "founding_application_accepted",
     entity: "founding_application",
     entityId: applicationId,
+    detail: linkedBusinessId
+      ? `business:${linkedBusinessId};protected_until:${priceProtectedUntil}`
+      : `protected_until:${priceProtectedUntil}`,
   });
 }
 
@@ -277,11 +290,15 @@ export async function rejectFoundingApplication(
     throw new Error("Application is already decided");
   }
 
+  const reviewedAt = new Date().toISOString();
   await updateLocalStore((s) => {
     const target = s.foundingApplications.find((a) => a.id === applicationId);
     if (target && target.status !== "accepted" && target.status !== "rejected") {
       target.status = "rejected";
+      target.reviewedAt = reviewedAt;
+      target.reviewedByUserId = actorUserId;
     }
+    syncFoundingSlotsUsed(s);
   });
 
   const applicant = readLocalStore().users.find(

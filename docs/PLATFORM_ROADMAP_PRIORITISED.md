@@ -41,13 +41,13 @@ Implemented: `/join` creates users with scrypt passwords, `/login` session, `/ac
 | **Message business** form on `/business/[slug]` | **Done** — profile form + `/account/messages` | Login | **A** |
 | Link to `/dashboard/messages` or `/account/notifications` from account nav | Discoverability | P0.2 | **B** |
 
-### P0.3 Founding programme operations
+### P0.3 Founding programme operations — **done** (local JSON, Dec 2026)
 
 | Item | Why | Depends | Status |
 |------|-----|---------|--------|
-| Admin **approve / reject / invite** founding applications | List-only UI today | — | **D→A** |
-| Update `foundingSlotsUsed` + audit on accept | Enforces 50-slot narrative | Founding admin | **B** |
-| Surface founding status to applicant (email later **Ext**) | Trust | Founding admin | **B** |
+| Admin **accept / reject** founding applications | — | — | **A** |
+| Update `foundingSlotsUsed` + audit on accept | 50-slot cap | — | **A** |
+| In-app notification to applicant when user exists | Trust | — | **A** |
 
 ### P0.4 Account & session clarity
 

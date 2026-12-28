@@ -1,7 +1,7 @@
 import { listCategories as listCategoriesFromCatalog } from "@/lib/data/catalog";
 import { readPublicCatalog } from "@/lib/platform/data-access/public-read";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
-import type { PlatformBusiness, PlatformCategory } from "@/lib/platform/local/types";
+import type { MembershipCode, PlatformBusiness, PlatformCategory } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { assertUserCanEditBusiness } from "@/lib/repositories/ownership";
 import type { PlatformUser } from "@/lib/platform/local/types";
@@ -117,4 +117,27 @@ export async function listCategories(): Promise<PlatformCategory[]> {
   if (usesLocalDatabase()) return readLocalStore().categories;
   const rows = await listCategoriesFromCatalog();
   return rows.map((c) => ({ slug: c.slug, name: c.name }));
+}
+
+export async function setBusinessMembershipCode(
+  businessId: string,
+  membershipCode: MembershipCode,
+  actorUserId: string,
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  const plans = readLocalStore().membershipPlans.map((p) => p.code);
+  if (!plans.includes(membershipCode)) throw new Error("Invalid membership tier");
+
+  await updateLocalStore((s) => {
+    const biz = s.businesses.find((b) => b.id === businessId);
+    if (!biz) throw new Error("Business not found");
+    biz.membershipCode = membershipCode;
+  });
+  await logAudit({
+    actorUserId,
+    action: "business_membership_assigned",
+    entity: "business",
+    entityId: businessId,
+    detail: membershipCode,
+  });
 }

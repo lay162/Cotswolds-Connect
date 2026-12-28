@@ -1,0 +1,327 @@
+# Product completion plan
+
+**Date:** 28 December 2026  
+**Priority:** Complete and validate the **local JSON platform** for all user types before any production infrastructure work.  
+**Infrastructure:** **PAUSED** — see `docs/DEVELOPMENT_ROADMAP.md` (Phase 1 design retained in repo, not active).  
+**Baselines:** `b49b839` audit, `fedccb4` reconciliation, `a719f0b` provisional `DECISIONS.md` (not approved).  
+**Verification:** Frozen — `docs/VERIFICATION_FREEZE.md`.
+
+---
+
+## 1. Current platform completion assessment
+
+### 1.1 Where we are vs original product objectives
+
+| Objective (from `PRODUCT_STRATEGY`, `DEVELOPMENT_ROADMAP`, P0–P3) | Assessment |
+|----------------------------------------------------------------------|------------|
+| Full Cotswolds geography (370 settlements) | **Complete** — data + `audit:geography` + town hubs |
+| Resident acquisition (`/join`) + local accounts | **Largely complete** — signup, profile edit; **no password recovery** |
+| Business directory, town SEO, content browse | **Largely complete** — sample-labelled listings; **image URLs often broken** (seed Unsplash 404s) |
+| Enquiries / leads + business inbox | **Complete** — tested E2E browser + `test:journeys` |
+| Messaging resident ↔ business | **Complete** — repo + browser message send |
+| Community, jobs, offers, events, news (submit + mod) | **Complete** in automated journeys; **browser: form validation UX weak** |
+| Reviews + business responses + moderation | **Complete** in `test:journeys`; browser did not submit full review |
+| Global search | **Complete** — `test:search` + browser |
+| Notifications + preferences | **Complete** — `test:notification-preferences`; UI local-dev only gate on nav link pattern |
+| Founding programme (50 / 90d / 12m protection) | **Complete** — `test:founding-integrity` |
+| Regional admin + audit + analytics | **Largely complete** — automated regional tests; **regional business list may match super when all demos in one county** |
+| Super admin hub | **Largely complete** — **moderation queues often empty in seed** so approve/reject not browser-exercised |
+| Moderator national moderation | **Hub accessible** — **verification dashboard route blocked** for moderator role |
+| Verification scheme (frozen) | **Rules complete** — **`/dashboard/verification` nested-form hydration error**; raw check keys in UI |
+| Property submit | **Not built** (accepted deferral LOC-01) |
+| Membership self-serve / Stripe | **Not built** (by design locally) |
+| Newsletter persistence | **Partial** — audit log only (LOC-05) |
+| Email / SMS | **Not in scope** for local JSON (blocked on infra, not product completion) |
+| Hosted browse-only without local DB | **By design** — not a local product gap |
+
+### 1.2 Honest completion summary
+
+| Layer | Estimate | Notes |
+|-------|----------|-------|
+| **Core workflows (repository + journey tests)** | **~85–90%** of agreed P0–P3 scope | Strong automated regression |
+| **Operational completeness (admin/mod/regional day-to-day)** | **~75%** | UI exists; empty queues; permission gaps for moderator verification |
+| **Resident/business UX polish** | **~65%** | Validation copy, password/account lifecycle, images, footer session |
+| **UI/UX consistency & accessibility** | **~55%** | No formal a11y pass; mobile admin tables; dev overlay noise |
+| **“Complete product” for all intended users** | **Not yet** — this plan closes the gap | Infra pause does not block most items below |
+
+**Do not treat “route exists” or “A in FEATURE_REGISTER” as user-ready without journey proof.**
+
+---
+
+## 2. User journey results (browser + automated)
+
+**Automated:** `npm run test:journeys` — **PASS** (28 Dec 2026).  
+**Browser:** Headless Chrome @ `http://127.0.0.1:3847` (desktop 1280px + mobile 390px). Full report from audit agent; key outcomes below.
+
+### 2.1 Residents & visitors
+
+| Journey step | Auto | Browser | Notes |
+|--------------|------|---------|-------|
+| Register `/join` | ✅ | Viewed | No “already signed in” guidance when logged in |
+| Login `/login` | ✅ | ✅ | **No forgot-password / recovery** (FAIL) |
+| Account profile update | ✅ | ✅ | **No in-app password change** |
+| Search / town hub / directory | ✅ | ✅ | Empty search state OK |
+| Service enquiry | ✅ | ✅ | Generic validation errors (PARTIAL) |
+| Messages / enquiries / notifications | ✅ | ✅ | |
+| Community post submit | ✅ | PARTIAL | Generic validation; valid post not submitted in browser |
+| Review submit | ✅ | PARTIAL | Generic validation only |
+| Newsletter | — | Not exercised | Homepage form; audit-only persistence |
+
+**Caveat:** Seed `resident@demo…` was observed as **business_owner** after parallel store writes during audit — use fresh `ci-prepare-local-store` before QA; do not rely on a mutated `store.json`.
+
+### 2.2 Businesses
+
+| Journey step | Auto | Browser | Notes |
+|--------------|------|---------|-------|
+| Dashboard + leads/messages | ✅ | ✅ | Lead detail shows PII to owner |
+| Offers / events / jobs / news | ✅ | Viewed | Submit flows not exercised in browser |
+| Review responses | ✅ | Viewed | |
+| Verification intake UI | ✅ | PARTIAL | Nested `<form>` hydration on `/dashboard/verification` |
+| Claim listing | ✅ | ✅ | Already-claimed state OK |
+| Access `/admin` as business | — | PARTIAL | Redirect to login (should be 403-style UX) |
+
+### 2.3 Super administrators
+
+| Journey step | Auto | Browser | Notes |
+|--------------|------|---------|-------|
+| Admin hub sections | ✅ | ✅ | Counts vs lists sometimes inconsistent (claims heading) |
+| Audit / analytics / regions / geography / verification | ✅ | ✅ | 370 settlements confirmed in geography UI |
+| Moderation approve/reject | ✅ | UNTESTED UI | All queues **(0)** in seed during browser pass |
+| Founding accept/reject | ✅ | UNTESTED UI | |
+| Tier / verification revoke | ✅ | UNTESTED UI | |
+
+### 2.4 Regional administrators
+
+| Journey step | Auto | Browser | Notes |
+|--------------|------|---------|-------|
+| Scoped hub vs super | ✅ | PARTIAL | News/audit counts differ; businesses may show all county demos |
+| `/admin/regions` | ✅ | ✅ | Redirect to `/admin` (correct) |
+| Audit / analytics | ✅ | ✅ | |
+| Cross-region write attempt | ✅ | Covered by `test:regional-security` |
+
+### 2.5 Moderators
+
+| Journey step | Auto | Browser | Notes |
+|--------------|------|---------|-------|
+| Admin hub moderation | ✅ | ✅ | |
+| `/admin/verification` | — | **FAIL** | Redirect to login — `canAccessAdmin` excludes `moderator` |
+| `/admin/analytics`, `/admin/regions` | — | Redirect | Expected for role |
+| Verification document access (design intent) | — | **Gap** | Provisional **S3** expects national moderator read; UI/route does not allow |
+
+---
+
+## 3. UI/UX findings
+
+| ID | Severity | Finding | Evidence |
+|----|----------|---------|----------|
+| UX-01 | **High** | No password recovery or in-app password change | `/login`, account forms |
+| UX-02 | **High** | Broken listing images (seed Unsplash URLs 404) | Home, directory, news, property, events |
+| UX-03 | **Medium** | Generic server validation (“Check the form fields.”) | Services, community, messages, reviews |
+| UX-04 | **Medium** | Footer still shows “Sign in” when session active | vs header fix (FIX-02) |
+| UX-05 | **Medium** | Forbidden routes send signed-in users to **login** not “access denied” | `/admin` as business; `/admin/verification` as moderator |
+| UX-06 | **Medium** | Moderator sees Verification nav links that fail | Admin subnav |
+| UX-07 | **Medium** | `/dashboard/verification` nested forms + hydration error | Browser console |
+| UX-08 | **Low** | Raw verification check keys in dashboard copy | `business_existence: auto_verified` |
+| UX-09 | **Low** | Admin hub shows internal ids / role labels in UI | `usr-business`, `(super_admin)` |
+| UX-10 | **Low** | Admin tables: Actions column clipped on mobile | Horizontal scroll within table |
+| UX-11 | **Low** | `/join` when already authenticated — no redirect or CTA | |
+| UX-12 | **Info** | Next.js dev warnings (`Date.now`, `searchParams`) | LOC-04; pollutes “1 Issue” badge |
+| UX-13 | **Info** | Legal pages placeholder copy | Expected until content pass |
+
+**Screenshots (audit):** `/opt/cursor/artifacts/audit2-*.png` (login recovery, images, verification hydration, moderator redirect, mobile admin, validation).
+
+---
+
+## 4. Feature-by-feature status
+
+Status key: **WORK** = fully working (tested) · **PART** = partial · **MISS** = missing · **BRK** = broken/defect · **UX** = needs UX · **INFRA** = blocked on production infra only
+
+| Feature | Status | Routes / tests | Notes |
+|---------|--------|----------------|-------|
+| Geography 370 | WORK | `audit:geography`, `/admin/geography` | |
+| Primary nav & hubs | WORK/PART | all `primaryNav` | Images BRK |
+| Resident join | WORK | `/join`, journeys | UX-11 |
+| Resident login | PART | `/login`, `test:auth-security` | UX-01 |
+| Password recovery | MISS | — | Required for real product |
+| Account profile | WORK | `/account`, journeys | No password change |
+| Account messages/enquiries/notifications | WORK | `/account/*`, journeys | |
+| Search | WORK | `/search`, `test:search` | |
+| Service enquiries | WORK | `/services/request`, journeys | UX-03 |
+| Messaging | WORK | profiles + dashboard, journeys | |
+| Reviews | WORK | journeys | Browser PART |
+| Community post/comment/react/report | WORK | journeys | UX-03 |
+| Polls / groups | MISS | — | POL-01 |
+| Jobs submit/mod | WORK | journeys, `/dashboard/jobs` | |
+| Offers/events/news submit/mod | WORK | journeys | |
+| Property browse | PART | `/property` | Seed only |
+| Property submit | MISS | LOC-01 | |
+| Business apply/claim | WORK | journeys | |
+| Business dashboard | WORK/PART | `/dashboard/*` | UX-07 verification |
+| Verification scheme | WORK/PART | `test:verification-*`, dashboards | UX-07, UX-08; frozen |
+| Founding | WORK | journeys, recruit | UI untested empty queues |
+| Membership self-serve | MISS | LOC-02 | Admin assign only |
+| Newsletter | PART | homepage, `newsletter.ts` | LOC-05 |
+| In-app notifications | WORK | `test:notification-preferences` | |
+| Email delivery | INFRA | — | Not local product blocker per your directive |
+| Super admin hub | WORK/PART | `/admin` | UX-09; moderation UI untested |
+| Regional admin scope | WORK | `test:regional-*` | |
+| Moderator moderation | WORK | `/admin`, journeys | |
+| Moderator verification access | BRK/GAP | `/admin/verification` | vs intended S3 |
+| Audit log UI | WORK | `/admin/audit` | |
+| Analytics UI | WORK | `/admin/analytics` | Regional only |
+| Regional assignments | WORK | `/admin/regions` | Super only |
+| CI regression suite | WORK | `.github/workflows/ci.yml` | Not browser E2E |
+| Playwright E2E | MISS | LOC-03 | |
+
+---
+
+## 5. Security & permission issues affecting real users
+
+| ID | Issue | Severity | Tests |
+|----|-------|----------|-------|
+| SEC-UI-01 | Signed-in users denied admin sent to **login** (session confusion) | Medium | Manual |
+| SEC-UI-02 | Moderator cannot open verification admin UI (may or may not match policy; conflicts with provisional **S3**) | Medium | Browser FAIL |
+| SEC-UI-03 | Moderator/regional see controls (tier, revoke) — **server enforcement not browser-verified** | Medium | Need action-level tests |
+| SEC-* | Core bypass / scope / catalog redaction | Low (mitigated) | `test:regional-security`, `test:verification-audit`, `test:ownership-security` |
+
+**No weakening proposed** — fixes should preserve or strengthen controls.
+
+---
+
+## 6. Mobile & accessibility
+
+| Area | Finding |
+|------|---------|
+| Mobile layout | No page-level horizontal overflow at 390px in browser audit |
+| Mobile nav | Usable; dev badge overlaps footer links slightly |
+| Admin tables | Horizontal scroll; actions may be off-screen (UX-10) |
+| Accessibility | No axe/Lighthouse gate (LOC-06); decorative `alt=""` (POL-03) |
+| Focus/keyboard | Not systematically tested this pass |
+| Colour/contrast | Not formally measured |
+
+---
+
+## 7. Missing functionality (product, not infra)
+
+| Item | Register / LOC | Priority tier |
+|------|----------------|---------------|
+| Password recovery / reset flow (local) | Missing | **P0 product** |
+| In-account password change | Missing | **P0 product** |
+| Field-level form validation messages | UX-03 | **P1** |
+| Fix broken seed images or replace assets | UX-02 | **P1** |
+| Moderator verification access (if policy = S3) | Gap | **P1** |
+| Footer session-aware links | UX-04 | **P2** |
+| Access-denied page vs login redirect | UX-05 | **P1** |
+| Verification dashboard markup (nested forms) | UX-07 | **P1** |
+| Human-readable verification labels | UX-08 | **P2** |
+| Playwright smoke journeys | LOC-03 | **P2** |
+| Property submit | LOC-01 | **P3 optional** |
+| Membership self-serve | LOC-02 | **P3 optional** |
+| Newsletter DB persistence | LOC-05 | **P3** (local store field or defer) |
+| Polls/groups | POL-01 | **P4** |
+
+---
+
+## 8. Prioritised implementation stages
+
+Order matches your required priority stack.
+
+### Stage C1 — Broken functionality & critical journeys
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C1.1 | Local **password recovery** design (token + email log stub OR dev-only reset page without external ESP) | Resident can recover access without admin; audit log entry | New `test:*` + manual checklist |
+| C1.2 | **Change password** on account (current password required) | Business + resident; wrong password rejected | `test:auth-security` extend |
+| C1.3 | Fix **`/dashboard/verification`** nested `<form>` hydration | Zero hydration errors on page | Browser + build |
+| C1.4 | Replace/fix **seed image URLs** (local bundled or working URLs) | No broken images on home, directory, sample detail pages | Visual/browser |
+| C1.5 | **403 / not permitted** page for authenticated but unauthorised routes | Business owner on `/admin` sees clear message | Manual + optional e2e |
+
+### Stage C2 — Missing essential features
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C2.1 | **Moderator verification access** — align route guards + UI with national read policy (provisional S3) OR document intentional restriction | Moderator journey in checklist passes | Browser + `test:verification-audit` |
+| C2.2 | **Server action validation messages** — map Zod errors to fields (services, community, reviews, messages) | User sees which field failed | Manual journeys |
+| C2.3 | Exercise **admin moderation** with seed pending rows OR test fixtures | Browser can approve one news/event/review in QA | Extend seed or test-only endpoint |
+| C2.4 | **Join when logged in** — redirect to account or explain | No duplicate signup confusion | Manual |
+
+### Stage C3 — Admin / regional / moderator operational completeness
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C3.1 | Admin hub **counts match** lists (claims, queues) | UX-09 resolved | Manual |
+| C3.2 | Hide or disable **actions** not allowed for role (moderator tier/revoke) | UI matches server | Browser + security tests |
+| C3.3 | Regional admin **empty states** when no scoped items | Clear copy | Manual |
+| C3.4 | **PLATFORM_JOURNEY_CHECKLIST** fully checked with fresh store | All boxes ticked with evidence | Sign-off doc |
+
+### Stage C4 — Business & resident experience
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C4.1 | Footer **session-aware** (mirror header) | UX-04 | Manual |
+| C4.2 | Verification dashboard **human labels** | UX-08 | Manual |
+| C4.3 | Notification nav visibility consistency | Not hidden behind dev-only if feature is production-intent for local | Product call |
+
+### Stage C5 — UI/UX & responsive
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C5.1 | Admin tables mobile — sticky actions or card layout | UX-10 | Browser 390px |
+| C5.2 | Reduce internal/debug labels on admin hub | UX-09 | |
+| C5.3 | Consistent **empty/loading/error** components on dashboard routes | Spot-check all `/dashboard/*` | |
+
+### Stage C6 — Accessibility & QA
+
+| # | Work | Acceptance criteria | Tests |
+|---|------|---------------------|-------|
+| C6.1 | axe scan on top 10 public + account + admin pages | Zero critical violations | LOC-06 |
+| C6.2 | **Playwright** smoke (login, enquiry, mod approve, regional scope) | LOC-03 in CI optional | |
+| C6.3 | Update **FEATURE_REGISTER** grades after each stage | Matches tested reality | |
+
+### Stage C7 — Non-essential enhancements
+
+| # | Work | Notes |
+|---|------|-------|
+| C7.1 | Property submit (LOC-01) | Only if added to scope |
+| C7.2 | Membership self-serve (LOC-02) | Local-only tier picker without Stripe |
+| C7.3 | Newsletter persistence in JSON store | LOC-05 |
+| C7.4 | Polls/groups POL-01 | |
+| C7.5 | LOC-04 cacheComponents cleanup | Dev experience |
+
+**Blocked on production infrastructure (explicitly out of scope for this plan):** Supabase, paid email, Stripe, durable media CDN, public hosted writes (PROD-*).
+
+---
+
+## 9. Stage completion acceptance (overall product)
+
+The platform is **ready to resume infrastructure planning** only when:
+
+1. **C1–C3** complete with tests green and journey checklist signed off.  
+2. No **BRK** items in §4 remain for core personas.  
+3. **Frozen verification** regression suites still pass.  
+4. **370** settlements unchanged.  
+5. You approve moving focus back to `docs/PRODUCTION_*` and `DECISIONS.md` staging gates.
+
+---
+
+## 10. Tests required to prove completion
+
+| Gate | Command / activity |
+|------|-------------------|
+| Regression | Full CI matrix (`ci.yml` equivalent locally) |
+| Journeys | `npm run test:journeys` + extended cases for password flows |
+| Security | `test:auth-security`, `test:ownership-security`, `test:regional-security`, `test:verification-*`, `test:founding-integrity` |
+| Geography | `npm run audit:geography` |
+| Manual | `docs/PLATFORM_JOURNEY_CHECKLIST.md` all sections |
+| Browser | Playwright or structured manual script per Stage C6 |
+
+---
+
+## 11. References
+
+- `docs/DEVELOPMENT_ROADMAP.md` — product-first priority; infra paused  
+- `docs/FEATURE_REGISTER.md` — update after implementation stages  
+- `docs/FINAL_PLATFORM_AUDIT.md` — Dec 2026 baseline (grades optimistic vs this UX pass)  
+- `docs/OUTSTANDING_DEFECTS.md` — PROD-* deferred; LOC/POL drive stages  
+- `docs/PLATFORM_JOURNEY_CHECKLIST.md` — execution checklist for C3  
+- Production design (paused): `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, `DECISIONS.md`

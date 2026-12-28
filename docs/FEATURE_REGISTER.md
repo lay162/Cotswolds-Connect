@@ -3,7 +3,8 @@
 **Verification:** **FROZEN** — see `docs/VERIFICATION_FREEZE.md`.  
 **Final audit (local JSON):** `docs/FINAL_PLATFORM_AUDIT.md` (comprehensive, 28 Dec 2026, baseline **`b49b839`**)  
 **Baseline reconciliation:** `docs/AUDIT_BASELINE_RECONCILIATION.md` — agreed before infra design  
-**Phase 1 (design only):** `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, `docs/PRODUCTION_MIGRATION_PLAN.md`, `docs/PRODUCTION_SECURITY_REQUIREMENTS.md`  
+**Active priority:** `docs/PRODUCT_COMPLETION_PLAN.md` (product-first; infra paused)  
+**Phase 1 (design only, paused):** `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, `docs/PRODUCTION_MIGRATION_PLAN.md`, `docs/PRODUCTION_SECURITY_REQUIREMENTS.md`  
 **Outstanding defects:** `docs/OUTSTANDING_DEFECTS.md`  
 **Local JSON backup:** `docs/LOCAL_JSON_BACKUP.md`  
 **Prior audit (historical):** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` (pre–P3; may be stale)  

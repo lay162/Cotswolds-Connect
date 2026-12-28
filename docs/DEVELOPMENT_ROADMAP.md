@@ -2,16 +2,17 @@
 
 **Canonical repo:** [lay162/Cotswolds-Connect](https://github.com/lay162/Cotswolds-Connect)  
 **Single app:** one responsive Next.js site (desktop, tablet, mobile).  
-**Database:** not connected yet — all work below prepares integration without live Supabase.
+**Runtime:** **local JSON** (`data/local/store.json`) for all active development — **no Supabase connection**.
 
-> **Current platform audit & priorities:** see `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` and `docs/PLATFORM_ROADMAP_PRIORITISED.md`.  
-> **Verification scheme:** frozen — `docs/VERIFICATION_FREEZE.md`.
+> **Current priority (Dec 2026):** **Product completion** — `docs/PRODUCT_COMPLETION_PLAN.md`  
+> **Production infrastructure:** **PAUSED** — design docs kept for future work (`docs/PRODUCTION_*.md`, `docs/DECISIONS.md` provisional). Do not create Supabase projects or paid services until product sign-off in completion plan §9.  
+> **Verification scheme:** frozen — `docs/VERIFICATION_FREEZE.md`
 
-Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/Auth
+Legend: ✅ Done · 🟡 Partial · ⬜ Not started · ⏸ Paused · 🔒 Blocked on external infra
 
 ---
 
-## Phase 0 — Secure and organise
+## Phase 0 — Secure and organise ✅
 
 | Task | Status |
 |------|--------|
@@ -20,99 +21,94 @@ Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/
 | Local JSON preserved | ✅ `usesLocalDatabase()` unchanged |
 | Deployment / rollback docs | ✅ `docs/DEPLOYMENT.md` |
 | Environment variables | ✅ `docs/ENVIRONMENT.md` |
-| Publish sync script (no second codebase) | ✅ `scripts/sync-publish-copy.sh` |
-| Safe branch workflow | ✅ `cursor/phase0-foundation-1fe7` → merge when green |
+| Audit baseline | ✅ `FINAL_PLATFORM_AUDIT`, `AUDIT_BASELINE_RECONCILIATION` |
 
 ---
 
-## Phase 1 — Production infrastructure design (no live DB)
+## Phase 1 — Production infrastructure design ⏸ PAUSED
+
+Design complete and stored; **not implementing** until `PRODUCT_COMPLETION_PLAN.md` §9 gate.
 
 | Task | Status |
 |------|--------|
-| Data access conventions | ✅ `lib/platform/data-access/README.md` |
-| Local → SQL migration map | ✅ `docs/LOCAL_JSON_MIGRATION.md` |
-| Full schema + RLS specification | ✅ `docs/PHASE1_DATABASE_SPEC.md` |
-| SQL migration files for review | ✅ `supabase/migrations/` |
-| Production architecture proposal | ✅ `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md` |
-| Production migration plan | ✅ `docs/PRODUCTION_MIGRATION_PLAN.md` |
-| Production security requirements | ✅ `docs/PRODUCTION_SECURITY_REQUIREMENTS.md` |
-| Gap migration (verification, RLS complete, audit merge) | ⬜ **After design approval** |
-| Run migrations on Supabase | ⬜ **Waiting for explicit connect approval** |
+| Architecture / migration / security proposals | ✅ `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, etc. |
+| Provisional decisions (not approved) | ✅ `docs/DECISIONS.md` |
+| Decision review guide | ✅ `docs/PRODUCTION_DECISION_REVIEW.md` |
+| Supabase project / migration / paid services | ⏸ **Paused** |
 
 ---
 
-## Phase 2 — Platform functionality
+## Phase 2 — Platform functionality (local JSON) 🟡 ACTIVE FOCUS
 
-| Area | Local dev | Hosted | Supabase-ready |
-|------|-----------|--------|----------------|
-| Resident registration (`/join`) | 🟡 | 🔒 | acquisition tables exist |
-| Accounts / profiles | 🟡 | 🔒 | 🔒 Auth |
-| Business recruitment | 🟡 | partial | partial |
-| Directory `/business` | ✅ | ✅ bundled sample | 🔒 repo adapter |
-| Town `/cotswolds/*` hubs | ✅ | ✅ fallback | partial businesses |
-| Leads enquiry + inbox | ✅ | 🔒 | 🔒 |
-| Lead status updates | ✅ (UI added) | 🔒 | 🔒 |
-| Community posts + mod | ✅ | 🔒 | 🔒 |
-| Comments | ✅ create (local) | 🔒 | spec |
-| Reactions / reports | ✅ (local) | browse-only | spec |
-| News / events / offers / jobs / property | 🟡 list/detail | empty | 🔒 |
-| Admin / moderator | ✅ | disabled (security) | 🔒 |
-| Founding programme (50 / 90d) | 🟡 | 🔒 | SQL exists |
-| Messaging | ⬜ | ⬜ | spec |
-| Notifications | ⬜ | ⬜ | spec |
-| Reviews | ⬜ | ⬜ | spec |
-| Polls & interest groups | ⬜ | ⬜ | spec |
-| Featured advertising | ⬜ | ⬜ | spec |
-| Advanced search | ⬜ | ⬜ | spec |
-| Business analytics | ⬜ | ⬜ | spec |
-| Regional admin | ⬜ role only | ⬜ | spec |
-| Fraud / spam | ⬜ | ⬜ | spec |
+Aligns with P0–P3 milestones plus completion plan stages **C1–C7**.
+
+| Area | Local dev | Notes |
+|------|-----------|--------|
+| Resident registration (`/join`) | 🟡 | No password recovery (C1) |
+| Login / sessions | 🟡 | `test:auth-security`; recovery missing |
+| Accounts / profiles | 🟡 | No password change |
+| Business recruitment / founding | ✅ | Integrity tests |
+| Directory `/business`, town hubs | 🟡 | Broken seed images (C1) |
+| Leads + inbox | ✅ | Journeys + browser |
+| Community + moderation | ✅ | Validation UX (C2) |
+| News / events / offers / jobs | ✅ | Journeys |
+| Property | 🟡 read only | Submit deferred (LOC-01) |
+| Messaging + notifications | ✅ | |
+| Reviews + responses | ✅ | |
+| Global search | ✅ | `test:search` |
+| Admin / super admin hub | 🟡 | Moderation UI rarely exercised with seed |
+| Regional admin + audit + analytics | ✅ | Automated regional tests |
+| Moderator | 🟡 | Verification admin route gap (C2) |
+| Verification (frozen) | 🟡 | Dashboard hydration defect (C1) |
+| Membership self-serve | ⬜ | Admin assign only (LOC-02) |
+| Newsletter persistence | 🟡 | Audit only (LOC-05) |
+| Polls & groups | ⬜ | POL-01 |
 
 ---
 
-## Phase 3 — UX & geography
+## Phase 3 — UX, QA & journeys 🟡 ACTIVE
 
 | Task | Status |
 |------|--------|
-| 370 settlements in data + SQL | ✅ |
-| 287 indexable town hubs | ✅ |
-| Town events/news wired to repos | ✅ (this phase) |
-| Full settlement search/filter UI | 🟡 |
-| Accessibility pass | ⬜ |
-| Journey QA checklist | ⬜ `docs/QA_JOURNEYS.md` (TBD) |
+| 370 settlements | ✅ |
+| Town hubs wired to repos | ✅ |
+| Journey checklist | 🟡 `docs/PLATFORM_JOURNEY_CHECKLIST.md` — execute in C3 |
+| Browser/E2E confidence | 🟡 First audit in `PRODUCT_COMPLETION_PLAN.md` |
+| Playwright in CI | ⬜ LOC-03 (Stage C6) |
+| Accessibility pass | ⬜ LOC-06 (Stage C6) |
+| Product completion plan | ✅ `docs/PRODUCT_COMPLETION_PLAN.md` |
 
 ---
 
-## Phase 4 — Backend integration (no registration yet)
+## Phase 4 — Backend integration ⏸ PAUSED
+
+Repository adapters and SQL remain **future work** after product sign-off. Local JSON stays default.
 
 | Task | Status |
 |------|--------|
-| Repository Supabase adapters | 🟡 catalog only |
-| Auth integration points | 🟡 documented |
-| Storage integration points | ⬜ spec |
-| Stripe architecture (test-only) | ⬜ spec in PHASE1 |
-| Switch flag without rewrite | 🟡 adapter pattern started |
+| SQL migrations in repo | ✅ review only |
+| Supabase adapters in app | ⬜ |
+| Connect Supabase | ⏸ |
 
 ---
 
-## Phase 5 — Pre-deployment
+## Phase 5 — Pre-deployment ⏸ PAUSED
+
+Blocked until product completion + explicit infra approval.
 
 | Task | Status |
 |------|--------|
-| CI green on `main` | ✅ after merge |
-| E2E tests (Playwright) | ⬜ |
-| Security review (hosted) | 🟡 learnings applied |
-| Staging Supabase | ⬜ not created |
-| Backup / recovery runbook | 🟡 in DEPLOYMENT.md |
-| Known limitations doc | ✅ `docs/FEATURE_REGISTER.md` |
+| Staging Supabase | ⏸ |
+| Production cutover | ⏸ |
+| E2E on staging | ⏸ |
 
 ---
 
-## Implementation order (next commits)
+## Implementation order (now)
 
-1. Complete Phase 0 merge to `main`.
-2. Implement Supabase adapters per entity (Phase 4) **only in code**, test with local JSON still default.
-3. ~~Comments create, reactions UI, community reports~~ (done — see FEATURE_REGISTER).
-4. ~~Global search~~ `/search` shipped; refine ranking later.
-5. Playwright smoke tests.
-6. **Stop before** creating Supabase project until Phase 5 checklist + your approval.
+1. **You approve** `PRODUCT_COMPLETION_PLAN.md` stages (start with **C1**).  
+2. Implement one stage at a time on `main`; update FEATURE_REGISTER and checklist.  
+3. Do **not** start Supabase, migration scripts against live DB, or paid ESP/Stripe.  
+4. When §9 completion gate is met, resume Phase 1 implementation per `DECISIONS.md` approvals.
+
+**Historical / stale:** `docs/PLATFORM_FUNCTIONALITY_AUDIT.md` predates P3 — prefer FEATURE_REGISTER + PRODUCT_COMPLETION_PLAN.

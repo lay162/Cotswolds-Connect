@@ -4,6 +4,8 @@ This file holds **confirmed product decisions** and **provisional production inf
 
 **Infrastructure items (D1–D12, S1–S5) below are `PROPOSED – NOT APPROVED` until you change that status in writing.** Nothing in this document authorises project creation, paid services, deployment, or code changes.
 
+**Product focus (Dec 2026):** Production infrastructure work is **PAUSED** until the local platform completion gate in `docs/PRODUCT_COMPLETION_PLAN.md` §9. Decisions remain on file for future use.
+
 **Related:** `docs/PRODUCTION_DECISION_REVIEW.md`, `docs/PRODUCTION_ARCHITECTURE_PROPOSAL.md`, `docs/AUDIT_BASELINE_RECONCILIATION.md` (`fedccb4`).
 
 ---

@@ -2,6 +2,7 @@
 
 **Date:** 28 December 2026  
 **Status:** **Complete — awaiting your review before C6.**  
+**Implementation commit:** `33e43fab188aa0e468e7939696382a288d2784bb`  
 **C4:** Formally accepted and closed. **C6+ not started.**
 
 ## Scope delivered

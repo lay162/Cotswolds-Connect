@@ -49,6 +49,15 @@ export function createInitialLocalStore(): PlatformStore {
         createdAt: now.toISOString(),
       },
       {
+        id: "usr-regional",
+        email: "regional@demo.cotswoldsconnect.local",
+        displayName: "Riley Regional",
+        role: "regional_admin",
+        adminRegionSlugs: ["cotswolds-gloucestershire"],
+        passwordHash: demoPasswordHash(),
+        createdAt: now.toISOString(),
+      },
+      {
         id: "usr-resident",
         email: "resident@demo.cotswoldsconnect.local",
         displayName: "Jordan Resident",

@@ -28,7 +28,10 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 
 ## Administrators
 
-- [ ] Admin hub — applications, claims, leads, moderation queues
+- [ ] Admin hub — applications, claims, leads, moderation queues (regional admins see only assigned counties)
+- [ ] **Audit log** (`/admin/audit`) — search/filter; read-only; no sensitive fields
+- [ ] **Analytics** (`/admin/analytics`) — scoped counts and date range
+- [ ] **Regional assignments** (`/admin/regions`, super only) — cannot self-edit permissions
 - [ ] Founding — accept/reject within window; slot counter ≤ 50
 - [ ] Jobs / offers / news / events / reviews / review-response moderation
 - [ ] Assign membership tier per business
@@ -51,6 +54,7 @@ Manual QA companion to automated `test:journeys`. Run with `npm run dev` and see
 npm run test:journeys
 npm run test:search
 npm run test:notification-preferences
+npm run test:regional-admin
 npm run test:founding-integrity
 npm run test:auth-security
 npm run test:ownership-security

@@ -12,6 +12,10 @@ import {
   toggleCommunityPostReaction,
 } from "@/lib/repositories/community";
 import type { CommunityReportReason } from "@/lib/platform/local/types";
+import {
+  assertRegionalScopeForCommunityPostId,
+  assertRegionalScopeForReportId,
+} from "@/lib/admin/scope-guard";
 import { canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 
@@ -72,6 +76,7 @@ export async function approveCommunityPostAction(postId: string) {
   if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  assertRegionalScopeForCommunityPostId(user, postId);
   await setCommunityPostStatus(postId, "approved", user.id);
   revalidatePath("/admin");
   revalidatePath("/community");
@@ -81,6 +86,7 @@ export async function rejectCommunityPostAction(postId: string) {
   if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  assertRegionalScopeForCommunityPostId(user, postId);
   await setCommunityPostStatus(postId, "reported", user.id);
   revalidatePath("/admin");
 }
@@ -192,6 +198,7 @@ export async function resolveCommunityReportAction(
   if (!localDevAuthEnabled()) throw new Error("Forbidden");
   const user = await getCurrentUser();
   if (!user || !canModerate(user.role)) throw new Error("Forbidden");
+  assertRegionalScopeForReportId(user, reportId);
   await resolveCommunityReport(reportId, resolution, user.id);
   revalidatePath("/admin");
   revalidatePath("/community");

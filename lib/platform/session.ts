@@ -65,5 +65,13 @@ export function canAccessAdmin(role: UserRole): boolean {
 }
 
 export function canModerate(role: UserRole): boolean {
-  return role === "super_admin" || role === "moderator";
+  return role === "super_admin" || role === "moderator" || role === "regional_admin";
+}
+
+export function isSuperAdmin(role: UserRole): boolean {
+  return role === "super_admin";
+}
+
+export function canAccessAnalytics(role: UserRole): boolean {
+  return role === "super_admin" || role === "regional_admin";
 }

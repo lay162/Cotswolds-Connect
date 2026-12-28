@@ -7,6 +7,7 @@ import type {
   PlatformBusiness,
   PlatformUser,
 } from "@/lib/platform/local/types";
+import { assertBusinessInAdminScope, businessCounty } from "@/lib/admin/access";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 
 function linkUserToBusinessInStore(
@@ -370,7 +371,11 @@ export function assertUserCanEditBusiness(
   user: Pick<PlatformUser, "id" | "businessId" | "role">,
   business: PlatformBusiness,
 ): void {
-  if (user.role === "super_admin" || user.role === "regional_admin") return;
+  if (user.role === "super_admin") return;
+  if (user.role === "regional_admin") {
+    assertBusinessInAdminScope(user, business);
+    return;
+  }
   if (!userOwnsBusiness(user, business)) {
     throw new Error("Not authorised to edit this business profile");
   }

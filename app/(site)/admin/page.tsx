@@ -6,8 +6,12 @@ import {
   geographySettlementCount,
   listBusinessApplications,
   listFoundingApplications,
-  tailAuditLog,
 } from "@/lib/repositories/admin";
+import { tailAuditLog } from "@/lib/repositories/audit-log";
+import { scopeAdminHubData } from "@/lib/admin/filter-workspace";
+import { AdminSubnav } from "@/components/admin/admin-subnav";
+import { filterByTownScope } from "@/lib/admin/access";
+import { readLocalStore } from "@/lib/platform/local/store";
 import {
   listAllBusinesses,
   listCategories,
@@ -102,27 +106,9 @@ function Table({
 
 export default async function AdminPage() {
   const user = await getCurrentUser();
-  const [
-    businesses,
-    applications,
-    leads,
-    news,
-    events,
-    plans,
-    founding,
-    foundingStats,
-    audit,
-    geoCount,
-    categories,
-    pendingPosts,
-    openReports,
-    claims,
-    allOffers,
-    pendingNews,
-    moderationReviews,
-    allJobs,
-    pendingReviewResponses,
-  ] = await Promise.all([
+  if (!user) return null;
+
+  const raw = await Promise.all([
     listAllBusinesses(),
     listBusinessApplications(),
     listLeads(),
@@ -131,7 +117,7 @@ export default async function AdminPage() {
     listMembershipPlans(),
     listFoundingApplications(),
     getFoundingStats(),
-    tailAuditLog(15),
+    tailAuditLog(user, 15),
     geographySettlementCount(),
     listCategories(),
     listPendingCommunityPosts(),
@@ -144,6 +130,71 @@ export default async function AdminPage() {
     listReviewsWithPendingResponses(),
   ]);
 
+  const [
+    businessesRaw,
+    applicationsRaw,
+    leadsRaw,
+    newsRaw,
+    eventsRaw,
+    plans,
+    foundingRaw,
+    foundingStats,
+    audit,
+    geoCount,
+    categories,
+    pendingPostsRaw,
+    openReportsRaw,
+    claimsRaw,
+    allOffersRaw,
+    pendingNewsRaw,
+    moderationReviewsRaw,
+    allJobsRaw,
+    pendingReviewResponsesRaw,
+  ] = raw;
+
+  const store = readLocalStore();
+  const openReportsFiltered = openReportsRaw.filter((report) => {
+    if (user.role !== "regional_admin") return true;
+    const postId =
+      report.targetType === "post"
+        ? report.targetId
+        : store.comments.find((c) => c.id === report.targetId)?.postId;
+    const post = postId ? store.communityPosts.find((p) => p.id === postId) : undefined;
+    return filterByTownScope(user, post ? [post] : [], (p) => p.townSlug).length > 0;
+  });
+
+  const {
+    businesses,
+    applications,
+    leads,
+    news,
+    events,
+    founding,
+    pendingPosts,
+    openReports,
+    claims,
+    allOffers,
+    pendingNews,
+    moderationReviews,
+    allJobs,
+    pendingReviewResponses,
+  } = scopeAdminHubData(user, {
+    businesses: businessesRaw,
+    leads: leadsRaw,
+    events: eventsRaw,
+    allOffers: allOffersRaw,
+    allJobs: allJobsRaw,
+    news: newsRaw,
+    pendingNews: pendingNewsRaw,
+    pendingPosts: pendingPostsRaw,
+    openReports: openReportsFiltered,
+    applications: applicationsRaw,
+    founding: foundingRaw,
+    moderationReviews: moderationReviewsRaw,
+    pendingReviewResponses: pendingReviewResponsesRaw,
+    claims: claimsRaw,
+  });
+
   const catName = (slug: string) =>
     categories.find((c) => c.slug === slug)?.name ?? slug;
 
@@ -153,12 +204,10 @@ export default async function AdminPage() {
       description={`Signed in as ${user?.displayName} (${user?.role}). Manage members, moderation, and platform configuration.`}
     >
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-4 text-sm">
-          <Link href="/" className="text-primary hover:underline">
+        <div className="flex flex-col gap-3">
+          <AdminSubnav user={user} />
+          <Link href="/" className="text-sm text-primary hover:underline">
             ← Public site
-          </Link>
-          <Link href="/admin/verification" className="text-primary hover:underline">
-            Verification dashboard
           </Link>
         </div>
         <SignOutButton />

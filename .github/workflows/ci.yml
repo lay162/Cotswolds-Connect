@@ -54,6 +54,9 @@ jobs:
       - name: Notification preference tests
         run: npm run test:notification-preferences
 
+      - name: Regional admin tests
+        run: npm run test:regional-admin
+
       - name: Verification scheme tests
         run: npm run test:verification-scheme
 

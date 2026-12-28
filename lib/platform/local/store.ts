@@ -1,8 +1,20 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { syncAllBusinessBadgesFromVerificationCases } from "@/lib/verification/sync-badges";
+import { auditRegionSlugForCounty, countySlugForTown } from "@/lib/admin/regions";
+import { auditStateSnapshot, sanitizeAuditDetail } from "@/lib/admin/audit-sanitize";
 import { createInitialLocalStore } from "./seed";
-import type { PlatformStore } from "./types";
+import type { AuditLogEntry, PlatformStore } from "./types";
+
+const MAX_AUDIT_ENTRIES = 2000;
+
+export type LogAuditInput = Omit<AuditLogEntry, "id" | "at"> & {
+  at?: string;
+  townSlug?: string;
+  countySlug?: string;
+  before?: unknown;
+  after?: unknown;
+};
 
 const STORE_PATH = join(process.cwd(), "data/local/store.json");
 
@@ -90,15 +102,24 @@ export function resetLocalStore(): PlatformStore {
   return seed;
 }
 
-export async function logAudit(
-  entry: Omit<PlatformStore["auditLog"][0], "id" | "at"> & { at?: string },
-) {
+export async function logAudit(entry: LogAuditInput) {
+  const county =
+    entry.countySlug ?? (entry.townSlug ? countySlugForTown(entry.townSlug) : undefined);
+  const regionSlug = entry.regionSlug ?? auditRegionSlugForCounty(county);
+  const beforeState = entry.beforeState ?? auditStateSnapshot(entry.before);
+  const afterState = entry.afterState ?? auditStateSnapshot(entry.after);
+  const { townSlug: _t, countySlug: _c, before: _b, after: _a, ...rest } = entry;
+
   await updateLocalStore((s) => {
     s.auditLog.unshift({
-      id: `aud-${Date.now()}`,
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       at: entry.at ?? new Date().toISOString(),
-      ...entry,
+      ...rest,
+      detail: sanitizeAuditDetail(rest.detail),
+      regionSlug,
+      beforeState,
+      afterState,
     });
-    if (s.auditLog.length > 500) s.auditLog.length = 500;
+    if (s.auditLog.length > MAX_AUDIT_ENTRIES) s.auditLog.length = MAX_AUDIT_ENTRIES;
   });
 }

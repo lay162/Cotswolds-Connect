@@ -142,13 +142,29 @@ export async function setBusinessMembershipCode(
       biz.foundingApplicationId = before.foundingApplicationId;
     }
   });
+  const after = readLocalStore().businesses.find((b) => b.id === businessId);
   await logAudit({
     actorUserId,
     action: "business_membership_assigned",
     entity: "business",
     entityId: businessId,
+    countySlug: before.countySlug,
     detail: before.foundingMember
       ? `${membershipCode};founding_price_protection_retained`
       : membershipCode,
+    before: {
+      id: before.id,
+      membershipCode: before.membershipCode,
+      foundingMember: before.foundingMember,
+      foundingPriceProtectedUntil: before.foundingPriceProtectedUntil,
+    },
+    after: after
+      ? {
+          id: after.id,
+          membershipCode: after.membershipCode,
+          foundingMember: after.foundingMember,
+          foundingPriceProtectedUntil: after.foundingPriceProtectedUntil,
+        }
+      : undefined,
   });
 }

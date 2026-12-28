@@ -1,9 +1,5 @@
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
-import type {
-  AuditLogEntry,
-  BusinessApplication,
-  FoundingApplication,
-} from "@/lib/platform/local/types";
+import type { BusinessApplication, FoundingApplication } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
 import { getAllLocationSlugs } from "@/lib/data/cotswolds-locations";
 import {
@@ -30,11 +26,6 @@ export async function listBusinessApplications(): Promise<BusinessApplication[]>
 export async function listFoundingApplications(): Promise<FoundingApplication[]> {
   if (!usesLocalDatabase()) return [];
   return readLocalStore().foundingApplications;
-}
-
-export async function tailAuditLog(limit = 20): Promise<AuditLogEntry[]> {
-  if (!usesLocalDatabase()) return [];
-  return readLocalStore().auditLog.slice(0, limit);
 }
 
 export async function geographySettlementCount(): Promise<number> {

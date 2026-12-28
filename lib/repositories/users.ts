@@ -1,3 +1,5 @@
+import { AdminAccessError, assertSuperAdmin } from "@/lib/admin/access";
+import { getAdminRegion } from "@/lib/admin/regions";
 import { logAudit, readLocalStore, updateLocalStore } from "@/lib/platform/local/store";
 import type { NotificationPreferences, PlatformUser } from "@/lib/platform/local/types";
 import { usesLocalDatabase } from "@/lib/platform/runtime";
@@ -88,6 +90,41 @@ export async function updateOwnProfile(
     entityId: userId,
   });
   return updated;
+}
+
+export async function assignAdminRegions(
+  actor: Pick<PlatformUser, "id" | "role">,
+  targetUserId: string,
+  regionSlugs: string[],
+): Promise<void> {
+  if (!usesLocalDatabase()) throw new Error("Unavailable");
+  assertSuperAdmin(actor);
+  if (actor.id === targetUserId) {
+    throw new AdminAccessError("Administrators cannot change their own regional permissions");
+  }
+  const unique = [...new Set(regionSlugs.filter(Boolean))];
+  for (const slug of unique) {
+    if (!getAdminRegion(slug)) throw new Error(`Unknown admin region: ${slug}`);
+  }
+  const before = getUserById(targetUserId);
+  await updateLocalStore((s) => {
+    const u = s.users.find((x) => x.id === targetUserId);
+    if (!u) throw new Error("User not found");
+    if (u.role !== "regional_admin") {
+      throw new AdminAccessError("Regional assignments apply only to regional_admin users");
+    }
+    u.adminRegionSlugs = unique;
+    u.updatedAt = new Date().toISOString();
+  });
+  const after = getUserById(targetUserId);
+  await logAudit({
+    actorUserId: actor.id,
+    action: "admin_regions_assigned",
+    entity: "user",
+    entityId: targetUserId,
+    before,
+    after: after ? { id: after.id, role: after.role, adminRegionSlugs: after.adminRegionSlugs } : undefined,
+  });
 }
 
 export async function updateNotificationPreferences(

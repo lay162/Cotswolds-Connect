@@ -16,6 +16,8 @@ export type PlatformUser = {
   /** scrypt hash — never store plaintext passwords */
   passwordHash?: string;
   notificationPreferences?: NotificationPreferences;
+  /** Regional administrators — slugs from `lib/admin/regions` ADMIN_REGIONS */
+  adminRegionSlugs?: string[];
   createdAt: string;
   updatedAt?: string;
 };
@@ -408,6 +410,9 @@ export type AuditLogEntry = {
   entity: string;
   entityId: string;
   detail?: string;
+  regionSlug?: string;
+  beforeState?: string;
+  afterState?: string;
 };
 
 export type TownOverride = {

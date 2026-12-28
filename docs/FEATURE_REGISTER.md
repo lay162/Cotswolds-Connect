@@ -82,7 +82,10 @@
 | Job moderation | **A** | |
 | Review response moderation | **A** | |
 | Founding workflow | **A** | 50 cap, 90-day window, 12-mo protection |
-| Regional admin UI | **D** | |
+| Regional admin (county regions, scoped hub) | **A** | `test:regional-admin` |
+| Audit log search UI | **A** | `/admin/audit` |
+| Platform analytics | **A** | `/admin/analytics` |
+| Regional admin assignment UI | **A** | Super: `/admin/regions` |
 
 ## Notifications & email
 
@@ -101,6 +104,7 @@
 - `npm run test:founding-integrity`
 - `npm run test:search`
 - `npm run test:notification-preferences`
+- `npm run test:regional-admin`
 - `npm run test:ownership-security`
 - `npm run test:verification-audit` (verification only)
 - `npm run test:verification-scheme`

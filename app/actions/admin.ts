@@ -31,6 +31,21 @@ import {
   adminGrantVerificationThroughScheme,
   adminRevokeVerificationThroughScheme,
 } from "@/lib/repositories/verification";
+import { assertSuperAdmin } from "@/lib/admin/access";
+import {
+  assertRegionalScopeForApplicationId,
+  assertRegionalScopeForBusinessId,
+  assertRegionalScopeForClaimId,
+  assertRegionalScopeForCommunityPostId,
+  assertRegionalScopeForEventId,
+  assertRegionalScopeForFoundingAppId,
+  assertRegionalScopeForJobId,
+  assertRegionalScopeForLeadId,
+  assertRegionalScopeForNewsId,
+  assertRegionalScopeForOfferId,
+  assertRegionalScopeForReportId,
+  assertRegionalScopeForReviewId,
+} from "@/lib/admin/scope-guard";
 import { canAccessAdmin, canModerate, getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import type { MembershipCode } from "@/lib/platform/local/types";
@@ -51,18 +66,21 @@ async function assertModerator() {
 
 export async function approveBusinessAppAction(applicationId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForApplicationId(user, applicationId);
   await approveBusinessApplication(applicationId, user.id);
   revalidatePath("/admin");
 }
 
 export async function rejectBusinessAppAction(applicationId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForApplicationId(user, applicationId);
   await rejectBusinessApplication(applicationId, user.id);
   revalidatePath("/admin");
 }
 
 export async function approveEventAction(eventId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForEventId(user, eventId);
   await setEventStatus(eventId, "approved", user.id);
   revalidatePath("/admin");
   revalidatePath("/whats-on");
@@ -70,6 +88,7 @@ export async function approveEventAction(eventId: string) {
 
 export async function rejectEventAction(eventId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForEventId(user, eventId);
   await setEventStatus(eventId, "rejected", user.id, "Does not meet moderation guidelines");
   revalidatePath("/admin");
   revalidatePath("/whats-on");
@@ -77,6 +96,7 @@ export async function rejectEventAction(eventId: string) {
 
 export async function approveOfferAction(offerId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForOfferId(user, offerId);
   await setOfferStatus(offerId, "approved", user.id);
   revalidatePath("/admin");
   revalidatePath("/offers");
@@ -84,12 +104,14 @@ export async function approveOfferAction(offerId: string) {
 
 export async function rejectOfferAction(offerId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForOfferId(user, offerId);
   await setOfferStatus(offerId, "rejected", user.id, "Offer not approved");
   revalidatePath("/admin");
 }
 
 export async function approveBusinessClaimAction(claimId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForClaimId(user, claimId);
   await approveBusinessClaim(claimId, user.id);
   revalidatePath("/admin");
   revalidatePath("/dashboard");
@@ -97,12 +119,14 @@ export async function approveBusinessClaimAction(claimId: string) {
 
 export async function rejectBusinessClaimAction(claimId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForClaimId(user, claimId);
   await rejectBusinessClaim(claimId, user.id, "Claim not substantiated");
   revalidatePath("/admin");
 }
 
 export async function requestBusinessClaimInfoAction(claimId: string, formData: FormData) {
   const user = await assertAdmin();
+  assertRegionalScopeForClaimId(user, claimId);
   const message = String(formData.get("message") ?? "").trim();
   if (message.length < 5) return;
   await requestBusinessClaimInfo(claimId, user.id, message);
@@ -111,6 +135,7 @@ export async function requestBusinessClaimInfoAction(claimId: string, formData: 
 
 export async function requestBusinessAppInfoAction(applicationId: string, formData: FormData) {
   const user = await assertAdmin();
+  assertRegionalScopeForApplicationId(user, applicationId);
   const message = String(formData.get("message") ?? "").trim();
   if (message.length < 5) return;
   await setBusinessApplicationInfoRequested(applicationId, user.id, message);
@@ -119,6 +144,7 @@ export async function requestBusinessAppInfoAction(applicationId: string, formDa
 
 export async function verifyBusinessAction(businessId: string, formData: FormData) {
   const user = await assertAdmin();
+  assertRegionalScopeForBusinessId(user, businessId);
   const reason = String(formData.get("reason") ?? "").trim();
   if (reason.length < 10) return;
   await adminGrantVerificationThroughScheme({
@@ -136,6 +162,7 @@ export async function revokeBusinessVerificationAction(
   formData: FormData,
 ) {
   const user = await assertAdmin();
+  assertRegionalScopeForBusinessId(user, businessId);
   const reason = String(formData.get("reason") ?? "").trim();
   if (reason.length < 10) return;
   await adminRevokeVerificationThroughScheme({
@@ -150,12 +177,14 @@ export async function revokeBusinessVerificationAction(
 
 export async function markBusinessVerificationPendingAction(businessId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForBusinessId(user, businessId);
   await markBusinessVerificationPending(businessId, user.id);
   revalidatePath("/admin");
 }
 
 export async function publishNewsAction(newsId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForNewsId(user, newsId);
   await setNewsStatus(newsId, "published", user.id);
   revalidatePath("/admin");
   revalidatePath("/news");
@@ -163,6 +192,7 @@ export async function publishNewsAction(newsId: string) {
 
 export async function rejectNewsAction(newsId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForNewsId(user, newsId);
   await setNewsStatus(newsId, "rejected", user.id, {
     rejectedReason: "Did not meet editorial guidelines",
   });
@@ -171,18 +201,21 @@ export async function rejectNewsAction(newsId: string) {
 
 export async function approveReviewAction(reviewId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForReviewId(user, reviewId);
   await setReviewStatus(reviewId, "published", user.id);
   revalidatePath("/admin");
 }
 
 export async function rejectReviewAction(reviewId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForReviewId(user, reviewId);
   await setReviewStatus(reviewId, "rejected", user.id, "Review not approved");
   revalidatePath("/admin");
 }
 
 export async function reassignLeadAction(leadId: string, formData: FormData) {
   const user = await assertAdmin();
+  assertRegionalScopeForLeadId(user, leadId);
   const raw = String(formData.get("businessIds") ?? "");
   const businessIds = raw
     .split(/[,\s]+/)
@@ -196,6 +229,7 @@ export async function reassignLeadAction(leadId: string, formData: FormData) {
 
 export async function updatePlanPriceAction(code: string, formData: FormData) {
   const user = await assertAdmin();
+  assertSuperAdmin(user);
   const pence = Number(formData.get("pence"));
   if (!Number.isFinite(pence) || pence < 0) return;
   await updateMembershipPlanPrice(code as MembershipCode, pence, user.id);
@@ -204,6 +238,7 @@ export async function updatePlanPriceAction(code: string, formData: FormData) {
 
 export async function acceptFoundingApplicationAction(applicationId: string) {
   const user = await assertAdmin();
+  assertRegionalScopeForFoundingAppId(user, applicationId);
   await acceptFoundingApplication(applicationId, user.id);
   revalidatePath("/admin");
   revalidatePath("/for-businesses/recruit");
@@ -211,6 +246,7 @@ export async function acceptFoundingApplicationAction(applicationId: string) {
 
 export async function approveJobAction(jobId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForJobId(user, jobId);
   await setJobStatus(jobId, "approved", user.id);
   revalidatePath("/admin");
   revalidatePath("/jobs");
@@ -218,6 +254,7 @@ export async function approveJobAction(jobId: string) {
 
 export async function rejectJobAction(jobId: string, formData: FormData) {
   const user = await assertModerator();
+  assertRegionalScopeForJobId(user, jobId);
   const reason = String(formData.get("reason") ?? "").trim() || "Not approved";
   await setJobStatus(jobId, "rejected", user.id, reason);
   revalidatePath("/admin");
@@ -226,6 +263,7 @@ export async function rejectJobAction(jobId: string, formData: FormData) {
 
 export async function removeJobAdminAction(jobId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForJobId(user, jobId);
   await setJobStatus(jobId, "rejected", user.id, "Removed by administrator");
   revalidatePath("/admin");
   revalidatePath("/jobs");
@@ -233,6 +271,7 @@ export async function removeJobAdminAction(jobId: string) {
 
 export async function publishReviewResponseAction(reviewId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForReviewId(user, reviewId);
   await setReviewResponseStatus(reviewId, "published", user.id);
   revalidatePath("/admin");
   revalidatePath("/business");
@@ -240,12 +279,14 @@ export async function publishReviewResponseAction(reviewId: string) {
 
 export async function rejectReviewResponseAction(reviewId: string) {
   const user = await assertModerator();
+  assertRegionalScopeForReviewId(user, reviewId);
   await setReviewResponseStatus(reviewId, "rejected", user.id);
   revalidatePath("/admin");
 }
 
 export async function assignBusinessMembershipAction(businessId: string, formData: FormData) {
   const user = await assertAdmin();
+  assertRegionalScopeForBusinessId(user, businessId);
   const code = String(formData.get("membershipCode") ?? "").trim();
   if (!code) return;
   await setBusinessMembershipCode(businessId, code as MembershipCode, user.id);
@@ -257,6 +298,7 @@ export async function rejectFoundingApplicationAction(
   formData: FormData,
 ) {
   const user = await assertAdmin();
+  assertRegionalScopeForFoundingAppId(user, applicationId);
   const reason = String(formData.get("reason") ?? "").trim();
   await rejectFoundingApplication(applicationId, user.id, reason || undefined);
   revalidatePath("/admin");

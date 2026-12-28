@@ -45,9 +45,11 @@ leads: service_requests → lead_allocations → business_responses (audit + con
 admin: roles, permissions, audit_logs, platform_settings (pricing, feature flags)
 ```
 
-**Roles (RBAC):** `visitor`, `resident`, `business_owner`, `contributor`, `moderator`, `admin`, `regional_admin` (future, scoped by `region_id`).
+**Roles (RBAC):** `visitor`, `resident`, `business_owner`, `contributor`, `moderator`, `super_admin`, `regional_admin`.
 
-Row-level security policies enforce tenant boundaries (e.g. business owners only their `business_id`, moderators region-scoped).
+**Local JSON (today):** County-based admin regions (`lib/admin/regions.ts`) scope `regional_admin` users via `adminRegionSlugs`. Super administrators retain national access. Public browsing and business registration stay unrestricted. Server actions enforce scope (URL/query tampering cannot widen access). Audit log and analytics respect the same scope.
+
+**Supabase (future):** Row-level security policies enforce tenant boundaries (e.g. business owners only their `business_id`, moderators region-scoped).
 
 ## 4. Application structure
 

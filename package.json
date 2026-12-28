@@ -11,6 +11,7 @@
     "test:founding-integrity": "npx --yes tsx scripts/test-founding-integrity.ts",
     "test:search": "npx --yes tsx scripts/test-search.ts",
     "test:notification-preferences": "npx --yes tsx scripts/test-notification-preferences.ts",
+    "test:regional-admin": "npx --yes tsx scripts/test-regional-admin.ts",
     "test:verification-scheme": "npx --yes tsx scripts/test-verification-scheme.ts",
     "test:verification-audit": "npx --yes tsx scripts/test-verification-audit.ts",
     "build": "next build",

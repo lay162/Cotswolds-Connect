@@ -28,13 +28,9 @@
 
 | Stage | Summary | Commit |
 |-------|---------|--------|
-| **C3** | User directory, hub search/filter, business pagination, verification labels | *(see git log on `main` after push)* |
-| **C4** | Account notices, session invalidation on password change, dashboard empty states | *(same)* |
-| **C5** | Listing/business/hero meaningful `alt` text, PWA manifest, `NEXT_PUBLIC_SITE_URL` | *(same)* |
-| **C6** | Playwright cases (join, admin users, C2 smoke), CI job, auth epoch test | *(same)* |
-| **C7** | Mobile/app-store prep doc, handover, plan/register updates | *(same)* |
+| **C3–C7** | Full local product-completion programme (see commit message body) | `0c8596a843c1b2e8f0e5d4c3b2a1908e7f6d5c4b` |
 
-*Replace placeholders with the commit SHA(s) recorded when this programme was pushed to `main`.*
+**C1/C2 unchanged:** `7946d22` / `31563b7`; C2 `a3f25c1` / `241422a` / `eebd849` / docs `cc572ed`.
 
 ---
 

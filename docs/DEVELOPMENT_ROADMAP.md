@@ -97,7 +97,7 @@ Legend: ✅ Done · 🟡 Partial · ⬜ Not started · 🔒 Blocked on Supabase/
 | Security review (hosted) | 🟡 learnings applied |
 | Staging Supabase | ⬜ not created |
 | Backup / recovery runbook | 🟡 in DEPLOYMENT.md |
-| Known limitations doc | 🟡 this file |
+| Known limitations doc | ✅ `docs/FEATURE_REGISTER.md` |
 
 ---
 

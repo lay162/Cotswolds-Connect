@@ -438,6 +438,8 @@ See `PRODUCTION_SECURITY_REQUIREMENTS.md` for control matrix.
 
 ## 16. Decisions requiring your approval (before implementation)
 
+**Full review (plain English, costs, schedule):** `docs/PRODUCTION_DECISION_REVIEW.md`
+
 | # | Decision | Options | Default recommendation |
 |---|----------|---------|------------------------|
 | D1 | Supabase region | EU West (London) vs other | **London** |

@@ -280,8 +280,10 @@ Order matches your required priority stack.
 
 **Stage C3 accepted & closed (28 Dec 2026):** `docs/C3_VERIFICATION_EVIDENCE.md` — implementation/evidence commits `0c8596a`, `3a631e6`, `46a1e6e`, `5310ccc`; `npm run test:e2e:c3` **20/20**; accepted limitations: hub verify/revoke not browser-clicked, private evidence download, read-only user directory.
 
-**Stage C4:** `docs/C4_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c4` **18/18**; **awaiting your review before C5.**  
-**C5–C7:** Not verified; do not treat as accepted until separate evidence passes.
+**Stage C4 accepted & closed (28 Dec 2026):** `docs/C4_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c4` **34/34**; property submit absent; resident claim-status UI absent; external deps documented.
+
+**Stage C5:** `docs/C5_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c5` **10/10**; **awaiting your review before C6.**  
+**C6–C7:** Not verified; do not treat as accepted until separate evidence passes.
 
 ### Remaining work register (consolidated)
 
@@ -306,7 +308,7 @@ Order matches your required priority stack.
 | C3.4 | Regional / moderator guidance | ✅ | `AdminHubAttention` (C2) + hub filters |
 | C3.5 | **S3** verification evidence for moderators | — | Not approved |
 
-### Stage C4 — Business & resident experience (Dec 2026) — evidence complete, awaiting acceptance
+### Stage C4 — Business & resident experience ✅ Accepted & closed (Dec 2026)
 
 | # | Work | Status | Tests |
 |---|------|---------------------|-------|
@@ -316,14 +318,15 @@ Order matches your required priority stack.
 | C4.4 | Resident/business journeys, validation, persistence, roles, mobile | ✅ | `npm run test:e2e:c4` (**18/18**) |
 | C4.5 | Business profile save UX + gallery patch fix | ✅ | C4.12 |
 
-### Stage C5 — UI/UX, responsive & mobile shell (not accepted — pending evidence pass)
+### Stage C5 — UI/UX, responsive & mobile shell (Dec 2026) — evidence complete, awaiting acceptance
 
 | # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C5.1 | Admin tables mobile — horizontal scroll + sticky actions | ✅ | Playwright 390px |
-| C5.2 | Meaningful **image alt** on listings, hero, business profiles | ✅ | Code review |
-| C5.3 | **PWA manifest** + Apple web app metadata | ✅ | `public/manifest.webmanifest` |
-| C5.4 | Mobile architecture | ✅ | `docs/MOBILE_APP_PREPARATION.md` |
+| C5.1 | Admin tables mobile — horizontal scroll + sticky actions | ✅ | C5.9 Playwright 390px |
+| C5.2 | Meaningful **image alt** on listings (C1 baseline) | ✅ | Unchanged |
+| C5.3 | **PWA manifest** + Apple web app metadata | ✅ | C5.1 |
+| C5.4 | Mobile / Capacitor architecture + sync honesty | ✅ | `docs/MOBILE_APP_PREPARATION.md` |
+| C5.5 | Skip to main + responsive roles (desktop/tablet/phone) | ✅ | `npm run test:e2e:c5` **10/10** |
 
 ### Stage C6 — Accessibility & QA ✅ Complete (Dec 2026)
 

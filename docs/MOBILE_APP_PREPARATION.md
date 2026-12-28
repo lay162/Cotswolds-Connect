@@ -14,6 +14,10 @@ Cotswolds Connect remains a **single Next.js application** serving:
 
 Residents and businesses use **one account** and one JSON store (local) / one Supabase project (production). No separate React Native client is required for app-store distribution.
 
+**Honesty before Supabase:** Local JSON mode is **single-device / single-server** for writes — do **not** claim real-time cross-device sync, cloud backup, or multi-user production scale until Supabase (or equivalent) is connected and tested. A Capacitor or PWA install on a phone still talks to whichever backend hosts the site; it does not by itself add sync.
+
+**After Supabase (future):** iOS and Android wrappers should use the **same** auth and API surface as the responsive web app (`SESSION_SIGNING_SECRET` / Supabase Auth, shared Row Level Security). One product, multiple shells — not a forked “mobile-only” codebase.
+
 ## Environment
 
 | Variable | Purpose |

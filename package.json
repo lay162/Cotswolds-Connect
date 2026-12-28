@@ -23,6 +23,7 @@
     "test:e2e": "playwright test",
     "test:e2e:c3": "playwright test tests/e2e/c3-",
     "test:e2e:c4": "playwright test tests/e2e/c4-resident-business.spec.ts tests/e2e/c4-targeted-completion.spec.ts",
+    "test:e2e:c5": "playwright test tests/e2e/c5-",
     "test:seed-pagination": "npx --yes tsx scripts/test-seed-pagination.ts",
     "build": "next build",
     "start": "next start",

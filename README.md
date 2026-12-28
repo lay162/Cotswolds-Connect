@@ -24,6 +24,7 @@ Demo seed accounts (local development only) share the password `CotswoldsDemo123
 | Email | Role |
 |-------|------|
 | `admin@demo.cotswoldsconnect.local` | Super admin |
+| `regional@demo.cotswoldsconnect.local` | Regional admin (Gloucestershire) |
 | `moderator@demo.cotswoldsconnect.local` | Moderator |
 | `resident@demo.cotswoldsconnect.local` | Resident |
 | `business@demo.cotswoldsconnect.local` | Business owner (Cotswold Plumbing) |

@@ -30,6 +30,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Acquisition schema validation
+        run: npm run test:schemas
+
       - name: Prepare local store for tests
         run: node scripts/ci-prepare-local-store.mjs
 

@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   images: {
+    /** Dev: load Unsplash URLs in the browser; prod optimizer may still proxy remote hosts. */
+    unoptimized: process.env.NODE_ENV === "development",
     remotePatterns: [
       {
         protocol: "https",

@@ -16,8 +16,14 @@ import {
 import { primaryNav, siteTagline } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader() {
+export type HeaderSessionUser = {
+  displayName: string;
+  role: string;
+};
+
+export function SiteHeader({ sessionUser }: { sessionUser?: HeaderSessionUser | null }) {
   const pathname = usePathname();
+  const signedIn = Boolean(sessionUser);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
@@ -36,17 +42,25 @@ export function SiteHeader() {
           <MoreNav activePath={pathname} />
         </nav>
         <div className="flex items-center gap-2">
-          <LinkButton
-            href="/login"
-            variant="ghost"
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            Sign in
-          </LinkButton>
-          <LinkButton href="/join" variant="ghost" size="sm" className="hidden md:inline-flex">
-            Join
-          </LinkButton>
+          {signedIn ? (
+            <LinkButton href="/account" variant="ghost" size="sm" className="hidden sm:inline-flex">
+              {sessionUser!.displayName.split(" ")[0] ?? "Account"}
+            </LinkButton>
+          ) : (
+            <>
+              <LinkButton
+                href="/login"
+                variant="ghost"
+                size="sm"
+                className="hidden sm:inline-flex"
+              >
+                Sign in
+              </LinkButton>
+              <LinkButton href="/join" variant="ghost" size="sm" className="hidden md:inline-flex">
+                Join
+              </LinkButton>
+            </>
+          )}
           <LinkButton
             href="/for-businesses/recruit"
             size="sm"
@@ -87,9 +101,15 @@ export function SiteHeader() {
                 ))}
               </nav>
               <div className="mt-8 flex flex-col gap-2 border-t pt-6">
-                <LinkButton href="/login" variant="outline" className="w-full">
-                  Sign in
-                </LinkButton>
+                {signedIn ? (
+                  <LinkButton href="/account" variant="outline" className="w-full">
+                    Account
+                  </LinkButton>
+                ) : (
+                  <LinkButton href="/login" variant="outline" className="w-full">
+                    Sign in
+                  </LinkButton>
+                )}
                 <LinkButton href="/for-businesses" className="w-full">
                   For businesses
                 </LinkButton>

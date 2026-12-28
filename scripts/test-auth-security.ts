@@ -39,8 +39,10 @@ async function main() {
   });
   assert(!!token, "Issue session token in dev");
   assert(!!parseSessionToken(token!), "Parse valid token");
-  const tampered = token!.replace(/.$/, token!.endsWith("a") ? "b" : "a");
-  assert(!parseSessionToken(tampered), "Tampered token rejected");
+  const [, payloadB64, sigB64] = token!.split(".");
+  const badPayload = `${payloadB64.slice(0, -1)}${payloadB64.endsWith("A") ? "B" : "A"}`;
+  const tampered = `v1.${badPayload}.${sigB64}`;
+  assert(!parseSessionToken(tampered), "Tampered payload rejected with original signature");
 
   const expired = issueSessionToken({
     userId: "usr-admin",

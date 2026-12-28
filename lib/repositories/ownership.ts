@@ -330,17 +330,39 @@ export async function markBusinessVerificationPending(
   actorUserId?: string,
 ): Promise<void> {
   if (!usesLocalDatabase()) return;
+  const { getVerificationCaseForBusiness } = await import("@/lib/repositories/verification");
+  const { syncAllBusinessBadgesFromVerificationCases } = await import(
+    "@/lib/verification/sync-badges"
+  );
+  const verificationCase = await getVerificationCaseForBusiness(businessId);
+  if (!verificationCase) {
+    throw new Error("No verification case — cannot mark pending without scheme intake");
+  }
+  const now = new Date().toISOString();
   await updateLocalStore((s) => {
-    const b = s.businesses.find((x) => x.id === businessId);
-    if (!b?.ownerUserId) throw new Error("No owner linked");
-    b.verificationStatus = "pending";
-    b.verified = false;
+    const c = s.verificationCases.find((x) => x.id === verificationCase.id);
+    if (!c) return;
+    for (const check of c.checks) {
+      if (check.outcome === "not_started") continue;
+      check.outcome = "further_info_required";
+      check.reason = "Administrator requested more information";
+      check.decidedByUserId = actorUserId;
+      check.lastRunAt = now;
+      check.history.push({
+        at: now,
+        outcome: "further_info_required",
+        note: "Mark pending",
+        actorUserId,
+      });
+    }
+    c.updatedAt = now;
+    syncAllBusinessBadgesFromVerificationCases(s);
   });
   await logAudit({
     actorUserId,
     action: "business_verification_pending",
-    entity: "business",
-    entityId: businessId,
+    entity: "verification_case",
+    entityId: verificationCase.id,
   });
 }
 

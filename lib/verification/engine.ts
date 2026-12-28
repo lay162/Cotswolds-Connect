@@ -18,6 +18,7 @@ import type {
   VerificationCheckRecord,
 } from "./types";
 import { createDocumentRecord } from "./evidence-store";
+import { describeRegisterStatusRisk, isActiveRegisterStatus } from "./register-status";
 import { createEmptyChecks } from "./types";
 
 function getCheck(caseData: BusinessVerificationCase, checkId: VerificationCheckRecord["checkId"]) {
@@ -108,10 +109,17 @@ export async function runVerificationEngine(
       };
       const independentRegister = lookup.dataSource === "companies_house_api";
 
-      if (lookup.errorCode === "service_unavailable" || !lookup.available) {
+      if (
+        lookup.errorCode === "service_unavailable" ||
+        lookup.errorCode === "auth_failed" ||
+        !lookup.available
+      ) {
         setCheck(caseData, "legal_registration", "pending_external", {
           confidence: 0,
-          reason: "Companies House API unavailable",
+          reason:
+            lookup.errorCode === "auth_failed"
+              ? "Companies House API credentials rejected"
+              : "Companies House API unavailable",
           externalLookup: ext,
         });
         setCheck(caseData, "business_existence", "pending_external", {
@@ -128,14 +136,16 @@ export async function runVerificationEngine(
           confidence: 0.1,
           externalLookup: ext,
         });
-      } else if (lookup.company.status !== "active") {
+      } else if (!isActiveRegisterStatus(lookup.company.status)) {
+        const risk = describeRegisterStatusRisk(lookup.company.status);
         setCheck(caseData, "legal_registration", "admin_review_required", {
           confidence: 0.4,
-          reason: `Company status is ${lookup.company.status} (including dissolved)`,
+          reason: `Register shows company ${risk} — cannot auto-confirm`,
           externalLookup: ext,
         });
         setCheck(caseData, "business_existence", "admin_review_required", {
           confidence: 0.4,
+          reason: `Register shows company ${risk}`,
           externalLookup: ext,
         });
       } else {
@@ -338,7 +348,10 @@ export async function runVerificationEngine(
     const ins = insDocs.reduce((a, b) =>
       a.uploadedAt >= b.uploadedAt ? a : b,
     );
-    const validation = validateInsuranceCertificate(ins);
+    const validation = validateInsuranceCertificate(ins, {
+      applicantLegalName: caseData.applicantLegalName,
+      tradingName: caseData.tradingName,
+    });
     for (const f of validation.flags) if (!ins.flags.includes(f)) ins.flags.push(f);
 
     if (validation.flags.includes("expired")) {
@@ -353,7 +366,12 @@ export async function runVerificationEngine(
         reason: `Incomplete certificate: missing ${validation.missingFields.join(", ")}`,
         evidenceDocumentIds: [ins.id],
       });
-    } else if (ins.flags.includes("suspected_fraud_signal") || validation.flags.includes("activities_unclear")) {
+    } else if (
+      ins.flags.includes("suspected_fraud_signal") ||
+      validation.flags.includes("activities_unclear") ||
+      validation.flags.includes("policyholder_mismatch") ||
+      validation.flags.includes("activities_mismatch")
+    ) {
       setCheck(caseData, "insurance", "admin_review_required", {
         confidence: ins.processingConfidence,
         reason: "Insurance document flagged for administrator review",

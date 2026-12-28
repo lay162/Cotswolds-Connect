@@ -45,5 +45,8 @@ jobs:
       - name: Verification scheme tests
         run: npm run test:verification-scheme
 
+      - name: Verification audit tests
+        run: npm run test:verification-audit
+
       - name: Production build
         run: npm run build

@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/platform/session";
 import { localDevAuthEnabled } from "@/lib/platform/runtime";
 import { userOwnsBusiness } from "@/lib/platform/business-ownership";
 import { getBusinessById } from "@/lib/repositories/businesses";
+import { VerificationAppealForm } from "@/components/verification/verification-appeal-form";
 import { getVerificationCaseForBusiness } from "@/lib/repositories/verification";
 
 export default async function DashboardVerificationPage() {
@@ -45,9 +46,17 @@ export default async function DashboardVerificationPage() {
             {verificationCase ? (
               <ul className="space-y-2 text-sm">
                 {verificationCase.checks.map((c) => (
-                  <li key={c.checkId} className="flex justify-between gap-2 border-b border-border/50 py-2">
-                    <span className="font-mono text-xs">{c.checkId}</span>
-                    <span className="text-right text-muted-foreground">{c.outcome}</span>
+                  <li
+                    key={c.checkId}
+                    className="border-b border-border/50 py-2 text-sm"
+                  >
+                    <div className="flex justify-between gap-2">
+                      <span className="font-mono text-xs">{c.checkId}</span>
+                      <span className="text-muted-foreground">{c.outcome}</span>
+                    </div>
+                    {c.reason && (
+                      <p className="mt-1 text-xs text-muted-foreground">{c.reason}</p>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -58,6 +67,9 @@ export default async function DashboardVerificationPage() {
           <div className="rounded-2xl border bg-card p-6">
             <h2 className="font-heading text-lg font-semibold mb-3">What badges mean</h2>
             <VerificationBadgeExplainer />
+            {verificationCase && (
+              <VerificationAppealForm caseId={verificationCase.id} />
+            )}
           </div>
         </div>
       </div>

@@ -144,7 +144,7 @@ export async function submitVerificationAppealAction(
   caseId: string,
   statement: string,
   checkId?: string,
-): Promise<void> {
+): Promise<{ ok: boolean }> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   await submitVerificationAppeal({
@@ -154,4 +154,5 @@ export async function submitVerificationAppealAction(
     statement,
   });
   revalidatePath("/dashboard/verification");
+  return { ok: true };
 }

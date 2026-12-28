@@ -68,7 +68,7 @@ export async function fetchCompaniesHouseFromApi(
 ): Promise<{
   httpStatus: number;
   company: CompaniesHouseCompany | null;
-  errorCode?: "not_found" | "service_unavailable" | "invalid_number";
+  errorCode?: "not_found" | "service_unavailable" | "invalid_number" | "auth_failed";
 }> {
   const url = `${API_BASE}/company/${companyNumber}`;
   try {
@@ -81,6 +81,9 @@ export async function fetchCompaniesHouseFromApi(
     });
     if (res.status === 404) {
       return { httpStatus: 404, company: null, errorCode: "not_found" };
+    }
+    if (res.status === 401 || res.status === 403) {
+      return { httpStatus: res.status, company: null, errorCode: "auth_failed" };
     }
     if (!res.ok) {
       return { httpStatus: res.status, company: null, errorCode: "service_unavailable" };

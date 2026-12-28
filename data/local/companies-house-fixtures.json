@@ -30,6 +30,50 @@
       ]
     },
     {
+      "companyNumber": "11111111",
+      "companyName": "MULTI DIRECTOR CO LTD",
+      "status": "active",
+      "incorporatedOn": "2015-06-01",
+      "registeredOffice": "1 Director Lane",
+      "sicCodes": ["62020"],
+      "directors": [
+        { "name": "Sam Alpha", "appointedOn": "2015-06-01", "role": "director" },
+        { "name": "Pat Beta", "appointedOn": "2016-01-01", "role": "director" },
+        { "name": "Quinn Gamma", "appointedOn": "2018-03-01", "role": "director" }
+      ],
+      "personsWithSignificantControl": []
+    },
+    {
+      "companyNumber": "22222222",
+      "companyName": "LIQUIDATION SAMPLE LTD",
+      "status": "liquidation",
+      "incorporatedOn": "2012-01-01",
+      "registeredOffice": "2 Insolvency Road",
+      "sicCodes": [],
+      "directors": [{ "name": "Liquid Receiver", "appointedOn": "2012-01-01", "role": "director" }],
+      "personsWithSignificantControl": []
+    },
+    {
+      "companyNumber": "33333333",
+      "companyName": "ADMINISTRATION SAMPLE LTD",
+      "status": "administration",
+      "incorporatedOn": "2014-05-01",
+      "registeredOffice": "3 Administrator Way",
+      "sicCodes": [],
+      "directors": [{ "name": "Admin Appointee", "appointedOn": "2014-05-01", "role": "director" }],
+      "personsWithSignificantControl": []
+    },
+    {
+      "companyNumber": "44444444",
+      "companyName": "UNRELATED REGISTERED NAME PLC",
+      "status": "active",
+      "incorporatedOn": "2019-01-01",
+      "registeredOffice": "4 Elsewhere",
+      "sicCodes": [],
+      "directors": [{ "name": "Nobody Known", "appointedOn": "2019-01-01", "role": "director" }],
+      "personsWithSignificantControl": []
+    },
+    {
       "companyNumber": "00000001",
       "companyName": "DISSOLVED EXAMPLE LTD",
       "status": "dissolved",

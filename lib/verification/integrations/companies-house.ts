@@ -20,7 +20,7 @@ export type CompaniesHouseLookupResult = {
   available: boolean;
   company: CompaniesHouseCompany | null;
   httpStatus?: number;
-  errorCode?: "not_found" | "service_unavailable" | "invalid_number";
+  errorCode?: "not_found" | "service_unavailable" | "invalid_number" | "auth_failed";
   dataSource: import("../types").VerificationRegisterDataSource;
   registerOutcome: "matched" | "not_found" | "invalid" | "error";
 };
@@ -67,17 +67,19 @@ export async function lookupCompaniesHouse(
       provider: "companies_house",
       requestedAt,
       completedAt: new Date().toISOString(),
-      available: api.company !== null,
+      available: api.company !== null && !api.errorCode,
       company: api.company,
       httpStatus: api.httpStatus,
       errorCode: api.errorCode,
-      dataSource: api.company ? "companies_house_api" : "companies_house_api",
+      dataSource: "companies_house_api",
       registerOutcome:
         api.errorCode === "not_found"
           ? "not_found"
-          : api.company
-            ? "matched"
-            : "error",
+          : api.errorCode === "auth_failed"
+            ? "error"
+            : api.company
+              ? "matched"
+              : "error",
     };
   }
 

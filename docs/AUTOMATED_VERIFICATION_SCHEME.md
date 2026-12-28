@@ -93,5 +93,10 @@ No public document upload routes.
 
 After `node scripts/ci-prepare-local-store.mjs`:
 
+- `npm run test:verification-audit` — independent audit matrix (see `docs/VERIFICATION_AUDIT_REPORT.md`)
 - `npm run test:verification-scheme`
 - `npm run test:ownership-security` (includes legacy bypass attempt)
+
+## Public catalog privacy
+
+`readPublicCatalog()` returns `sanitizeForPublicCatalog()` — verification cases and claim evidence are stripped/redacted.

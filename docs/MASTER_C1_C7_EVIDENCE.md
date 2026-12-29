@@ -48,4 +48,5 @@ See **`docs/OUTSTANDING_REQUIREMENTS_REGISTER.md`**.
 
 ## Commit reference
 
-_Update with latest `main` commit after push._
+**Master completion pass:** `67c829b2ee4d6621334306d0133f14ece76d6449`  
+**Prior C5 completion:** `334baa341aa2091b1a59a53dc77e9eec128b70bf`, `6d16eda604264b359a23d482286f84178513ceb1`

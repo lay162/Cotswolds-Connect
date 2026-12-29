@@ -3,6 +3,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { loginAs, DEMO_PASSWORD } from "./helpers/auth";
+import { resetLocalStore } from "./helpers/reset-store";
 import { captureC4, ensureC4ScreenshotDir } from "./helpers/screenshots-c4";
 
 test.describe.configure({ mode: "serial" });
@@ -11,6 +12,7 @@ const TEMP_PASSWORD = "CotswoldsTempC4_99!";
 const ORIGINAL_DISPLAY = "Jordan Resident";
 
 test.beforeAll(() => {
+  resetLocalStore();
   ensureC4ScreenshotDir();
 });
 

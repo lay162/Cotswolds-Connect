@@ -4,11 +4,13 @@
  */
 import { expect, test } from "@playwright/test";
 import { loginAs } from "./helpers/auth";
+import { resetLocalStore } from "./helpers/reset-store";
 import { captureStep, ensureScreenshotDir } from "./helpers/screenshots";
 
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
+  resetLocalStore();
   ensureScreenshotDir();
 });
 

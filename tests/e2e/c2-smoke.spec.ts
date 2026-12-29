@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { resetLocalStore } from "./helpers/reset-store";
+
+test.beforeAll(() => {
+  resetLocalStore();
+});
 
 const DEMO_PASSWORD = "CotswoldsDemo123!";
 

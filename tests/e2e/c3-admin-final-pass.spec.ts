@@ -8,11 +8,13 @@ import {
   businessRowLabels,
   businessesSection,
 } from "./helpers/admin-businesses";
+import { resetLocalStore } from "./helpers/reset-store";
 import { captureStep, ensureScreenshotDir } from "./helpers/screenshots";
 
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
+  resetLocalStore();
   ensureScreenshotDir();
 });
 

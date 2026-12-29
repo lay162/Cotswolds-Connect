@@ -8,11 +8,13 @@ import { assertBusinessesTableHorizontalScrollWithStickyActions } from "./helper
 import { assertContentImagesHaveMeaningfulAlt } from "./helpers/image-alt";
 import { pngDimensions } from "./helpers/png-dimensions";
 import { captureC5, ensureC5ScreenshotDir } from "./helpers/screenshots-c5";
+import { resetLocalStore } from "./helpers/reset-store";
 import { assertPageNoHorizontalOverflow, setViewport } from "./helpers/viewports";
 
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(() => {
+  resetLocalStore();
   ensureC5ScreenshotDir();
 });
 

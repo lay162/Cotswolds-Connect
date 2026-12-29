@@ -364,6 +364,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     required
                     minLength={10}
                     placeholder="Recorded approval reason (scheme checks)"
+                    aria-label={`Approval reason for ${b.name}`}
                     className="h-8 text-xs"
                   />
                   <Button type="submit" size="sm">
@@ -378,6 +379,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 <select
                   name="membershipCode"
                   defaultValue={b.membershipCode}
+                  aria-label={`Membership plan for ${b.name}`}
                   className="h-8 rounded-md border px-2 text-xs"
                 >
                   {plans.map((p) => (
@@ -415,9 +417,14 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     required
                     minLength={10}
                     placeholder="Recorded revocation reason"
+                    aria-label={`Revocation reason for ${b.name}`}
                     className="h-8 text-xs"
                   />
-                  <Button type="submit" size="sm" variant="destructive">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="bg-destructive text-white hover:bg-destructive/90"
+                  >
                     Revoke via scheme
                   </Button>
                 </form>
@@ -486,7 +493,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                       action={requestBusinessClaimInfoAction.bind(null, c.id)}
                       className="flex gap-2"
                     >
-                      <Input name="message" placeholder="Request more info…" className="h-8" />
+                      <Input
+                        name="message"
+                        placeholder="Request more info…"
+                        aria-label="Request more information"
+                        className="h-8"
+                      />
                       <Button type="submit" size="sm" variant="secondary">
                         Send
                       </Button>
@@ -537,7 +549,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     action={requestBusinessAppInfoAction.bind(null, a.id)}
                     className="flex gap-2"
                   >
-                    <Input name="message" placeholder="Request more info…" className="h-8" />
+                    <Input
+                      name="message"
+                      placeholder="Request more info…"
+                      aria-label="Request more information from applicant"
+                      className="h-8"
+                    />
                     <Button type="submit" size="sm" variant="secondary">
                       Send
                     </Button>
@@ -567,6 +584,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               <Input
                 name="businessIds"
                 placeholder="biz ids comma-separated"
+                aria-label="Reassign lead to business IDs"
                 className="h-8 min-w-[12rem]"
               />
               <Button type="submit" size="sm" variant="secondary">
@@ -795,6 +813,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   <Input
                     name="reason"
                     placeholder="Reason (optional)"
+                    aria-label="Founding application rejection reason"
                     className="h-8 w-36 text-xs"
                   />
                   <Button type="submit" size="sm" variant="outline">
@@ -824,8 +843,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 <p className="text-xs text-muted-foreground">{p.description}</p>
               </div>
               <div className="space-y-1">
-                <label className="text-xs">Monthly (pence)</label>
+                <label className="text-xs" htmlFor={`plan-pence-${p.code}`}>
+                  Monthly (pence)
+                </label>
                 <Input
+                  id={`plan-pence-${p.code}`}
                   name="pence"
                   type="number"
                   defaultValue={p.priceMonthlyPence}
@@ -856,7 +878,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               new Date(r.createdAt).toLocaleString("en-GB"),
               <span key={r.id} className="flex flex-wrap gap-2">
                 <form action={resolveCommunityReportAction.bind(null, r.id, "content_removed")}>
-                  <Button type="submit" size="sm" variant="destructive">
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="bg-destructive text-white hover:bg-destructive/90"
+                  >
                     Remove content
                   </Button>
                 </form>

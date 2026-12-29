@@ -2,8 +2,9 @@
 
 **Date:** 28 December 2026  
 **Status:** **C5 completion pass — formal owner acceptance still pending.**  
-**Completion commit:** _(see `git log -1` on `main` after push)_  
-**C4:** Owner-accepted and closed. **C6 not started.**
+**Completion commit:** `6d16eda604264b359a23d482286f84178513ceb1`  
+**C4:** Owner-accepted and closed.  
+**Independent reverification (29 Dec 2026):** `test:e2e:c5` **12/12**; skip focus, icons, admin scroll, nav screenshots, alt checks per completion commit `6d16eda` + follow-ups.
 
 ## Scope delivered (this pass)
 
@@ -16,7 +17,7 @@
 | C5.5 | Image **alt** on directory + business profile photos | C5.12 |
 | C5.6 | App Store / Play **readiness checklist** (no submission) | `docs/APP_STORE_READINESS.md` |
 
-**Paused:** Supabase, paid email, Stripe, production deploy, **store submission**, axe/Lighthouse (C6).
+**Paused:** Supabase, paid email, Stripe, production deploy, **store submission**. (C6 axe/Lighthouse delivered separately — see `C6_VERIFICATION_EVIDENCE.md`.)
 
 ## Playwright
 

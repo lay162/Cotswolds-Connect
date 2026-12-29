@@ -43,7 +43,7 @@ export function LoginForm({
           required
         />
         <p className="text-right text-xs">
-          <Link href="/forgot-password" className="text-primary hover:underline">
+          <Link href="/forgot-password" className="font-medium text-primary underline underline-offset-2">
             Forgot password?
           </Link>
         </p>

@@ -24,6 +24,9 @@
     "test:e2e:c3": "playwright test tests/e2e/c3-",
     "test:e2e:c4": "playwright test tests/e2e/c4-resident-business.spec.ts tests/e2e/c4-targeted-completion.spec.ts",
     "test:e2e:c5": "playwright test tests/e2e/c5-",
+    "test:e2e:c6": "playwright test tests/e2e/c6-",
+    "test:e2e:c7": "playwright test tests/e2e/c7-",
+    "lighthouse:c6": "node scripts/lighthouse-c6.mjs",
     "icons:generate": "node scripts/generate-pwa-icons.mjs",
     "test:seed-pagination": "npx --yes tsx scripts/test-seed-pagination.ts",
     "build": "next build",
@@ -51,6 +54,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.51.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@turf/boolean-point-in-polygon": "^7.5.1",
@@ -59,8 +63,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "lighthouse": "^13.9.1",
     "sharp": "^0.34.5",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

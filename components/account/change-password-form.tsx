@@ -21,7 +21,7 @@ export function ChangePasswordForm() {
       <h2 className="font-heading text-lg font-semibold">Change password</h2>
       <p className="text-sm text-muted-foreground">
         Use at least 10 characters. Forgotten your password? See{" "}
-        <a href="/forgot-password" className="text-primary hover:underline">
+        <a href="/forgot-password" className="font-medium text-primary underline underline-offset-2">
           password recovery
         </a>{" "}
         (email delivery not yet enabled).

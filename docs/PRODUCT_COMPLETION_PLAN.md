@@ -282,8 +282,8 @@ Order matches your required priority stack.
 
 **Stage C4 accepted & closed (28 Dec 2026):** `docs/C4_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c4` **34/34**; property submit absent; resident claim-status UI absent; external deps documented.
 
-**Stage C5:** `docs/C5_VERIFICATION_EVIDENCE.md` — `npm run test:e2e:c5` **10/10**; **awaiting your review before C6.**  
-**C6–C7:** Not verified; do not treat as accepted until separate evidence passes.
+**Stage C5–C7 (local JSON):** Evidence in `docs/C5_*`, `C6_*`, `C7_*` and `docs/MASTER_C1_C7_EVIDENCE.md` — Playwright **12+15+9** on top of C3/C4; **formal owner acceptance pending** for C5–C7.  
+**Post-C7:** App Store programme Phases A–D documented only — `docs/APP_STORE_READINESS.md`.
 
 ### Remaining work register (consolidated)
 
@@ -326,24 +326,25 @@ Order matches your required priority stack.
 | C5.2 | Meaningful **image alt** on listings (C1 baseline) | ✅ | Unchanged |
 | C5.3 | **PWA manifest** + Apple web app metadata | ✅ | C5.1 |
 | C5.4 | Mobile / Capacitor architecture + sync honesty | ✅ | `docs/MOBILE_APP_PREPARATION.md` |
-| C5.5 | Skip to main + responsive roles (desktop/tablet/phone) | ✅ | `npm run test:e2e:c5` **10/10** |
+| C5.5 | Skip to main + responsive roles (desktop/tablet/phone) | ✅ | `npm run test:e2e:c5` **12/12** |
 
-### Stage C6 — Accessibility & QA ✅ Complete (Dec 2026)
+### Stage C6 — Accessibility & QA (Dec 2026) — evidence complete, acceptance pending
 
 | # | Work | Status | Tests |
 |---|------|---------------------|-------|
-| C6.1 | axe scan gate | — | Deferred (optional) |
-| C6.2 | **Playwright** in CI + extended smoke | ✅ | `npm run test:e2e`, `ci.yml` |
-| C6.3 | **FEATURE_REGISTER** updated | ✅ | This repo |
+| C6.1 | **axe** serious/critical gate | ✅ | `test:e2e:c6` |
+| C6.2 | Keyboard / links / validation UX | ✅ | `c6-keyboard-ux.spec.ts` |
+| C6.3 | Lighthouse script | ✅ | `npm run lighthouse:c6` |
+| C6.4 | Admin a11y label/contrast fixes | ✅ | C6 axe admin |
 
-### Stage C7 — Polish & release preparation ✅ Complete (Dec 2026)
+### Stage C7 — Polish & journeys (Dec 2026) — evidence complete, acceptance pending
 
 | # | Work | Status |
 |---|------|--------|
-| C7.1 | Property submit (LOC-01) | Deferred (scope) |
-| C7.2 | **Consolidated handover** | ✅ `docs/PRODUCT_HANDOVER.md` |
-| C7.3 | Contact placeholders | Documented — needs your legal entity |
-| C7.4 | Newsletter / polls | Deferred LOC-05 / POL-01 |
+| C7.1 | Property submit (LOC-01) | **Deferred** — browse-only verified |
+| C7.2 | Role journey Playwright | ✅ `test:e2e:c7` |
+| C7.3 | Outstanding register | ✅ `OUTSTANDING_REQUIREMENTS_REGISTER.md` |
+| C7.4 | Handover / external deps | ✅ `PRODUCT_HANDOVER.md` |
 
 **Blocked on production infrastructure (explicitly out of scope for this plan):** Supabase, paid email, Stripe, durable media CDN, public hosted writes (PROD-*).
 
